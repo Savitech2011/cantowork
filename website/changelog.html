@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog — CantoWork</title>
+<meta name="description" content="Every CantoWork release, what changed in it, what is being tested for the next one, and what is planned.">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css?v=1">
+<link rel="stylesheet" href="assets/site.css?v=1.2.9">
+<script src="assets/mascots.js?v=1.0.2" defer></script>
+<script src="assets/pixel-crew.js?v=1" defer></script><!-- pixel-preview -->
+<link rel="stylesheet" href="assets/crew-fx.css?v=2"><script src="assets/crew-fx.js?v=2" defer></script><!-- crew-fx -->
+<script src="assets/site.js?v=1.2.0" defer></script>
+<style>
+  .cl-head { padding: 72px 0 8px; max-width: 760px; }
+  .cl-head h1 { margin: 14px 0 14px; }
+  .cl-head .lead { color: var(--ink-2); }
+  .cl-key { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 26px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--muted); }
+  .cl-key li { display: flex; align-items: center; gap: 8px; }
+  .rel { display: grid; grid-template-columns: 220px 1fr; gap: 40px; padding: 44px 0; border-top: 1px solid var(--line); }
+  .rel:first-of-type { margin-top: 48px; }
+  .rel-meta { position: sticky; top: 96px; align-self: start; }
+  .rel-meta h2 { font-size: 26px; letter-spacing: -0.03em; margin: 0; }
+  .rel-meta p { margin: 6px 0 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
+  .rel-intro { margin: 0 0 18px; font-size: 16px; line-height: 1.6; color: var(--ink-2); max-width: 640px; }
+  .rel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; max-width: 680px; }
+  .rel li { display: grid; grid-template-columns: 92px 1fr; gap: 14px; align-items: baseline; font-size: 15.5px; line-height: 1.6; color: var(--muted); }
+  .rel li b { color: var(--ink); font-weight: 600; }
+  .tag { display: inline-flex; align-items: center; justify-content: center; justify-self: start; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: 0; white-space: nowrap; background: var(--paper-2); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); }
+  .tag.new { background: rgba(107, 92, 255, .1); color: #5546e0; box-shadow: none; }
+  .tag.fixed { background: rgba(52, 211, 153, .14); color: #0f7a52; box-shadow: none; }
+  .tag.removed { background: rgba(229, 72, 77, .09); color: #b4262b; box-shadow: none; }
+  .tag.soon { background: rgba(245, 165, 36, .14); color: #9a5b00; box-shadow: none; }
+  .early { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 6px; font-size: 11.5px; font-weight: 600; color: #9a5b00; background: rgba(245, 165, 36, .14); vertical-align: 1px; }
+  [data-theme="dark"] .tag.new { color: #a99dff; }
+  [data-theme="dark"] .tag.fixed { color: #5fe0b0; }
+  [data-theme="dark"] .tag.removed { color: #ff8a8e; }
+  [data-theme="dark"] .tag.soon, [data-theme="dark"] .early { color: #ffc266; }
+  .rel.ahead .rel-meta h2 { font-size: 22px; }
+  .rel-note { margin: 18px 0 0; font-size: 14px; color: var(--muted); max-width: 680px; }
+  .cl-end { padding: 36px 0 110px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
+  .cl-end a, .rel a, .rel-note a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 860px) {
+    .rel { grid-template-columns: 1fr; gap: 16px; padding: 34px 0; }
+    .rel-meta { position: static; }
+    .rel li { grid-template-columns: 1fr; gap: 4px; }
+  }
+</style>
+<link rel="stylesheet" href="assets/glass.css?v=1.0.2">
+<link rel="stylesheet" href="assets/megamenu.css?v=1.0.1">
+<link rel="stylesheet" href="assets/iso.css?v=1.0.0">
+<link rel="stylesheet" href="assets/theme.css?v=1.0.1">
+<script src="assets/iso.js?v=1.0.0" defer></script>
+<script src="assets/megamenu.js?v=1.0.11" defer></script>
+<script src="assets/theme.js?v=1.0.0"></script>
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="28" height="28">CantoWork</a>
+    <div class="nav-links">
+      <a href="index.html#canto">Meet Canto</a>
+      <a href="index.html#departments">Departments</a>
+      <a href="features.html">Features</a>
+      <a href="index.html#faq">FAQ</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-link>Sign in</a>
+    </div>
+    <div class="nav-cta">
+      <a class="nav-signin" href="signin.html" data-auth-link>Sign in</a>
+      <a class="btn btn-primary btn-sm" data-download data-try href="download.html"><span data-download-icon></span><span data-download-label>Try free</span></a>
+    </div>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="cl-head">
+    <span class="eyebrow"><i class="dot"></i>Changelog</span>
+    <h1 class="h2">What's changed in <span class="serif">CantoWork</span></h1>
+    <p class="lead">CantoWork is free and open source, and it changes often. Here is every release, what's being tested for the next one, and what's planned. The app updates itself through the installer.</p>
+    <ul class="cl-key" aria-label="What the labels mean">
+      <li><span class="tag new">New</span>Something you couldn't do before</li>
+      <li><span class="tag">Improved</span>Works better than before</li>
+      <li><span class="tag fixed">Fixed</span>A problem we solved</li>
+      <li><span class="tag removed">Removed</span>Taken out</li>
+      <li><span class="early">Early</span>Works, but needs more testing with real use</li>
+    </ul>
+  </header>
+
+  <!-- Built and in testing: keep this honest. Move items into a release only when it ships. -->
+  <section class="rel ahead" id="next">
+    <div class="rel-meta"><h2>Next update</h2><p>Built, now being tested.<br>Details may change before it ships.</p></div>
+    <div>
+      <ul>
+        <li><span class="tag soon">Coming soon</span><span><b>CantoWork is open source.</b> All the code is on GitHub under the AGPL-3.0 license, free to use, change and contribute to.</span></li>
+        <li><span class="tag soon">Coming soon</span><span><b>No account needed.</b> Signing up is optional, and the app opens straight away.</span></li>
+        <li><span class="tag soon">Coming soon</span><span><b>A first-run set-up</b> that helps you add a free AI key and any extras, and tests each one.</span></li>
+        <li><span class="tag soon">Coming soon</span><span><b>The Wallet and Set up pages.</b> Every key is encrypted on your PC, and CantoWork can use your project secrets by name without ever seeing them.</span></li>
+        <li><span class="tag soon">Coming soon</span><span><b>Cloud automations on your own keys.</b> Turn on the cloud runner with your AI key, and your automations run with the PC off.</span></li>
+        <li><span class="tag soon">Coming soon</span><span><b>One business, every tool.</b> Tell CantoWork about your business once and the chat, Canto Design, Canto Notebook, CantoCode and Canto Meetings all use the same offer, prices and brand.</span></li>
+        <li><span class="tag soon">Coming soon</span><span><b>A Shopify app.</b> Canto can look after your Shopify store: products, orders and customer questions, with changes you can undo.</span></li>
+        <li><span class="tag soon">Coming soon</span><span><b>Faster computer control.</b> A new engine for working in your apps and browser that finishes whole tasks more reliably.</span></li>
+        <li><span class="tag soon">Coming soon</span><span><b>Persistent mode.</b> A new effort level that keeps working on a long task until it's done, instead of stopping to check in after each step.</span></li>
+        <li><span class="tag soon">Coming soon</span><span><b>Its own window frame</b>, an option to start CantoWork with Windows, and it reopens on the page and chat you left.</span></li>
+        <li><span class="tag soon">Coming soon</span><span><b>Fixed:</b> CantoWork and the Ctrl + Win shortcut could fail to start after a restart.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="rel" id="v1-5-4">
+    <div class="rel-meta"><h2>1.5.4</h2><p>8 December 2026<br>Windows. Macs stay on 1.5.3 for now.</p></div>
+    <div>
+      <p class="rel-intro">The biggest update so far: Canto, an AI employee that works shifts on your business.</p>
+      <ul>
+        <li><span class="tag new">New</span><span><b>Business Builder with Canto.</b> Canto writes a plan for your business and works through it in shifts: research, leads, emails, social posts, ads, your website and a schedule. Everything that goes out waits in Approvals.</span></li>
+        <li><span class="tag new">New</span><span><b>Canto Meetings</b><span class="early">Early</span> Listens to meetings in any app and can join Zoom, Google Meet and Teams as a notetaker, with summaries, follow-ups and suggested answers.</span></li>
+        <li><span class="tag new">New</span><span><b>Bring your chats with you</b><span class="early">Early</span> Import chats and memories from ChatGPT, Claude and Gemini, and coding sessions into CantoCode.</span></li>
+        <li><span class="tag new">New</span><span><b>Run history with undo.</b> Every action is recorded, and you can undo changes to files, skills, reminders and tasks.</span></li>
+        <li><span class="tag new">New</span><span><b>Approvals on your phone.</b> When you're away, requests that need your OK reach your WhatsApp chat with yourself. Reply with the code to approve.</span></li>
+        <li><span class="tag new">New</span><span><b>Screen helper.</b> Hold Ctrl + Win to ask about anything on your screen, or add Alt to dictate.</span></li>
+        <li><span class="tag new">New</span><span><b>Slack.</b> Ask CantoWork from your own Slack app. Allow and Deny buttons only work for the person who asked.</span></li>
+        <li><span class="tag new">New</span><span><b>Canto's own inbox.</b> Canto can email from its own address, signed as an AI assistant, instead of from yours.</span></li>
+        <li><span class="tag new">New</span><span><b>Automations that start on an event</b><span class="early">Early</span> not only on a schedule.</span></li>
+        <li><span class="tag new">New</span><span><b>Search everything you've saved</b><span class="early">Early</span> Memory search now also looks through meetings, email, leads, notebooks and folders.</span></li>
+        <li><span class="tag">Improved</span><span><b>Checks its work.</b> Before saying a job is done, CantoWork checks that the files it made open and the links it gives load.</span></li>
+        <li><span class="tag">Improved</span><span><b>Safer around web pages and emails.</b> Text it reads from web pages, emails and the screen is treated as information, never as orders, and actions that need your OK ask again after it reads such text.</span></li>
+        <li><span class="tag">Improved</span><span>A first-run tour, a new sign-in page and the pixel crew across the app.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="rel" id="v1-5-3">
+    <div class="rel-meta"><h2>1.5.3</h2><p>22 November 2026</p></div>
+    <div>
+      <ul>
+        <li><span class="tag new">New</span><span><b>CantoWork for Mac</b><span class="early">Early</span> For Macs with Apple silicon (M1 or newer), with the same installer as Windows.</span></li>
+        <li><span class="tag new">New</span><span><b>Voice chat.</b> Talk to CantoWork and hear it answer.</span></li>
+        <li><span class="tag new">New</span><span><b>Help when something goes wrong.</b> A ☰ menu with Troubleshoot, a log file and a support bundle you can send us. Your keys and passwords are left out.</span></li>
+        <li><span class="tag">Improved</span><span><b>Long tasks are more reliable.</b> Progress is saved as it works, so a task can pick up where it stopped, even after a restart.</span></li>
+        <li><span class="tag">Improved</span><span>A new glass look, an effort setting for how hard it thinks, a context meter, and animated themes in CantoCode.</span></li>
+        <li><span class="tag fixed">Fixed</span><span>Stop now ends a task at once, with nothing arriving afterwards.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="rel" id="v1-5-2">
+    <div class="rel-meta"><h2>1.5.2</h2><p>9 November 2026</p></div>
+    <div>
+      <ul>
+        <li><span class="tag removed">Removed</span><span><b>The Chrome extension.</b></span></li>
+        <li><span class="tag">Improved</span><span><b>Online accounts sign in with GitHub</b> for now. Google, Microsoft and email are coming. You can always use a local account instead.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="rel" id="v1-5-1">
+    <div class="rel-meta"><h2>1.5 and 1.5.1</h2><p>8 November 2026</p></div>
+    <div>
+      <ul>
+        <li><span class="tag new">New</span><span><b>Canto Notebook.</b> A study notebook for your own sources: cited answers, audio and video overviews, flashcards, quizzes, practice exams and study plans.</span></li>
+        <li><span class="tag new">New</span><span><b>Canto Design.</b> A design agent with an infinite canvas: promo videos, social posts, ads and websites from a short brief.</span></li>
+        <li><span class="tag new">New</span><span><b>Creator mode.</b> Ask for a tool CantoWork doesn't have and it builds one into itself, with your approval before anything runs.</span></li>
+        <li><span class="tag new">New</span><span><b>Interactive answers.</b> Replies can include charts, calculators, comparisons, checklists and quizzes you can use in the chat.</span></li>
+        <li><span class="tag new">New</span><span><b>Agents that share your desktop.</b> Several agents can work in apps at once, each with its own visible cursor.</span></li>
+        <li><span class="tag">Improved</span><span><b>Asks before it acts.</b> Commands and deleting files wait for your OK unless you turn on Full access. Sending a message always waits for you.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="rel" id="earlier">
+    <div class="rel-meta"><h2>Earlier betas</h2><p>October 2026</p></div>
+    <div>
+      <p class="rel-intro">The first public betas brought the installer that needs no admin rights, plugins for your apps, agent workspaces, teams of agents for bigger jobs, the client finder and CantoCode, the coding agent.</p>
+    </div>
+  </section>
+
+  <section class="rel" id="planned">
+    <div class="rel-meta"><h2>Planned</h2><p>Plans, not promises.<br>We'll say here when they change.</p></div>
+    <div>
+      <ul>
+        <li><span class="tag soon">Planned</span><span><b>A permanent web address</b> in place of cantowork.vercel.app.</span></li>
+        <li><span class="tag soon">Planned</span><span><b>Sign in with Google, Microsoft or email.</b></span></li>
+        <li><span class="tag soon">Planned</span><span><b>A Linux version.</b></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="cl-end">Found something broken, or want something added? <a href="contact.html">Tell us</a>.</p>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="28" height="28">CantoWork</a>
+        <p style="margin-top:14px;max-width:300px">Your first employee, on your own computer. Built for people who'd rather be doing something else.</p>
+      </div>
+      <div><h4>Product</h4><ul><li><a href="index.html#canto">Meet Canto</a></li><li><a href="index.html#departments">Departments</a></li><li><a href="features.html">Features</a></li><li><a href="changelog.html">Changelog</a></li><li><a href="download.html">Download</a></li></ul></div>
+      <div><h4>Support</h4><ul><li><a href="index.html#faq">FAQ</a></li><li><a href="download.html#requirements">System requirements</a></li><li><a href="contact.html">Report an issue</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="privacy.html">Privacy</a></li><li><a href="privacy.html#terms">Terms</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© <span data-year>2026</span> CantoWork, by Savinu Dissanayake. Open source under the <a href="https://github.com/Savitech2011/cantowork/blob/main/LICENSE" target="_blank" rel="noopener" data-gh-link>AGPL-3.0</a>. Made in Sri Lanka · <a href="privacy.html#who">Who we are</a> · <a href="privacy.html#terms">Terms</a> · <a href="contact.html">Contact</a></span><span class="mono" data-app-version>open source</span></div>
+  </div>
+</footer>
+
+</body>
+</html>

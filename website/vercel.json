@@ -1,0 +1,119 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": false,
+  "headers": [
+    {
+      "source": "/(.*)\\.exe",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/vnd.microsoft.portable-executable"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment"
+        }
+      ]
+    },
+    {
+      "source": "/(manifest-.*|downloads)\\.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/contact",
+      "destination": "/contact.html"
+    },
+    {
+      "source": "/signin",
+      "destination": "/signin.html"
+    },
+    {
+      "source": "/account",
+      "destination": "/account.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/download",
+      "destination": "/download.html"
+    },
+    {
+      "source": "/apps",
+      "destination": "/apps.html"
+    },
+    {
+      "source": "/skills",
+      "destination": "/skills.html"
+    },
+    {
+      "source": "/features",
+      "destination": "/features.html"
+    },
+    {
+      "source": "/cleaning",
+      "destination": "/cleaning.html"
+    },
+    {
+      "source": "/changelog",
+      "destination": "/changelog.html"
+    },
+    {
+      "source": "/study",
+      "destination": "/study.html"
+    },
+    {
+      "source": "/api/composio/:path*",
+      "destination": "/api/composio?__path=:path*"
+    },
+    {
+      "source": "/api/hooks/:id",
+      "destination": "/api/events?__hook=:id"
+    },
+    {
+      "source": "/api/events/:path*",
+      "destination": "/api/events?__path=:path*"
+    },
+    {
+      "source": "/api/shopify/:path*",
+      "destination": "/api/shopify?__path=:path*"
+    }
+  ],
+  "functions": {
+    "api/composio.js": {
+      "maxDuration": 60
+    },
+    "api/verify-email.js": {
+      "maxDuration": 30
+    },
+    "api/github.js": {
+      "maxDuration": 20
+    },
+    "api/events.js": {
+      "maxDuration": 30
+    },
+    "api/shopify.js": {
+      "maxDuration": 30
+    }
+  },
+  "redirects": [
+    {
+      "source": "/terms",
+      "destination": "/privacy.html#terms",
+      "permanent": false
+    },
+    {
+      "source": "/manifest-mac-arm64.json",
+      "destination": "https://github.com/Savitech2011/cantowork-releases/releases/latest/download/manifest-mac-arm64.json",
+      "permanent": false
+    }
+  ]
+}

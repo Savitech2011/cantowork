@@ -1,0 +1,131 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   CantoWork website — isometric figures (iso.js), the figure row, the
+   live app window and the dot-matrix cube. Loaded before theme.css.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+  --iso-line: rgba(22, 22, 27, 0.5);
+  --iso-faint: rgba(22, 22, 27, 0.2);
+  --iso-top: #ffffff;
+  --iso-r: #f6f5f1;
+  --iso-l: #efede8;
+  --iso-plane: rgba(107, 92, 255, 0.05);
+  --iso-a1: #8b7fff;
+  --iso-a2: #6b5cff;
+  --iso-dot: rgba(22, 22, 27, 0.55);
+}
+[data-theme="dark"] {
+  --iso-line: rgba(255, 255, 255, 0.55);
+  --iso-faint: rgba(255, 255, 255, 0.2);
+  --iso-top: #17181d;
+  --iso-r: #121317;
+  --iso-l: #0f1014;
+  --iso-plane: rgba(139, 127, 255, 0.08);
+  --iso-a1: #a99fff;
+  --iso-a2: #22d3ee;
+  --iso-dot: rgba(255, 255, 255, 0.6);
+}
+
+/* ── the figures ── */
+.iso { position: relative; }
+.iso svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.iso polygon, .iso line, .iso circle { vector-effect: non-scaling-stroke; }
+.iso .f-t { fill: var(--iso-top); stroke: var(--iso-line); stroke-width: 1; stroke-linejoin: round; }
+.iso .f-r { fill: var(--iso-r); stroke: var(--iso-line); stroke-width: 1; stroke-linejoin: round; }
+.iso .f-l { fill: var(--iso-l); stroke: var(--iso-line); stroke-width: 1; stroke-linejoin: round; }
+.iso .floor { fill: none; stroke: var(--iso-faint); stroke-width: 1; stroke-dasharray: 2 4; }
+.iso .dot { fill: var(--iso-dot); }
+.iso .plane { fill: var(--iso-plane); stroke: var(--iso-line); stroke-width: 1; }
+.iso .plane.base { fill: color-mix(in srgb, var(--iso-a2) 10%, transparent); stroke: var(--iso-faint); }
+.iso .plane.l3 { stroke: var(--iso-line); stroke-width: 1.3; fill: color-mix(in srgb, var(--iso-a2) 4%, transparent); }
+.iso .inner { fill: none; stroke: var(--iso-line); stroke-width: 1; opacity: 0.7; }
+.iso .node { fill: var(--iso-line); }
+.iso .dash { stroke: var(--iso-faint); stroke-width: 1.2; stroke-dasharray: 1.5 4.5; stroke-linecap: round; }
+.iso .axis { stroke-width: 1.6; }
+.iso .core { fill: var(--iso-a2); }
+.iso .pulse { fill: #fff; filter: drop-shadow(0 0 6px var(--iso-a2)); }
+.iso .lab { font: 500 12px var(--sans); fill: var(--muted); }
+
+/* motion: small, slow, never bouncy */
+.iso .float { animation: iso-float 6s cubic-bezier(0.45, 0, 0.55, 1) infinite; animation-play-state: paused; }
+.iso.iso-run .float { animation-play-state: running; }
+@keyframes iso-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(var(--amp, -4px)); } }
+.iso .float.hop { animation: iso-hop 4.4s cubic-bezier(0.45, 0, 0.25, 1) infinite; animation-play-state: paused; }
+.iso.iso-run .float.hop { animation-play-state: running; }
+@keyframes iso-hop { 0%, 55%, 100% { transform: translateY(0); } 22%, 34% { transform: translateY(-16px); } }
+.iso .float.wave { animation: iso-wave 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite; animation-play-state: paused; }
+.iso.iso-run .float.wave { animation-play-state: running; }
+@keyframes iso-wave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@media (prefers-reduced-motion: reduce) { .iso .float { animation: none !important; } }
+
+/* ═══ figure row (replaces the old screenshot bento) ═══════════════════ */
+.figs { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 8px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.fig { position: relative; padding: 28px 32px 40px; }
+.fig + .fig { border-left: 1px solid var(--line); }
+.fig-no { font-family: var(--mono); font-size: 12px; color: var(--faint); }
+.fig .iso { height: 260px; margin: 18px 0 26px; }
+.fig h3 { margin: 0 0 8px; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
+.fig p { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.55; max-width: 340px; }
+@media (max-width: 900px) {
+  .figs { grid-template-columns: 1fr; }
+  .fig + .fig { border-left: 0; border-top: 1px solid var(--line); }
+  .fig { padding: 24px 4px 32px; }
+  .fig .iso { height: 220px; }
+}
+
+/* ═══ notebook figure ═══ */
+.nb-fig { position: relative; aspect-ratio: 9 / 10; max-width: 520px; margin: 0 auto; width: 100%; }
+.nb-fig .iso { position: absolute; inset: 0; }
+
+/* ═══ live app window ═══════════════════════════════════════════════════ */
+.live-head { max-width: 760px; margin: 0 auto 44px; text-align: center; }
+.live-head .lead { margin-left: auto; margin-right: auto; }
+.live-app {
+  position: relative; border-radius: 22px; padding: 8px;
+  background: var(--g-card, var(--card)); box-shadow: var(--g-glass, 0 0 0 1px var(--line)), var(--shadow-float);
+}
+.live-app::before { /* soft brand glow behind the window */
+  content: ""; position: absolute; left: 8%; right: 8%; top: -40px; height: 60%; z-index: -1; pointer-events: none;
+  background: radial-gradient(50% 60% at 35% 50%, rgba(107, 92, 255, 0.18), transparent 70%), radial-gradient(45% 55% at 70% 50%, rgba(34, 211, 238, 0.14), transparent 70%);
+  filter: blur(40px);
+}
+.la-bar { display: flex; align-items: center; gap: 12px; height: 34px; padding: 0 10px 6px; }
+.la-lights { display: flex; gap: 7px; }
+.la-lights i { width: 11px; height: 11px; border-radius: 50%; background: var(--line-2); }
+.la-title { margin: 0 auto; font-size: 13px; color: var(--muted); }
+.la-live { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 500; color: var(--ink-2); padding: 3px 10px; border-radius: 999px; background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); }
+.la-live i { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18); animation: la-pulse 1.8s ease-in-out infinite; }
+@keyframes la-pulse { 50% { opacity: 0.35; } }
+.la-screen { position: relative; overflow: hidden; border-radius: 14px; aspect-ratio: 16 / 10; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+.la-screen iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; pointer-events: none; opacity: 0; transition: opacity 0.6s; }
+.la-screen iframe.ready { opacity: 1; }
+.la-note { margin: 16px auto 0; text-align: center; font-size: 13px; color: var(--faint); }
+.live-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 48px; }
+.live-points div { padding-top: 18px; border-top: 1px solid var(--line); }
+.live-points b { display: block; font-size: 15.5px; font-weight: 600; letter-spacing: -0.015em; color: var(--ink); margin-bottom: 6px; }
+.live-points span { font-size: 14.5px; color: var(--muted); line-height: 1.55; }
+@media (max-width: 760px) {
+  .la-screen { aspect-ratio: 4 / 5; }
+  .live-points { grid-template-columns: 1fr; gap: 0; }
+  .live-points div { padding: 16px 0; }
+}
+
+/* ═══ dot-matrix cube in the dark band ═══ */
+.dark-band canvas.dotcube { position: absolute; right: -3%; top: -4%; width: min(600px, 50%); height: 78%; z-index: -1; pointer-events: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent); mask-image: radial-gradient(closest-side, #000 70%, transparent); }
+@media (max-width: 900px) { .dark-band canvas.dotcube { width: 90%; right: -30%; opacity: 0.45; } }
+
+/* ═══ screenshot in an app window (notebook) ═══ */
+.la-screen.la-shot { display: block; aspect-ratio: 2160 / 1290; }
+.la-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+@media (max-width: 760px) { .la-screen.la-shot { aspect-ratio: 2160 / 1290; } }
+
+/* ═══ tilt: windows lean back and settle flat as they scroll in,
+   and lean a touch toward the pointer on hover ═══ */
+.tilt-stage { perspective: 1800px; }
+[data-tilt] {
+  transform-origin: 50% 40%;
+  transform: rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)) scale(var(--ts, 1));
+  transition: transform 0.6s cubic-bezier(0.22, 0.8, 0.24, 1), box-shadow 0.6s;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) { [data-tilt] { transform: none !important; } }

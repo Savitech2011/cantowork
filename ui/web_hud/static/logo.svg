@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="CantoWork">
+  <!-- Same geometry as packaging/assets/make_icon.py: a dot-matrix "C" with a signal dot inside. -->
+  <rect width="100" height="100" rx="23.5" fill="#16161b"/>
+  <g fill="#2d2d32">
+    <circle cx="26" cy="26" r="4.3"/><circle cx="74" cy="26" r="4.3"/>
+    <circle cx="38" cy="38" r="4.3"/><circle cx="50" cy="38" r="4.3"/><circle cx="62" cy="38" r="4.3"/><circle cx="74" cy="38" r="4.3"/>
+    <circle cx="38" cy="50" r="4.3"/><circle cx="62" cy="50" r="4.3"/><circle cx="74" cy="50" r="4.3"/>
+    <circle cx="38" cy="62" r="4.3"/><circle cx="50" cy="62" r="4.3"/><circle cx="62" cy="62" r="4.3"/><circle cx="74" cy="62" r="4.3"/>
+    <circle cx="26" cy="74" r="4.3"/><circle cx="74" cy="74" r="4.3"/>
+  </g>
+  <circle cx="38" cy="26" r="4.3" fill="#626bfd"/><circle cx="50" cy="26" r="4.3" fill="#597afb"/><circle cx="62" cy="26" r="4.3" fill="#5089f9"/>
+  <circle cx="26" cy="38" r="4.3" fill="#626bfd"/><circle cx="26" cy="50" r="4.3" fill="#597afb"/><circle cx="26" cy="62" r="4.3" fill="#5089f9"/>
+  <circle cx="38" cy="74" r="4.3" fill="#3da6f4"/><circle cx="50" cy="74" r="4.3" fill="#34b5f2"/><circle cx="62" cy="74" r="4.3" fill="#2bc4f0"/>
+  <circle cx="50" cy="50" r="4.3" fill="#22d3ee"/>
+</svg>

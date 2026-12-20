@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CantoWork — Reminders</title>
+<link rel="stylesheet" href="canto-ui.css?v=2">
+<script src="pixel-crew.js?v=1"></script><!-- pixel-preview -->
+<script src="embed.js?v=5"></script>
+<style>
+  .rm-wrap { width: min(760px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 18px; flex: 1; min-height: 0; }
+  .rm-hero { display: flex; align-items: flex-end; gap: 16px; }
+  .rm-hero h2 { font-size: 24px; font-weight: 600; letter-spacing: -0.03em; }
+  .rm-hero p { color: var(--muted); margin-top: 2px; }
+  .rm-hero .count { margin-left: auto; }
+  .rm-new { padding: 16px; display: grid; grid-template-columns: 1fr 220px auto; gap: 10px; align-items: end; }
+  .rm-new .hud-input { width: 100%; }
+  .rm-hint { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); align-items: center; }
+  .rm-hint button { height: 26px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); font-size: 12px; color: var(--ink-2); }
+  .rm-hint button:hover { background: var(--iris-soft); color: var(--iris-ink); box-shadow: none; }
+  .rm-list-head { display: flex; align-items: center; justify-content: space-between; }
+  #rows { flex: 1; }
+  .row .r-ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--amber-soft); color: var(--amber); }
+  .row .r-ico svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .row .r-msg { flex: 1; font-size: 14.5px; font-weight: 500; }
+  .row .r-time {  font-size: 12px; color: var(--muted); background: var(--paper-2); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .row.done .r-ico { background: var(--paper-2); color: var(--faint); }
+  .row .hud-btn.danger { width: 32px; height: 32px; padding: 0; opacity: 0; transition: opacity 0.15s; }
+  .row:hover .hud-btn.danger { opacity: 1; }
+  .row .hud-btn.danger svg { width: 15px; height: 15px; }
+  @media (max-width: 640px) { .rm-new { grid-template-columns: 1fr; } }
+</style>
+<link rel="stylesheet" href="canto-glass.css?v=4">
+</head>
+<body class="sub">
+  <header class="sub-head">
+    <span class="sh-ico" data-ico="bell"></span>
+    <h1>Reminders</h1>
+    <span class="sh-status" id="status">Loading…</span>
+  </header>
+
+  <main class="rm-wrap">
+    <div class="rm-hero">
+      <div><h2>Never miss a thing</h2><p>CantoWork pops up and reads your reminder aloud when it's due.</p></div>
+    </div>
+    <div class="cw-card rm-new">
+      <div><label class="cw-label" for="msg">Remind me to…</label>
+        <input id="msg" class="hud-input" placeholder="Call the dentist" spellcheck="false"></div>
+      <div><label class="cw-label" for="time">When</label>
+        <input id="time" class="hud-input" placeholder="in 30 minutes" spellcheck="false"></div>
+      <button id="add" class="hud-btn" style="height:38px">Add reminder</button>
+      <div class="rm-hint">Try:
+        <button data-when="in 15 minutes">in 15 minutes</button>
+        <button data-when="at 5:00 PM">at 5:00 PM</button>
+        <button data-when="tomorrow at 9am">tomorrow at 9am</button>
+      </div>
+    </div>
+    <div class="rm-list-head"><span class="cw-eyebrow">Upcoming</span></div>
+    <div id="rows" class="rows"></div>
+  </main>
+
+<script>
+"use strict";
+const API = `${location.protocol}//${location.hostname}:${location.port || 5000}`;
+const $ = (id) => document.getElementById(id);
+
+async function load() {
+  try {
+    const r = await fetch(`${API}/api/reminders`);
+    const data = await r.json();
+    const rows = $("rows");
+    rows.innerHTML = "";
+    const items = data.reminders || [];
+    items.forEach((rem, i) => {
+      const div = document.createElement("div");
+      const done = ["cancelled", "completed", "done", "expired"].includes(String(rem.status || "").toLowerCase());
+      div.className = "row" + (done ? " done" : "");
+      const when = rem.trigger_time || rem.time || "";
+      div.innerHTML = `
+        <span class="r-ico"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+        <span class="r-msg"></span>
+        <span class="r-time">${String(when).replace("T", " ").slice(0, 16)}</span>
+        <button class="hud-btn danger" data-i="${i}" title="Delete reminder" aria-label="Delete reminder">${CantoIcon("x")}</button>`;
+      div.querySelector(".r-msg").textContent = rem.message || "(no message)";
+      div.querySelector("button").onclick = async (e) => {
+        await fetch(`${API}/api/reminders/${e.target.dataset.i}`, { method: "DELETE" });
+        load();
+      };
+      rows.appendChild(div);
+    });
+    if (!items.length) rows.innerHTML = '<div class="empty-note" data-crew-pose="type"><b style="display:block;color:var(--ink);font-weight:500;margin-bottom:4px">No reminders yet</b>Add one above, or just tell CantoWork “remind me to…” in chat.</div>';
+    $("status").textContent = items.length === 1 ? "1 scheduled" : `${items.length} scheduled`;
+  } catch {
+    $("status").textContent = "Offline";
+  }
+}
+
+$("add").addEventListener("click", async () => {
+  const message = $("msg").value.trim();
+  const time = $("time").value.trim();
+  if (!message || !time) return;
+  $("status").textContent = "Scheduling…";
+  const r = await fetch(`${API}/api/reminders`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message, time }),
+  });
+  const data = await r.json();
+  if (data.success) { $("msg").value = ""; $("time").value = ""; }
+  else $("status").textContent = "Failed: " + (data.error || data.message || "?");
+  load();
+});
+document.querySelectorAll("[data-when]").forEach((b) =>
+  b.addEventListener("click", () => { $("time").value = b.dataset.when; $("msg").focus(); }));
+[$("msg"), $("time")].forEach((el) =>
+  el.addEventListener("keydown", (e) => { if (e.key === "Enter") $("add").click(); }));
+
+load();
+setInterval(load, 10000);
+</script>
+</body>
+</html>

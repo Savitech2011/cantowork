@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Canto Meetings</title>
+  <rect width="64" height="64" rx="16" fill="#14161B"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="1.5"/>
+  <!-- speech bubble -->
+  <path d="M14 22.5c0-3 2.5-5.5 5.5-5.5h25c3 0 5.5 2.5 5.5 5.5v14c0 3-2.5 5.5-5.5 5.5H29l-7.5 6v-6h-2c-3 0-5.5-2.5-5.5-5.5v-14Z" fill="#FFFFFF"/>
+  <!-- voice wave -->
+  <path d="M23 29.5v0M27.5 25.5v8M32 22.5v14M36.5 26v7M41 29.5v0" stroke="#14161B" stroke-width="2.8" stroke-linecap="round"/>
+  <!-- live dot -->
+  <circle cx="47.5" cy="17.5" r="5" fill="#FB7185" stroke="#14161B" stroke-width="2.5"/>
+</svg>

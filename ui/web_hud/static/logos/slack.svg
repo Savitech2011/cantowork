@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Slack">
+  <defs>
+    <g id="u">
+      <rect x="8.6" y="1.6" width="3.2" height="9.4" rx="1.6"/>
+      <rect x="5" y="7.8" width="3.2" height="3.2" rx="1.6"/>
+    </g>
+  </defs>
+  <use href="#u" fill="#36C5F0" transform="rotate(-90 12 12)"/>
+  <use href="#u" fill="#2EB67D"/>
+  <use href="#u" fill="#ECB22E" transform="rotate(90 12 12)"/>
+  <use href="#u" fill="#E01E5A" transform="rotate(180 12 12)"/>
+</svg>

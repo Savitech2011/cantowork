@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skills and tools — CantoWork</title>
+<meta name="description" content="Every skill and built-in tool in CantoWork, generated from the app's code.">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css?v=1">
+<link rel="stylesheet" href="assets/site.css?v=1.2.9">
+<script src="assets/mascots.js?v=1.0.2" defer></script>
+<script src="assets/pixel-crew.js?v=1" defer></script><!-- pixel-preview -->
+<link rel="stylesheet" href="assets/crew-fx.css?v=2"><script src="assets/crew-fx.js?v=2" defer></script><!-- crew-fx -->
+<script src="assets/site.js?v=1.2.0" defer></script>
+<style>
+  .dir { padding: 64px 0 110px; }
+  .dir .section-head { margin-bottom: 32px; }
+  .dir h1 { margin: 14px 0 16px; }
+  .counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 28px; }
+  .counts div { padding: 18px 20px; border-radius: var(--r); background: var(--card); box-shadow: var(--shadow-hair); }
+  .counts b { display: block; font-size: 28px; font-weight: 500; letter-spacing: -0.03em; color: var(--ink); }
+  .counts span { font-size: 14.5px; color: var(--muted); }
+  .counts a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .tools-bar { position: sticky; top: 72px; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 0; background: var(--paper); }
+  .search { flex: 1 1 260px; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 14px; height: 44px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow-hair); }
+  .search svg { width: 18px; height: 18px; stroke: var(--muted); fill: none; stroke-width: 1.8; flex: none; }
+  .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 15.5px; color: var(--ink); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fchip { border: 0; cursor: pointer; padding: 8px 13px; border-radius: 999px; font: inherit; font-size: 14px; color: var(--ink-2); background: var(--card); box-shadow: var(--shadow-hair); }
+  .fchip[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
+  .shown { font-size: 14px; color: var(--muted); margin: 6px 0 14px; }
+  .note { margin-top: 28px; padding: 18px 20px; border-radius: var(--r); background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); font-size: 15px; color: var(--muted); line-height: 1.6; }
+  .note a, .dir .lead a, .part > p a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .empty { padding: 40px 0; text-align: center; color: var(--muted); }
+  @media (max-width: 700px) { .counts { grid-template-columns: 1fr; } .tools-bar { top: 60px; } }
+
+  .group { margin-top: 30px; }
+  .group h3.g { font-size: 18px; letter-spacing: -0.015em; margin-bottom: 12px; color: var(--ink); }
+  .skill-list { display: grid; gap: 10px; }
+  .skill { display: grid; grid-template-columns: minmax(160px, 220px) 1fr; gap: 6px 20px; padding: 16px 18px; border-radius: var(--r); background: var(--card); box-shadow: var(--shadow-hair); }
+  .skill h4 { font-size: 15.5px; font-weight: 500; color: var(--ink); }
+  .skill p { font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
+  .skill q { display: block; grid-column: 2; font-size: 14px; color: var(--muted); }
+  .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .tool { padding: 14px 16px; border-radius: var(--r); background: var(--card); box-shadow: var(--shadow-hair); font-size: 14.5px; color: var(--ink-2); line-height: 1.5; }
+  .part { margin-top: 56px; scroll-margin-top: 140px; }
+  .part > h2 { font-size: clamp(26px, 3vw, 34px); letter-spacing: -0.03em; }
+  .part > p { color: var(--muted); margin-top: 8px; max-width: 680px; }
+  @media (max-width: 700px) { .skill { grid-template-columns: 1fr; } .skill q { grid-column: 1; } }
+</style>
+<link rel="stylesheet" href="assets/glass.css?v=1.0.2">
+<link rel="stylesheet" href="assets/megamenu.css?v=1.0.1">
+<link rel="stylesheet" href="assets/iso.css?v=1.0.0">
+<link rel="stylesheet" href="assets/theme.css?v=1.0.1">
+<script src="assets/iso.js?v=1.0.0" defer></script>
+<script src="assets/megamenu.js?v=1.0.11" defer></script>
+<script src="assets/theme.js?v=1.0.0"></script>
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="28" height="28">CantoWork</a>
+    <div class="nav-links">
+      <a href="index.html#how">Features</a>
+      <a href="features.html#crew">Companions</a>
+      <a href="index.html#departments">Departments</a>
+      <a href="index.html#faq">FAQ</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-link>Sign in</a>
+    </div>
+    <div class="nav-cta">
+      <a class="nav-signin" href="signin.html" data-auth-link>Sign in</a>
+      <a class="btn btn-primary btn-sm" data-download data-try href="download.html"><span data-download-icon></span><span data-download-label>Try free</span></a>
+    </div>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+  </div>
+</nav>
+
+<main class="wrap dir">
+  <div class="section-head">
+    <span class="eyebrow"><i class="dot"></i>Skills and tools</span>
+    <h1 class="h2">What CantoWork knows how to do</h1>
+    <p class="lead">This page is generated from the app itself: the skill library that ships with CantoWork and the tools it registers. Nothing here is a plan or a mock-up.</p>
+  </div>
+
+  <div class="counts">
+    <div><b data-count="skills">—</b><span>skills: tested know-how it loads when a task needs it</span></div>
+    <div><b data-count="tools">—</b><span>built-in tools it uses to act on your computer and the web</span></div>
+    <div><b data-count="apps">—</b><span>apps it can work inside once you connect them (<a href="apps.html">see all</a>)</span></div>
+  </div>
+
+  <div class="tools-bar">
+    <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="q" placeholder="Search, like invoice or video" autocomplete="off" aria-label="Search skills and tools"></label>
+  </div>
+
+  <section class="part" id="skills" style="margin-top:20px">
+    <h2>Skills</h2>
+    <p>Each skill is a tested way of doing one kind of job. Ask in your own words and CantoWork picks the right one. You can also save your own workflows as new skills.</p>
+    <div id="skill-groups"></div>
+  </section>
+
+  <section class="part" id="tools">
+    <h2>Built-in tools</h2>
+    <p>The actions CantoWork can take. Anything that sends, spends or deletes asks for your OK first (<a href="privacy.html#access">what needs your OK</a>).</p>
+    <div id="tool-groups"></div>
+  </section>
+  <p class="empty" id="empty" hidden>Nothing matches that search.</p>
+  <p class="note">Generated from CantoWork's code on <span data-built>—</span>.</p>
+</main>
+<script>
+(function () {
+  var data = null, q = document.getElementById("q");
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var cap = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
+  function groupBy(list, key) {
+    var out = [], idx = {};
+    list.forEach(function (x) { var k = x[key]; if (!(k in idx)) { idx[k] = out.length; out.push([k, []]); } out[idx[k]][1].push(x); });
+    return out;
+  }
+  function render() {
+    var t = q.value.trim().toLowerCase(), hit = function (s) { return !t || s.toLowerCase().indexOf(t) >= 0; };
+    var skills = data.skills.filter(function (s) { return hit(s.title + " " + s.category + " " + s.does + " " + s.example); });
+    var tools = data.tools.filter(function (x) { return hit(x.group + " " + x.does); });
+    document.getElementById("skill-groups").innerHTML = groupBy(skills, "category").map(function (g) {
+      return '<div class="group"><h3 class="g">' + esc(cap(g[0])) + '</h3><div class="skill-list">' + g[1].map(function (s) {
+        return '<div class="skill"><h4>' + esc(s.title) + "</h4><p>" + esc(s.does) + "</p>" + (s.example ? "<q>" + esc(s.example) + "</q>" : "") + "</div>";
+      }).join("") + "</div></div>";
+    }).join("");
+    document.getElementById("tool-groups").innerHTML = groupBy(tools, "group").map(function (g) {
+      return '<div class="group"><h3 class="g">' + esc(g[0]) + '</h3><div class="tool-grid">' + g[1].map(function (x) {
+        return '<div class="tool">' + esc(x.does) + "</div>";
+      }).join("") + "</div></div>";
+    }).join("");
+    document.getElementById("skills").hidden = !skills.length;
+    document.getElementById("tools").hidden = !tools.length;
+    document.getElementById("empty").hidden = skills.length + tools.length > 0;
+  }
+  q.addEventListener("input", render);
+  Promise.all([fetch("assets/skills.json?v=20261127").then(function (r) { return r.json(); }),
+               fetch("assets/apps.json?v=20261127").then(function (r) { return r.json(); }).catch(function () { return { apps: [] }; })])
+    .then(function (res) {
+      data = res[0];
+      document.querySelector('[data-count="skills"]').textContent = data.skills.length;
+      document.querySelector('[data-count="tools"]').textContent = data.tools.length;
+      document.querySelector('[data-count="apps"]').textContent = res[1].apps.length ? res[1].apps.length.toLocaleString("en-US") : "1,600+";
+      document.querySelector("[data-built]").textContent = data.built || "";
+      render();
+    });
+})();
+</script>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-bottom" style="margin-top:0;border-top:0;padding-top:0"><span>© <span data-year>2026</span> CantoWork, by Savinu Dissanayake. Open source under the <a href="https://github.com/Savitech2011/cantowork/blob/main/LICENSE" target="_blank" rel="noopener" data-gh-link>AGPL-3.0</a>. Made in Sri Lanka · <a href="privacy.html#who">Who we are</a> · <a href="privacy.html#terms">Terms</a> · <a href="contact.html">Contact</a></span><a href="index.html">Back to home</a></div>
+  </div>
+</footer>
+</body>
+</html>

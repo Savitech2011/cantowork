@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CantoWork — Run history</title>
+<link rel="stylesheet" href="canto-ui.css?v=3">
+<script src="embed.js?v=5"></script>
+<style>
+  body.sub { overflow: auto; }
+  .wrap { width: min(920px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 16px; padding-bottom: 40px; }
+  .hero { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  .hero h2 { font-size: 24px; font-weight: 600; letter-spacing: -0.03em; }
+  .hero p { color: var(--muted); margin-top: 3px; max-width: 560px; font-size: 14px; line-height: 1.5; }
+  .hero .acts { margin-left: auto; }
+  .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; position: sticky; top: 0; z-index: 5; padding: 8px 0; background: var(--paper); }
+  .search { position: relative; flex: 1 1 240px; }
+  .search input { width: 100%; height: 38px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--card); padding: 0 12px 0 36px; font-size: 13.5px; outline: none; }
+  .search input:focus { border-color: var(--iris); box-shadow: 0 0 0 3px var(--iris-soft); }
+  .search svg { position: absolute; left: 12px; top: 11px; width: 16px; height: 16px; color: var(--faint); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink-2); font: inherit; font-size: 12.5px; cursor: pointer; }
+  .chip.on { background: var(--ink); color: var(--on-ink); box-shadow: none; }
+  .day { font-size: 13px; font-weight: 600; color: var(--muted); margin: 10px 2px -4px; }
+  .run { background: var(--card); border-radius: 16px; box-shadow: var(--shadow-card); overflow: hidden; }
+  .run-h { display: flex; align-items: center; gap: 11px; padding: 13px 14px; border-bottom: 1px solid var(--line); }
+  .src { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; flex: none; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+  .src svg { width: 17px; height: 17px; }
+  .run-t { min-width: 0; flex: 1; }
+  .run-t b { display: block; font-size: 14px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .run-t small { color: var(--muted); font-size: 12.5px; }
+  .btn { height: 30px; padding: 0 12px; border-radius: 999px; border: 0; font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; background: var(--paper-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); transition: background .15s; }
+  .btn:hover:not(:disabled) { background: var(--active); }
+  .btn.ghost { background: transparent; box-shadow: none; color: var(--muted); }
+  .btn.ghost:hover { color: var(--ink); background: var(--hover); }
+    .btn:disabled { opacity: .6; cursor: default; }
+  .btn svg { width: 14px; height: 14px; }
+  .row { display: flex; align-items: center; gap: 11px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: 0; }
+  .k { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--paper-2); color: var(--ink-2); flex: none; }
+  .k svg { width: 15px; height: 15px; }
+  .t { min-width: 0; flex: 1; display: flex; flex-direction: column; }
+  .t span { font-size: 13.5px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .t small { font-size: 12px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row.undone .t span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line-2); }
+  .when { font-size: 12px; color: var(--faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .state { font-size: 12px; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; color: #0c8a5f; }
+  .state svg { width: 13px; height: 13px; }
+  .state.muted { color: var(--faint); cursor: help; }
+  .empty { text-align: center; padding: 60px 20px; color: var(--muted); font-size: 14px; line-height: 1.6; background: var(--card); border-radius: 16px; box-shadow: var(--shadow-card); }
+  .empty b { display: block; color: var(--ink); font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .empty .src { margin: 0 auto 12px; width: 48px; height: 48px; border-radius: 15px; }
+  .foot { font-size: 12.5px; color: var(--faint); text-align: center; }
+  body.in-settings .sub-head, body.in-settings .hero { display: none; }
+  body.in-settings { padding-top: 0; }
+  body.in-settings .wrap { width: 100%; padding: 0 2px 30px; }
+  body.in-settings .bar { padding-top: 2px; }
+  #trash-inline { display: none; }
+  body.in-settings #trash-inline { display: inline-flex; margin-left: auto; }
+  .more { align-self: center; }
+  dialog { margin: auto; border: 0; border-radius: 18px; padding: 22px; width: min(440px, 92vw); background: var(--card); color: var(--ink); box-shadow: var(--shadow-float); }
+  dialog::backdrop { background: rgba(15, 14, 22, .32); }
+  dialog h3 { font-size: 16.5px; font-weight: 600; margin-bottom: 6px; }
+  dialog p { font-size: 13.5px; color: var(--ink-2); line-height: 1.55; }
+  dialog .d-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+  .d-btn { height: 34px; padding: 0 15px; border-radius: 999px; border: 0; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; background: var(--paper-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .d-btn.yes { background: #6b5cff; color: #fff; box-shadow: 0 8px 20px -10px rgba(107, 92, 255, .8); }
+  .d-btn.yes:hover { background: #5546e8; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--on-ink); padding: 10px 16px; border-radius: 12px; font-size: 13px; z-index: 50; box-shadow: var(--shadow-float); max-width: 80vw; }
+  .toast.err { background: #b4262b; color: #fff; }
+</style>
+<link rel="stylesheet" href="canto-glass.css?v=4">
+</head>
+<body class="sub">
+  <header class="sub-head">
+    <span class="sh-ico" id="h-ico"></span>
+    <h1>Run history</h1>
+    <span class="sh-status" id="status">Loading…</span>
+  </header>
+  <main class="wrap">
+    <div class="hero"><div><h2>What CantoWork changed</h2>
+      <p>Every file it created, edited, moved or deleted, and everything it set up or sent, run by run. Undo what you don't want.</p>
+      <p id="spend" style="margin-top:6px;font-size:13px;opacity:.75"></p></div>
+      <div class="acts"><button class="btn ghost" id="trash">Open the CantoWork trash</button></div></div>
+    <div class="bar">
+      <div class="search"><span id="s-ico"></span><input id="q" placeholder="Search changes, files and runs" autocomplete="off"></div>
+      <div class="chips" id="chips">
+        <button class="chip on" data-k="">All</button><button class="chip" data-k="file">Files</button>
+        <button class="chip" data-k="skill,tool">Skills & tools</button><button class="chip" data-k="reminder,task">Reminders & tasks</button><button class="chip" data-k="learned">Learned</button><button class="chip" data-k="approved">Auto-approved</button>
+        <button class="chip" data-k="outside">Can't undo</button>
+      </div>
+      <button class="btn ghost" id="trash-inline" title="Where undo puts things it removes">Open trash</button>
+    </div>
+    <div id="list"></div>
+    <button class="btn more" id="more" hidden>Show older runs</button>
+    <div class="foot">Changes are kept for 30 days. Anything undo removes goes to the CantoWork trash first, so nothing is lost.</div>
+  </main>
+
+<script>
+"use strict";
+const API = `${location.protocol}//${location.hostname}:${location.port || 5000}`;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const P = {
+  history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  file: '<path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8Z"/><path d="M14 2.5V8h5.5"/>',
+  layers: '<path d="m12 2.5 9.5 5-9.5 5-9.5-5Z"/><path d="m2.5 12.5 9.5 5 9.5-5M2.5 17 12 22l9.5-5"/>',
+  bell: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  zap: '<path d="M13 2 4 14h7l-1 8 9-12h-7Z"/>',
+  wand: '<path d="m15 4 5 5M3 21l12.5-12.5M17 2v3M20.5 5.5h-3M9 3v2M10 4H8"/>',
+  puzzle: '<path d="M10 3h4v3a2 2 0 1 0 4 0V3h3v7h-3a2 2 0 1 0 0 4h3v7h-7v-3a2 2 0 1 0-4 0v3H3v-7h3a2 2 0 1 0 0-4H3V3Z"/>',
+  chat: '<path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.5-5.6A8.5 8.5 0 1 1 21 12Z"/>',
+  terminal: '<path d="m4 17 6-6-6-6M12 19h8"/>',
+  cursor: '<path d="m4 4 7.07 17 2.51-7.39L21 11.07z"/>',
+  mail: '<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6 6 0 0 1 3.5 5.5"/>',
+  clock: '<circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3 2"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  open: '<path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
+};
+const svg = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${P[n] || P.history}</svg>`;
+const KIND = { file: "file", skill: "layers", reminder: "bell", task: "zap", tool: "wand", app: "puzzle", message: "chat", command: "terminal", computer: "cursor", outreach: "mail", learned: "layers", approved: "wand" };
+const SRC = { chat: ["chat", "#6b5cff", "In chat"], agent: ["users", "#7a5cff", "An agent"], automation: ["clock", "#e0861a", "An automation"], background: ["clock", "#64748b", "In the background"] };
+$("h-ico").innerHTML = svg("history"); $("s-ico").innerHTML = svg("search");
+
+let runs = [], kind = "", q = "", oldest = 0, done = false;
+function toast(t, err) { const d = document.createElement("div"); d.className = "toast" + (err ? " err" : ""); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), err ? 6000 : 3000); }
+const time = (ts) => new Date(ts * 1000).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+function dayName(ts) {
+  const d = new Date(ts * 1000), t = new Date(); t.setHours(0, 0, 0, 0);
+  const diff = Math.round((t - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+  return diff === 0 ? "Today" : diff === 1 ? "Yesterday" : d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+}
+
+async function loadSpend() {
+  try {
+    const j = await (await fetch(`${API}/api/usage?days=7`)).json();
+    if (j.line) $("spend").textContent = `AI use, last 7 days: ${j.line}`;
+  } catch {}
+}
+loadSpend();
+
+async function load(reset = true) {
+  if (reset) { runs = []; oldest = 0; done = false; }
+  const kinds = kind.split(",").filter(Boolean);
+  let got = [];
+  try {
+    if (kinds.length <= 1) got = (await (await fetch(`${API}/api/changes?limit=40&kind=${encodeURIComponent(kinds[0] || "")}&q=${encodeURIComponent(q)}${oldest ? `&before=${oldest}` : ""}`)).json()).runs || [];
+    else {      // several kinds: fetch each, merge by run
+      const parts = await Promise.all(kinds.map((k) => fetch(`${API}/api/changes?limit=40&kind=${k}&q=${encodeURIComponent(q)}${oldest ? `&before=${oldest}` : ""}`).then((r) => r.json())));
+      const by = {};
+      for (const p of parts) for (const r of p.runs || []) {
+        if (!by[r.run_id]) by[r.run_id] = { ...r, entries: [] };
+        by[r.run_id].entries.push(...r.entries);
+      }
+      got = Object.values(by).map((r) => ({ ...r, entries: r.entries.sort((a, b) => a.ts - b.ts), undoable: r.entries.filter((e) => e.undoable).length })).sort((a, b) => b.ts - a.ts);
+    }
+  } catch { $("status").textContent = "Offline"; return; }
+  runs.push(...got);
+  if (got.length) oldest = Math.min(...got.map((r) => r.started || r.ts));
+  done = got.length < 40;
+  render();
+}
+
+function render() {
+  const total = runs.reduce((a, r) => a + r.entries.length, 0);
+  $("status").textContent = total ? `${total} change${total === 1 ? "" : "s"} in ${runs.length} run${runs.length === 1 ? "" : "s"}` : "Nothing yet";
+  const list = $("list");
+  if (!runs.length) {
+    list.innerHTML = `<div class="empty"><span class="src" style="--c:#0ea5c4">${svg("history")}</span><b>${q || kind ? "No changes match" : "Nothing changed yet"}</b>${q || kind ? "Try another search or filter." : "When CantoWork creates, edits, moves or sends something, it shows up here with an Undo button."}</div>`;
+    $("more").hidden = true;
+    return;
+  }
+  let html = "", lastDay = "";
+  for (const r of runs) {
+    const dn = dayName(r.ts);
+    if (dn !== lastDay) { html += `<div class="day">${esc(dn)}</div>`; lastDay = dn; }
+    const [ic, col, from] = SRC[r.source] || SRC.chat;
+    const title = r.title || r.chat_title || "A CantoWork run";
+    const sub = [time(r.started || r.ts), r.source === "chat" && r.chat_title && r.title ? `${from} · ${r.chat_title}` : from, `${r.entries.length} change${r.entries.length === 1 ? "" : "s"}`, r.usage || ""].filter(Boolean).join(" · ");
+    html += `<div class="run" data-run="${esc(r.run_id)}"><div class="run-h"><span class="src" style="--c:${col}">${svg(ic)}</span>
+      <div class="run-t"><b title="${esc(title)}">${esc(title)}</b><small>${esc(sub)}</small></div>
+      ${r.chat_id ? `<button class="btn ghost" data-chat="${esc(r.chat_id)}">${svg("open")}Open chat</button>` : ""}
+      ${r.undoable > 1 ? `<button class="btn" data-all="${esc(r.run_id)}">${svg("undo")}Undo all ${r.undoable}</button>` : ""}</div>
+      ${r.entries.map((e) => `<div class="row${e.undone ? " undone" : ""}" data-id="${esc(e.id)}"><span class="k">${svg(KIND[e.kind] || "history")}</span>
+        <div class="t"><span>${esc(e.title)}</span>${e.detail ? `<small title="${esc(e.detail)}">${esc(e.detail)}</small>` : ""}</div>
+        <span class="when">${esc(time(e.ts))}</span>
+        ${e.undone ? `<span class="state">${svg("check")}Undone</span>` : e.undoable ? `<button class="btn" data-undo="${esc(e.id)}">${svg("undo")}Undo</button>` : `<span class="state muted" title="${esc(e.reason || "This can't be undone from CantoWork.")}">Can't undo</span>`}
+      </div>`).join("")}</div>`;
+  }
+  list.innerHTML = html;
+  $("more").hidden = done;
+  list.querySelectorAll("[data-undo]").forEach((b) => b.onclick = () => undoOne(b.dataset.undo, b));
+  list.querySelectorAll("[data-all]").forEach((b) => b.onclick = () => undoAll(b.dataset.all, b));
+  list.querySelectorAll("[data-chat]").forEach((b) => b.onclick = () => openChat(b.dataset.chat));
+}
+
+function ask(title, text, ok) {
+  return new Promise((resolve) => {
+    const d = document.createElement("dialog");
+    d.innerHTML = `<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="d-acts"><button class="d-btn" data-no>Keep it</button><button class="d-btn yes" data-yes>${esc(ok)}</button></div>`;
+    document.body.appendChild(d);
+    const fin = (v) => { d.close(); d.remove(); resolve(v); };
+    d.querySelector("[data-no]").onclick = () => fin(false);
+    d.querySelector("[data-yes]").onclick = () => fin(true);
+    d.addEventListener("cancel", () => fin(false));
+    d.showModal();
+  });
+}
+function markUndone(ids) {
+  for (const r of runs) for (const e of r.entries) if (ids.includes(e.id)) { e.undone = true; e.undoable = false; }
+  for (const r of runs) r.undoable = r.entries.filter((e) => e.undoable).length;
+  render();
+}
+async function undoOne(id, btn, force = false) {
+  btn.disabled = true;
+  const r = await fetch(`${API}/api/changes/${encodeURIComponent(id)}/undo`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ force }) });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 409 && j.conflict) {
+    if (await ask("This was changed again", j.error, "Undo anyway")) return undoOne(id, btn, true);
+    btn.disabled = false; return;
+  }
+  if (!r.ok || !j.ok) { toast(j.error || "Couldn't undo that", true); btn.disabled = false; if (/already undone/i.test(j.error || "")) markUndone([id]); return; }
+  toast(j.note || "Undone");
+  markUndone([id]);
+}
+async function undoAll(runId, btn) {
+  btn.disabled = true;
+  const j = await (await fetch(`${API}/api/changes/run/${encodeURIComponent(runId)}/undo`, { method: "POST" })).json();
+  const ids = (j.undone || []).map((u) => u.id);
+  if ((j.failed || []).length) toast(`Undid ${ids.length}. ${j.failed.length} need a look: ${j.failed[0].error}`, true);
+  else toast(`Undid ${ids.length} change${ids.length === 1 ? "" : "s"}`);
+  markUndone(ids);
+}
+function openChat(id) {
+  try { parent.postMessage({ type: "cw:open-chat", id }, "*"); } catch {}
+  try { if (parent !== window) parent.location.hash = `#/chat/${id}`; } catch {}
+}
+
+let t = null;
+$("q").oninput = (e) => { q = e.target.value.trim(); clearTimeout(t); t = setTimeout(() => load(true), 300); };
+$("chips").querySelectorAll(".chip").forEach((c) => c.onclick = () => { kind = c.dataset.k; $("chips").querySelectorAll(".chip").forEach((x) => x.classList.toggle("on", x === c)); load(true); });
+$("more").onclick = () => load(false);
+if (new URLSearchParams(location.search).get("in") === "settings") document.body.classList.add("in-settings");
+addEventListener("message", (e) => { if (e.data && e.data.type === "cw:refresh") load(true); });
+$("trash-inline").onclick = () => $("trash").click();
+$("trash").onclick = async () => { try { await fetch(`${API}/api/changes/trash/open`, { method: "POST" }); } catch { toast("Couldn't open the trash folder", true); } };
+load(true);
+setInterval(() => { if (!document.hidden && !q && window.scrollY < 40) load(true); }, 15000);
+</script>
+</body>
+</html>

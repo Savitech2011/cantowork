@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CantoWork — Skills</title>
+<link rel="stylesheet" href="canto-ui.css?v=2">
+<script src="embed.js?v=5"></script>
+<style>
+  .sk-wrap { width: min(1080px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 16px; flex: 1; min-height: 0; }
+  .sk-hero { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+  .sk-hero h2 { font-size: 24px; font-weight: 600; letter-spacing: -0.03em; }
+  .sk-hero p { color: var(--muted); margin-top: 2px; max-width: 560px; }
+  .sk-hero .acts { margin-left: auto; display: flex; gap: 8px; }
+  .hud-btn { height: 36px; }
+  .tabs { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--paper-2); align-self: flex-start; }
+  .tabs button { height: 32px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: 13.5px; color: var(--muted); cursor: pointer; }
+  .tabs button.on { background: var(--paper, #fff); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); font-weight: 500; }
+  .sk-body { display: grid; grid-template-columns: minmax(280px, 360px) 1fr; gap: 16px; flex: 1; min-height: 0; }
+  .list { display: flex; flex-direction: column; gap: 8px; overflow: auto; min-height: 0; padding: 2px; }
+  .grp { font-size: 12.5px; color: var(--muted); margin: 8px 2px 0; }
+  .card { padding: 12px 14px; border-radius: 14px; background: var(--paper, #fff); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; display: flex; flex-direction: column; gap: 5px; }
+  .card:hover { box-shadow: inset 0 0 0 1px rgba(107, 92, 255, .45); }
+  .card.sel { box-shadow: inset 0 0 0 1.5px #6b5cff, 0 6px 20px rgba(107, 92, 255, .10); }
+  .c-top { display: flex; align-items: center; gap: 8px; }
+  .c-name { font-weight: 600; font-size: 14px; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .c-desc { font-size: 12.5px; color: var(--muted); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pill { font-size: 11.5px; padding: 2px 8px; border-radius: 999px; background: var(--paper-2); color: var(--muted); white-space: nowrap; flex: none; }
+  .pill.you { background: rgba(107, 92, 255, .12); color: #5a49e6; }
+  .pill.warn { background: rgba(245, 165, 36, .16); color: #a86a00; }
+  .pill.ok { background: rgba(52, 211, 153, .15); color: #138a5e; }
+  .c-top .pill:first-of-type { margin-left: auto; }
+  .view { border-radius: 16px; background: var(--paper, #fff); box-shadow: inset 0 0 0 1px var(--line); display: flex; flex-direction: column; min-height: 420px; overflow: hidden; }
+  .v-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .v-head b { font-size: 15px; }
+  .v-head .spacer { flex: 1; }
+  .v-head .hud-btn { height: 32px; font-size: 12.5px; }
+  .danger { color: var(--danger, #e5484d) !important; }
+  .v-info { padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow: auto; flex: 1; }
+  .v-info .desc { color: var(--ink-2, var(--ink)); font-size: 13.5px; line-height: 1.5; }
+  .files { display: flex; flex-wrap: wrap; gap: 5px; }
+  .files code, .md { font-family: ui-monospace, Consolas, monospace; }
+  .files code { font-size: 11.5px; padding: 2px 7px; border-radius: 6px; background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); }
+  .md { font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; background: var(--paper-2); border-radius: 10px; padding: 12px; margin: 0; max-height: 52vh; overflow: auto; }
+  .empty { flex: 1; display: grid; place-items: center; text-align: center; color: var(--muted); padding: 30px; font-size: 13.5px; }
+  .g-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .g-bar input { flex: 1; min-width: 200px; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); font: inherit; font-size: 13.5px; background: var(--paper, #fff); }
+  .g-bar select { height: 36px; border-radius: 10px; border: 1px solid var(--line); padding: 0 10px; font: inherit; font-size: 13px; background: var(--paper, #fff); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; overflow: auto; min-height: 0; padding: 2px; align-content: start; }
+  .grid .empty { grid-column: 1 / -1; }
+  .g-card { padding: 14px; border-radius: 14px; background: var(--paper, #fff); box-shadow: inset 0 0 0 1px var(--line); display: flex; flex-direction: column; gap: 7px; }
+  .g-meta { font-size: 12px; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .g-acts { display: flex; gap: 8px; align-items: center; margin-top: auto; padding-top: 4px; }
+  .g-acts .hud-btn { height: 30px; font-size: 12.5px; }
+  .link { border: 0; background: none; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; padding: 0; margin-left: auto; }
+  .link:hover { color: var(--ink); text-decoration: underline; }
+  .note { font-size: 12.5px; color: var(--muted); padding: 10px 12px; border-radius: 10px; background: var(--paper-2); }
+  .mine { display: flex; flex-direction: column; gap: 6px; }
+  .mine-row { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 8px 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); }
+  .mine-row .hud-btn { height: 28px; font-size: 12px; margin-left: auto; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #1f1d2b; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 13px; max-width: 80vw; z-index: 50; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
+  .toast.err { background: #b4262b; }
+  dialog::backdrop { background: rgba(20, 18, 30, .35); }
+  dialog { margin: auto; border: 0; border-radius: 16px; padding: 20px; width: min(460px, 92vw); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  dialog h3 { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+  dialog p { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 12px; }
+  dialog label { display: block; font-size: 12.5px; color: var(--muted); margin: 10px 0 4px; }
+  dialog input, dialog textarea { width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); font: inherit; font-size: 13.5px; box-sizing: border-box; }
+  dialog textarea { min-height: 64px; resize: vertical; }
+  dialog .d-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  .hidden { display: none !important; }
+  dialog.ghd { width: min(620px, 94vw); }
+  .opt { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); }
+  .opt b { display: block; font-size: 14px; margin-bottom: 2px; }
+  .opt span { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .sw { position: relative; width: 40px; height: 23px; border-radius: 999px; background: var(--line); border: 0; flex: none; cursor: pointer; margin-top: 2px; transition: background .15s; }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .15s; }
+  .sw.on { background: #6b5cff; }
+  .sw.on::after { transform: translateX(17px); }
+  .gh-checks { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+  .gh-checks button { border: 0; background: none; color: #5a49e6; font: inherit; cursor: pointer; padding: 0; }
+  .verdict.unchecked { background: var(--paper-2); } .verdict.unchecked .dot { background: #8a8799; }
+  .gh-row { display: flex; gap: 8px; }
+  .gh-row input { flex: 1; height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); font: inherit; font-size: 13.5px; }
+  .gh-row .hud-btn { height: 38px; }
+  #gh-out { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; max-height: 52vh; overflow: auto; }
+  .verdict { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; }
+  .verdict b { font-size: 14px; display: block; margin-bottom: 2px; }
+  .verdict span { font-size: 13px; line-height: 1.5; }
+  .verdict .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex: none; }
+  .verdict.safe { background: rgba(52, 211, 153, .12); } .verdict.safe .dot { background: #1fa971; }
+  .verdict.caution { background: rgba(245, 165, 36, .14); } .verdict.caution .dot { background: #e09a14; }
+  .verdict.unsafe { background: rgba(229, 72, 77, .12); } .verdict.unsafe .dot { background: #e5484d; }
+  .gh-sec h4 { font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
+  .gh-sec ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--ink-2, var(--ink)); }
+  .gh-choices { display: flex; flex-direction: column; gap: 6px; }
+  .gh-choices button { text-align: left; padding: 8px 12px; border: 0; border-radius: 10px; background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); font: inherit; font-size: 13px; cursor: pointer; }
+  .gh-choices button:hover { box-shadow: inset 0 0 0 1px #6b5cff; }
+  .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--line); border-top-color: #6b5cff; border-radius: 50%; animation: sp .8s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  @media (max-width: 820px) {
+    .sk-body { grid-template-columns: 1fr; grid-template-rows: auto auto; overflow: auto; }
+    .list { min-height: 180px; max-height: 38vh; }
+    .view { min-height: 360px; }
+    .sk-hero .acts { margin-left: 0; }
+  }
+</style>
+<link rel="stylesheet" href="canto-glass.css?v=4">
+</head>
+<body class="sub">
+  <header class="sub-head">
+    <span class="sh-ico" data-ico="book"></span>
+    <h1>Skills</h1>
+    <span class="sh-status" id="status">Loading…</span>
+  </header>
+
+  <main class="sk-wrap">
+    <div class="sk-hero">
+      <div><h2>Playbooks CantoWork follows</h2>
+        <p>A skill is a step-by-step playbook for one kind of task. Save your own, share them as a single file, or install ones other people made.</p></div>
+      <div class="acts">
+        <button class="hud-btn" id="safety-btn" title="Safety checks for skills from GitHub">Safety checks</button>
+        <button class="hud-btn" id="gh">Import from GitHub</button>
+        <button class="hud-btn" id="import">Import a skill file</button>
+        <button class="hud-btn" id="create">Make a skill in chat</button>
+      </div>
+      <input type="file" id="file" accept=".cantoskill,.zip,.md" class="hidden">
+    </div>
+    <div class="tabs"><button data-tab="mine" class="on">Your skills</button><button data-tab="gallery">Gallery</button></div>
+
+    <section id="tab-mine" class="sk-body">
+      <div class="list" id="list"></div>
+      <section class="view" id="view"><div class="empty">Pick a skill to read it, export it or share it.</div></section>
+    </section>
+
+    <section id="tab-gallery" class="hidden" style="display:flex;flex-direction:column;gap:12px;flex:1;min-height:0">
+      <div class="g-bar">
+        <input id="q" placeholder="Search skills, e.g. invoices, Instagram, cold email" autocomplete="off">
+        <select id="sort"><option value="popular">Most installed</option><option value="new">Newest</option></select>
+      </div>
+      <div id="mine-pub" class="mine hidden"></div>
+      <div class="grid" id="grid"></div>
+    </section>
+  </main>
+
+  <dialog id="ghd" class="ghd">
+    <h3>Import a skill from GitHub</h3>
+    <p>Paste a link to a skill on GitHub: a repo, a folder with a SKILL.md, or the SKILL.md file. CantoWork downloads it, checks it's safe and works out what it needs before anything is installed. Nothing in it is run.</p>
+    <div class="gh-row"><input id="gh-url" placeholder="github.com/owner/repo/tree/main/skills/my-skill" autocomplete="off" spellcheck="false">
+      <button class="hud-btn" id="gh-check" style="background:#6b5cff;color:#fff">Check</button></div>
+    <div class="gh-checks" id="gh-checks"></div>
+    <div id="gh-out"></div>
+    <div class="d-acts"><button class="hud-btn" data-x="close">Close</button><button class="hud-btn hidden" id="gh-install" style="background:#6b5cff;color:#fff">Install</button></div>
+  </dialog>
+
+  <dialog id="safety">
+    <h3>Safety checks for new skills</h3>
+    <p>Before a skill from GitHub is installed, CantoWork can check it two ways. Both are on by default.</p>
+    <div class="opt"><div><b>AI safety review</b><span>A model reads the skill and tells you, in plain words, what it does, what to watch out for and what it needs before it works. Uses one request to your AI model per check.</span></div><button class="sw" id="sw-ai" aria-label="AI safety review"></button></div>
+    <div class="opt"><div><b>Automatic scan</b><span>Looks for harmful code and instructions: downloading and running programs, hidden commands, wiping files, stealing passwords or keys, or text that tells the agent to ignore your approval. Anything it flags is blocked from installing.</span></div><button class="sw" id="sw-scan" aria-label="Automatic scan"></button></div>
+    <div class="note hidden" id="safety-warn"></div>
+    <div class="d-acts"><button class="hud-btn" data-x="close">Done</button></div>
+  </dialog>
+
+  <dialog id="pub">
+    <h3>Publish to the skills gallery</h3>
+    <p>Anyone with CantoWork will be able to see and install this skill. Your first name is shown as the author. Skills with anything that looks like a password or key are refused.</p>
+    <label for="p-title">Title</label><input id="p-title" maxlength="80">
+    <label for="p-desc">What it does</label><textarea id="p-desc" maxlength="400"></textarea>
+    <div class="d-acts"><button class="hud-btn" data-x="cancel">Cancel</button><button class="hud-btn" data-x="ok" style="background:#6b5cff;color:#fff">Publish</button></div>
+  </dialog>
+
+<script>
+"use strict";
+const API = `${location.protocol}//${location.hostname}:${location.port || 5000}`;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+let skills = [], account = { signed_in: false }, sel = null, installed = new Set();
+
+function toast(text, err = false) {
+  const t = document.createElement("div");
+  t.className = "toast" + (err ? " err" : "");
+  t.textContent = text;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), err ? 6500 : 4200);
+}
+async function call(path, opts = {}) {
+  const r = await fetch(API + path, { cache: "no-store", ...opts,
+    headers: opts.body ? { "Content-Type": "application/json" } : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `Something went wrong (${r.status})`);
+  return j;
+}
+function prompt(text) { parent.postMessage({ type: "cw:prompt", text }, "*"); }
+
+/* ── your skills ── */
+async function load() {
+  try {
+    const j = await call("/api/skills");
+    skills = j.skills || []; account = j.account || account;
+  } catch { $("status").textContent = "Offline"; return; }
+  const mine = skills.filter((s) => s.tier === "user").length;
+  $("status").textContent = `${mine} of yours · ${skills.length - mine} built in`;
+  installed = new Set(skills.map((s) => s.gallery_id).filter(Boolean));
+  renderList();
+  if (sel && !skills.some((s) => s.name === sel)) sel = null;
+  renderView();
+}
+
+function renderList() {
+  const list = $("list");
+  list.innerHTML = "";
+  const yours = skills.filter((s) => s.tier === "user");
+  const built = skills.filter((s) => s.tier !== "user");
+  const group = (title, arr) => {
+    if (!arr.length) return;
+    list.insertAdjacentHTML("beforeend", `<div class="grp">${esc(title)}</div>`);
+    for (const s of arr) {
+      const d = document.createElement("div");
+      d.className = "card" + (s.name === sel ? " sel" : "");
+      d.innerHTML = `<div class="c-top"><span class="c-name">${esc(s.name)}</span>
+          ${s.gallery_id ? '<span class="pill ok">From gallery</span>' : ""}${s.github ? '<span class="pill">GitHub</span>' : ""}${s.has_scripts ? '<span class="pill warn">Has scripts</span>' : ""}</div>
+        <div class="c-desc">${esc(s.description || "No description")}</div>`;
+      d.onclick = () => { sel = s.name; renderList(); renderView(); };
+      list.appendChild(d);
+    }
+  };
+  if (!yours.length) list.insertAdjacentHTML("beforeend", `<div class="note">You haven't saved any skills yet. Ask CantoWork to "save this as a skill" after a task you'll repeat, import a skill file, or install one from the Gallery.</div>`);
+  group("Yours", yours);
+  group("Built in", built);
+}
+
+async function renderView() {
+  const v = $("view");
+  const s = skills.find((x) => x.name === sel);
+  if (!s) { v.innerHTML = `<div class="empty">Pick a skill to read it, export it or share it.</div>`; return; }
+  const own = s.tier === "user";
+  v.innerHTML = `<div class="v-head"><b>${esc(s.name)}</b><span class="pill ${own ? "you" : ""}">${own ? "Yours" : "Built in"}</span><span class="spacer"></span>
+      <button class="hud-btn" data-x="use">Use in chat</button>
+      ${own ? `<button class="hud-btn" data-x="export">Export file</button>
+      <button class="hud-btn" data-x="publish">Publish to gallery</button>
+      <button class="hud-btn danger" data-x="delete">Delete</button>` : ""}</div>
+    <div class="v-info"><div class="empty">Loading…</div></div>`;
+  const box = v.querySelector(".v-info");
+  try {
+    const d = await call(`/api/skills/${encodeURIComponent(s.name)}`);
+    if (sel !== s.name) return;
+    const body = d.text.replace(/^---[\s\S]*?\n---\s*/, "");
+    const vcls = { safe: "safe", caution: "caution", unsafe: "unsafe", unchecked: "unchecked" }[s.verdict] || "";
+    box.innerHTML = `<div class="desc">${esc(d.description || "No description")}</div>
+      ${s.github ? `<div class="note">Installed from <a href="${esc(s.source)}" target="_blank" rel="noopener">${esc(s.source.replace(/^https:\/\/(github\.com|raw\.githubusercontent\.com)\//, ""))}</a>. Every CantoWork agent (chat, Agents, CantoCode, Design, Notebook, Meetings, Business Builder) can use it.</div>` : ""}
+      ${vcls ? `<div class="verdict ${vcls}"><i class="dot"></i><div><b>Safety check: ${esc((VERDICT[s.verdict] || [""])[0])}</b><span>${esc(s.review_summary || "")}</span></div></div>` : ""}
+      ${ghList("What it needs before it works", s.setup)}
+      ${s.verdict && s.verdict !== "safe" ? ghList("What to watch out for", s.concerns) : ""}
+      ${s.has_scripts ? `<div class="note">This skill includes script files. CantoWork never runs them on install; a task only uses them if the instructions say so.</div>` : ""}
+      ${d.files.length > 1 ? `<div class="files">${d.files.map((f) => `<code>${esc(f)}</code>`).join("")}</div>` : ""}
+      <pre class="md">${esc(body)}</pre>`;
+  } catch (e) { box.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+  const on = (x, fn) => { const b = v.querySelector(`[data-x="${x}"]`); if (b) b.onclick = fn; };
+  on("use", () => prompt(`Use my "${s.name}" skill to `));
+  on("export", async () => {
+    try { const j = await call(`/api/skills/${encodeURIComponent(s.name)}/export`, { method: "POST" });
+      toast(`Saved ${j.file}. Send it to anyone with CantoWork; they import it on their Skills page.`);
+    } catch (e) { toast(e.message, true); }
+  });
+  on("publish", () => openPublish(s));
+  on("delete", async () => {
+    if (!confirm(`Delete the "${s.name}" skill? It's moved to the skills trash folder.`)) return;
+    try { await call(`/api/skills/${encodeURIComponent(s.name)}`, { method: "DELETE" }); sel = null; load(); }
+    catch (e) { toast(e.message, true); }
+  });
+}
+
+function openPublish(s) {
+  if (!account.signed_in) { toast("Sign in to your CantoWork account first (Settings > Account) to publish skills.", true); return; }
+  const dlg = $("pub");
+  $("p-title").value = s.name.replace(/[-_]/g, " ").replace(/^./, (c) => c.toUpperCase());
+  $("p-desc").value = s.description || "";
+  dlg.querySelector('[data-x="cancel"]').onclick = () => dlg.close();
+  dlg.querySelector('[data-x="ok"]').onclick = async (e) => {
+    e.target.disabled = true; e.target.textContent = "Publishing…";
+    try {
+      const j = await call(`/api/skills/${encodeURIComponent(s.name)}/publish`, { method: "POST",
+        body: JSON.stringify({ title: $("p-title").value.trim(), description: $("p-desc").value.trim() }) });
+      dlg.close();
+      toast(`Published "${j.skill.title}" (version ${j.skill.version}). It's in the gallery now.`);
+    } catch (err) { toast(err.message, true); }
+    e.target.disabled = false; e.target.textContent = "Publish";
+  };
+  dlg.showModal();
+}
+
+/* ── import ── */
+$("import").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const f = $("file").files[0];
+  $("file").value = "";
+  if (!f) return;
+  if (f.size > 4_000_000) { toast("That file is too big to be a skill (over 4 MB).", true); return; }
+  const data = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.readAsDataURL(f); });
+  try {
+    const j = await call("/api/skills/import", { method: "POST", body: JSON.stringify({ filename: f.name, data }) });
+    toast(`Installed "${j.name}"${j.renamed_from ? ` (you already had "${j.renamed_from}")` : ""}.${j.has_scripts ? " It includes scripts; nothing was run." : ""}`);
+    sel = j.name; load();
+  } catch (e) { toast(e.message, true); }
+};
+$("create").onclick = () => prompt("Make a skill for ");
+
+/* ── import from GitHub: check first, then install ── */
+const VERDICT = {
+  safe: ["Looks safe", "safe"], caution: ["Use with care", "caution"], unsafe: ["Not safe to install", "unsafe"],
+  unchecked: ["Not checked", "unchecked"],
+};
+
+/* ── safety check settings ── */
+let safety = { ai_review: true, auto_scan: true };
+function paintSafety() {
+  $("sw-ai").classList.toggle("on", safety.ai_review);
+  $("sw-scan").classList.toggle("on", safety.auto_scan);
+  const w = $("safety-warn");
+  const off = !safety.auto_scan && !safety.ai_review ? "Both checks are off: skills install without any safety check. Only do this for skills you trust."
+    : !safety.auto_scan ? "With the automatic scan off, nothing is blocked from installing. The AI review still explains the risks."
+    : !safety.ai_review ? "With the AI review off you won't get a plain-words summary or the list of what the skill needs. The automatic scan still blocks harmful skills." : "";
+  w.textContent = off; w.classList.toggle("hidden", !off);
+  const on = [safety.ai_review && "AI review", safety.auto_scan && "automatic scan"].filter(Boolean);
+  $("gh-checks").innerHTML = `Safety checks: ${on.length ? esc(on.join(" + ")) : "<b>off</b>"} · <button id="gh-checks-edit">change</button>`;
+  $("gh-checks-edit").onclick = () => $("safety").showModal();
+}
+async function loadSafety() {
+  try { safety = await call("/api/skills/settings"); } catch {}
+  paintSafety();
+}
+async function setSafety(change) {
+  if (change.auto_scan === false && !confirm("Turn off the automatic scan?\n\nSkills with harmful code or instructions will no longer be blocked from installing.")) return;
+  try { safety = await call("/api/skills/settings", { method: "POST", body: JSON.stringify(change) }); }
+  catch (e) { toast(e.message, true); }
+  paintSafety();
+}
+$("safety-btn").onclick = () => $("safety").showModal();
+$("safety").querySelector('[data-x="close"]').onclick = () => $("safety").close();
+$("sw-ai").onclick = () => setSafety({ ai_review: !safety.ai_review });
+$("sw-scan").onclick = () => setSafety({ auto_scan: !safety.auto_scan });
+loadSafety();
+let ghReview = null;
+function ghList(title, items) {
+  return items && items.length ? `<div class="gh-sec"><h4>${esc(title)}</h4><ul>${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div>` : "";
+}
+async function ghCheck(url) {
+  const out = $("gh-out"), btn = $("gh-install"), check = $("gh-check");
+  url = (url || $("gh-url").value).trim();
+  if (!url) { $("gh-url").focus(); return; }
+  $("gh-url").value = url;
+  ghReview = null; btn.classList.add("hidden");
+  check.disabled = true;
+  out.innerHTML = `<div class="note"><span class="spin"></span>Downloading the skill and checking it's safe. This takes up to a minute…</div>`;
+  try {
+    const r = await call("/api/skills/github/check", { method: "POST", body: JSON.stringify({ url }) });
+    if (r.choices && r.choices.length) {
+      out.innerHTML = `<div class="note">That repo holds ${r.choices.length} skills. Pick one to check:</div>
+        <div class="gh-choices">${r.choices.map((u) => `<button data-u="${esc(u)}">${esc(u.split("/").slice(-1)[0] || u)} <span style="color:var(--muted)">· ${esc(u.replace(/^https:\/\/github\.com\//, ""))}</span></button>`).join("")}</div>`;
+      out.querySelectorAll("[data-u]").forEach((b) => b.onclick = () => ghCheck(b.dataset.u));
+      return;
+    }
+    ghReview = r;
+    const [label, cls] = r.blocked ? ["Blocked: can't be installed", "unsafe"] : VERDICT[r.verdict] || VERDICT.caution;
+    out.innerHTML = `
+      <div class="verdict ${cls}"><i class="dot"></i><div><b>${esc(label)}</b><span>${esc(r.summary || "")}</span></div></div>
+      <div class="gh-sec"><h4>${esc(r.name)}</h4><div class="c-desc" style="-webkit-line-clamp:4">${esc(r.description || r.when_to_use || "")}</div></div>
+      ${ghList("What to watch out for", r.concerns)}
+      ${ghList("What it needs before it works", r.setup)}
+      <div class="gh-sec"><h4>${r.files} file${r.files === 1 ? "" : "s"}${r.has_scripts ? " · includes scripts" : ""}</h4><div class="files">${(r.file_list || []).slice(0, 30).map((f) => `<code>${esc(f)}</code>`).join("")}</div></div>
+      ${r.readme_only ? `<div class="note">This repo has no SKILL.md, so its README will be used as the instructions.</div>` : ""}`;
+    if (!r.blocked) {
+      btn.textContent = r.verdict === "unsafe" ? "Install anyway" : "Install";
+      btn.classList.toggle("danger", r.verdict === "unsafe");
+      btn.classList.remove("hidden");
+    }
+  } catch (e) {
+    out.innerHTML = `<div class="verdict unsafe"><i class="dot"></i><div><b>Couldn't check that link</b><span>${esc(e.message)}</span></div></div>`;
+  } finally { check.disabled = false; }
+}
+$("gh").onclick = () => { $("gh-out").innerHTML = ""; $("gh-install").classList.add("hidden"); $("ghd").showModal(); setTimeout(() => $("gh-url").focus(), 50); };
+$("gh-check").onclick = () => ghCheck();
+$("gh-url").onkeydown = (e) => { if (e.key === "Enter") ghCheck(); };
+$("ghd").querySelector('[data-x="close"]').onclick = () => $("ghd").close();
+$("gh-install").onclick = async () => {
+  if (!ghReview) return;
+  const override = ghReview.verdict === "unsafe";
+  if (override && !confirm(`The safety check says "${ghReview.name}" isn't safe:\n\n- ${(ghReview.concerns || []).slice(0, 5).join("\n- ")}\n\nInstall it anyway?`)) return;
+  const b = $("gh-install"); b.disabled = true; b.textContent = "Installing…";
+  try {
+    const j = await call("/api/skills/github/install", { method: "POST", body: JSON.stringify({ id: ghReview.id, override }) });
+    $("ghd").close();
+    toast(`Installed "${j.name}". Every CantoWork agent can use it from the next request.`);
+    sel = j.name; load();
+  } catch (e) { toast(e.message, true); }
+  b.disabled = false; b.textContent = "Install";
+};
+
+/* ── gallery ── */
+let gTimer = null;
+async function loadGallery() {
+  const grid = $("grid");
+  grid.innerHTML = `<div class="empty">Loading the gallery…</div>`;
+  let rows;
+  try {
+    rows = (await call(`/api/skills/gallery?q=${encodeURIComponent($("q").value.trim())}&sort=${$("sort").value}`)).skills || [];
+  } catch (e) { grid.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  if (!rows.length) {
+    grid.innerHTML = `<div class="empty">${$("q").value.trim() ? "No skills match that yet." : "The gallery is empty so far. Publish one of your skills to be the first."}</div>`;
+    return;
+  }
+  grid.innerHTML = "";
+  for (const r of rows) {
+    const d = document.createElement("div");
+    d.className = "g-card";
+    const have = installed.has(r.id);
+    d.innerHTML = `<div class="c-top"><span class="c-name">${esc(r.title)}</span>${r.has_scripts ? '<span class="pill warn">Has scripts</span>' : ""}</div>
+      <div class="c-desc">${esc(r.description || "No description")}</div>
+      <div class="g-meta"><span>by ${esc(r.author_name || "someone")}</span>·<span>${r.downloads} install${r.downloads === 1 ? "" : "s"}</span>·<span>v${r.version}</span>${r.category && r.category !== "general" ? `·<span>${esc(r.category)}</span>` : ""}</div>
+      <div class="g-acts"><button class="hud-btn" data-x="install" ${have ? "disabled" : ""}>${have ? "Installed" : "Install"}</button><button class="link" data-x="report">Report</button></div>`;
+    d.querySelector('[data-x="install"]').onclick = async (e) => {
+      const b = e.target; b.disabled = true; b.textContent = "Installing…";
+      try {
+        const j = await call(`/api/skills/gallery/${r.id}/install`, { method: "POST" });
+        b.textContent = "Installed"; installed.add(r.id);
+        toast(`Installed "${j.name}".${j.has_scripts ? " It includes scripts; nothing was run." : ""} Find it under Your skills.`);
+        load();
+      } catch (err) { b.disabled = false; b.textContent = "Install"; toast(err.message, true); }
+    };
+    d.querySelector('[data-x="report"]').onclick = async () => {
+      if (!account.signed_in) { toast("Sign in to your CantoWork account to report a skill.", true); return; }
+      const reason = window.prompt(`What's wrong with "${r.title}"? (spam, harmful, broken, …)`);
+      if (reason === null) return;
+      try { await call(`/api/skills/gallery/${r.id}/report`, { method: "POST", body: JSON.stringify({ reason }) }); toast("Thanks, the report was sent."); }
+      catch (err) { toast(err.message, true); }
+    };
+    grid.appendChild(d);
+  }
+}
+async function loadMine() {
+  const box = $("mine-pub");
+  if (!account.signed_in) { box.classList.add("hidden"); return; }
+  let rows = [];
+  try { rows = (await call("/api/skills/gallery/mine")).skills || []; } catch { rows = []; }
+  if (!rows.length) { box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  box.innerHTML = `<div class="grp" style="margin-top:0">Published by you</div>` + rows.map((r) => `
+    <div class="mine-row" data-id="${esc(r.id)}"><b>${esc(r.title)}</b><span class="pill">v${r.version}</span><span class="pill">${r.downloads} installs</span>
+      ${r.status !== "published" ? `<span class="pill warn">${r.status === "hidden" ? "Hidden after reports" : esc(r.status)}</span>` : ""}
+      <button class="hud-btn danger">Unpublish</button></div>`).join("");
+  box.querySelectorAll(".mine-row").forEach((row) => {
+    row.querySelector("button").onclick = async () => {
+      if (!confirm("Take this skill out of the gallery? People who installed it keep their copy.")) return;
+      try { await call(`/api/skills/gallery/${row.dataset.id}`, { method: "DELETE" }); toast("Removed from the gallery."); loadMine(); loadGallery(); }
+      catch (e) { toast(e.message, true); }
+    };
+  });
+}
+$("q").oninput = () => { clearTimeout(gTimer); gTimer = setTimeout(loadGallery, 350); };
+$("sort").onchange = loadGallery;
+
+document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
+  const g = b.dataset.tab === "gallery";
+  $("tab-mine").classList.toggle("hidden", g);
+  $("tab-gallery").classList.toggle("hidden", !g);
+  if (g) { loadGallery(); loadMine(); }
+});
+if (new URLSearchParams(location.search).get("tab") === "gallery") document.querySelector('[data-tab="gallery"]').click();
+load();
+</script>
+</body>
+</html>

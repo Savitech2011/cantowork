@@ -1,0 +1,136 @@
+/* CantoWork — chat import (import.js) + imported chats in the sidebar and thread */
+
+.imp-logo { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); flex: none; color: var(--ink-2); }
+.imp-logo img { width: 22px; height: 22px; }
+.imp-logo.sm { width: 28px; height: 28px; border-radius: 8px; }
+.imp-logo.sm img { width: 16px; height: 16px; }
+.imp h4 { display: flex; align-items: center; gap: 10px; }
+.imp .imp-sub { color: var(--muted); margin: 0 0 16px; }
+.imp-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+.imp-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px; border: 0; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line-2); text-align: left; color: var(--ink); cursor: pointer; transition: box-shadow .15s, transform .15s; }
+.imp-tile:hover { box-shadow: inset 0 0 0 1.5px var(--iris); transform: translateY(-1px); }
+.imp-tile .imp-logo { margin-bottom: 6px; }
+.imp-tile b { font-weight: 500; }
+.imp-tile small { color: var(--muted); font-size: 12px; }
+.imp-note { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; color: var(--muted); margin: 14px 0 16px; line-height: 1.45; }
+.imp-note .i { flex: none; margin-top: 1px; }
+.imp-back { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: var(--muted); font-size: 13px; padding: 0; margin-bottom: 4px; cursor: pointer; }
+.imp-back .i { transform: rotate(180deg); }
+.imp-back:hover { color: var(--ink); }
+.imp-steps { margin: 4px 0 16px; padding-left: 20px; color: var(--ink-2); line-height: 1.6; }
+.imp-steps b { font-weight: 500; color: var(--ink); }
+.imp-drop { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 26px 16px; border-radius: 16px; background: var(--paper-2); box-shadow: inset 0 0 0 1.5px var(--line-2); cursor: pointer; text-align: center; color: var(--ink-2); transition: box-shadow .15s; }
+.imp-drop:hover, .imp-drop.over { box-shadow: inset 0 0 0 1.5px var(--iris); }
+.imp-drop .i { width: 26px; height: 26px; color: var(--iris); margin-bottom: 4px; }
+.imp-drop b { font-weight: 500; color: var(--ink); }
+.imp-drop small { color: var(--muted); font-size: 12px; }
+.imp-drop.busy { opacity: .55; pointer-events: none; }
+.imp-status { margin-top: 12px; font-size: 13px; color: var(--muted); }
+.imp-status:empty { display: none; }
+.imp-status.bad { color: #d14343; }
+.imp-bar { height: 6px; border-radius: 6px; background: var(--paper-2); overflow: hidden; margin-bottom: 6px; }
+.imp-bar i { display: block; height: 100%; background: var(--signal); border-radius: 6px; transition: width .3s; }
+.imp-tools { display: flex; gap: 8px; align-items: center; }
+.modal .imp-tools input.imp-q { margin: 0; flex: 1; }
+.imp-all { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); padding: 12px 4px 6px; cursor: pointer; }
+.imp-all em { margin-left: auto; font-style: normal; color: var(--muted); }
+.imp-list { max-height: 320px; overflow: auto; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); }
+.imp-row { display: grid; grid-template-columns: auto 1fr auto; column-gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.imp-row:last-child { border-bottom: 0; }
+.imp-row:hover { background: var(--hover); }
+.imp-row input { grid-row: span 2; align-self: center; }
+.imp-row .t { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13.5px; }
+.imp-row small { grid-column: 2 / 4; color: var(--muted); font-size: 12px; }
+.imp-tag { font-size: 11px; color: var(--muted); background: var(--paper-2); border-radius: 6px; padding: 1px 7px; align-self: center; }
+.imp-empty { padding: 18px; text-align: center; color: var(--muted); font-size: 13px; }
+.imp input[type=checkbox] { accent-color: var(--iris); width: 15px; height: 15px; }
+.imp-done { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--iris) 12%, transparent); color: var(--iris); margin-bottom: 4px; }
+.imp-spin { display: inline-block; width: 12px; height: 12px; margin-right: 7px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; vertical-align: -1px; }
+.imp-hist { display: flex; align-items: center; gap: 10px; padding: 10px 0 0; }
+.imp-hist > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.imp-hist b { font-weight: 500; font-size: 13.5px; }
+.imp-hist small { color: var(--muted); font-size: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.imp-sec { font-size: 12px; font-weight: 500; color: var(--muted); margin: 4px 0 8px; }
+.imp-tile.wide { flex-direction: row; align-items: center; gap: 14px; width: 100%; margin-bottom: 4px; }
+.imp-tile.wide > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.imp-tile.wide > .i { color: var(--faint); flex: none; }
+.imp-logos-row { display: flex; gap: 4px; flex: none; }
+.imp-apps { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 14px; }
+.imp-apps button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--paper-2); color: var(--ink-2); font-size: 13px; cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); }
+.imp-apps button img { width: 14px; height: 14px; }
+.imp-apps button.on { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--iris); }
+.imp-steps[start] { margin-top: 12px; }
+.imp-prompt { position: relative; border-radius: 12px; background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); }
+.imp-prompt pre { margin: 0; padding: 12px 14px 46px; max-height: 150px; overflow: auto; white-space: pre-wrap; font: 12.5px/1.5 Inter, sans-serif; color: var(--ink-2); }
+.imp-prompt .btn { position: absolute; right: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px; }
+.imp-paste { width: 100%; min-height: 120px; resize: vertical; border: 0; outline: 0; border-radius: 12px; padding: 12px 14px; background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink); font: 13px/1.5 Inter, sans-serif; }
+.imp-paste:focus { box-shadow: inset 0 0 0 1.5px var(--iris); }
+.imp-fact { grid-template-columns: auto 1fr auto; align-items: center; }
+.imp-fact .t { white-space: normal; overflow: visible; outline: 0; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; cursor: text; }
+.imp-fact .t:focus { background: var(--card); box-shadow: inset 0 0 0 1px var(--iris); }
+.imp-fact input { grid-row: auto; }
+[data-theme="dark"] .imp-apps img, [data-theme="dark"] .imp-tile.wide img { filter: invert(1); }
+[data-theme="dark"] .imp-apps img[src*="gemini"], [data-theme="dark"] .imp-logo img[src*="gemini"], [data-theme="dark"] .sb-import-logos img[src*="gemini"] { filter: none; }
+@media (max-width: 560px) { .imp-tiles { grid-template-columns: 1fr; } .imp-tools { flex-direction: column; align-items: stretch; } }
+
+/* sidebar: "Import your chats" card above the account row */
+.sb-import { position: relative; flex: none; margin: 8px 10px; padding: 14px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line), var(--shadow-hair); cursor: pointer; display: flex; flex-direction: column; gap: 3px; transition: box-shadow .15s, transform .15s; }
+.sb-import:hover { box-shadow: inset 0 0 0 1px var(--line-2), 0 6px 18px rgba(22, 22, 27, .07); transform: translateY(-1px); }
+.sb-import:focus-visible { outline: 2px solid var(--iris); outline-offset: 2px; }
+.sb-import.hidden { display: none; }
+.sb-import-logos { display: flex; gap: 6px; margin-bottom: 8px; }
+.sb-import-logos > span { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); }
+.sb-import-logos img { width: 16px; height: 16px; }
+.sb-import b { font-weight: 500; font-size: 13.5px; color: var(--ink); }
+.sb-import small { font-size: 12px; line-height: 1.4; color: var(--muted); }
+.sb-import-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; font-weight: 500; color: var(--iris); }
+.sb-import-x { position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 7px; opacity: 0; }
+.sb-import:hover .sb-import-x, .sb-import-x:focus-visible { opacity: 1; }
+@media (max-height: 640px) { .sb-import small { display: none; } }
+/* the app logos are black marks: make them white on dark backgrounds */
+[data-theme="dark"] .sb-import-logos img, [data-theme="dark"] .imp-logo img { filter: invert(1); }
+[data-theme="dark"] .import-card .imp-logos img { background: #e9e9ee; }   /* has its own backdrop: give it a light one instead */
+
+/* thread: imported answers are marked, not set apart */
+.imp-mark { font-size: 11px; font-weight: 400; color: var(--muted); background: var(--paper-2); border-radius: 6px; padding: 1px 7px; margin: 0 6px 0 2px; }
+
+/* home: "Coming from ChatGPT?" */
+.import-card { display: flex; align-items: center; gap: 14px; margin-top: 28px; padding: 14px 16px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+.import-card > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.import-card b { font-weight: 500; }
+.import-card small { color: var(--muted); font-size: 13px; }
+.import-card .imp-logos { display: flex; flex: none; }
+.import-card .imp-logos img { width: 30px; height: 30px; padding: 6px; border-radius: 50%; background: var(--paper-2); box-shadow: 0 0 0 2px var(--card); }
+.import-card .imp-logos img + img { margin-left: -8px; }
+.import-card.hidden { display: none; }
+
+/* thread: imported chats */
+.import-banner { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin: 4px 0 22px; border-radius: 14px; background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); }
+.import-banner > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.import-banner b { font-weight: 500; font-size: 14px; }
+.import-banner small { color: var(--muted); font-size: 12.5px; }
+.import-banner .btn { flex: none; display: inline-flex; align-items: center; gap: 6px; }
+.thread-more { display: block; margin: 0 auto 18px; border: 0; background: var(--paper-2); color: var(--ink-2); border-radius: 999px; padding: 6px 14px; font-size: 12.5px; cursor: pointer; }
+.thread-more:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
+.imp-tool { margin: -6px 0 14px 40px; font-size: 12.5px; color: var(--muted); }
+.imp-tool summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; padding: 3px 9px; border-radius: 999px; background: var(--paper-2); }
+.imp-tool summary::-webkit-details-marker { display: none; }
+.imp-tool summary small { color: var(--faint); }
+.imp-tool pre { margin: 8px 0 0; padding: 10px 12px; max-height: 260px; overflow: auto; border-radius: 10px; background: var(--paper-2); font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+.imp-tool pre::before { content: attr(data-k); display: block; font-family: Inter, sans-serif; color: var(--faint); margin-bottom: 4px; }
+.imp-files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; justify-content: flex-end; }
+.msg.assistant .imp-files { justify-content: flex-start; }
+.imp-file { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); padding: 3px 9px; border-radius: 8px; background: var(--paper-2); }
+.imp-img { display: inline-block; margin: 0 6px 8px 0; }
+
+.imp-tiles.four { grid-template-columns: repeat(4, 1fr); }
+.imp-tile small { overflow-wrap: anywhere; }
+.imp-tile:disabled { opacity: .55; cursor: default; transform: none; box-shadow: inset 0 0 0 1px var(--line); }
+.imp-logo { position: relative; }
+.imp-badge { position: absolute; right: -5px; bottom: -5px; display: flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 6px; background: var(--ink); color: var(--card); box-shadow: 0 0 0 2px var(--card); }
+.imp-badge .i { width: 11px; height: 11px; }
+.imp-sec-note { font-weight: 400; color: var(--faint); }
+.imp .imp-sub code { font-size: 12px; background: var(--paper-2); padding: 1px 6px; border-radius: 6px; word-break: break-all; }
+@media (max-width: 700px) { .imp-tiles, .imp-tiles.four { grid-template-columns: repeat(2, 1fr); } }
+#import-history:not(:empty) { padding: 0 20px 14px; margin-top: -6px; }
+#import-history .imp-hist { gap: 12px; }

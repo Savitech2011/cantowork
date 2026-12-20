@@ -1,0 +1,152 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   CantoWork website — hover mega-menu (megamenu.js). Loaded after
+   glass.css and before theme.css on pages with the standard nav.
+   One easing everywhere so open, switch and close feel like one motion.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+  --mm-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --mm-dur: 0.46s;
+  --mm-panel: rgba(255, 255, 255, 0.97);
+  --mm-hover: rgba(22, 22, 27, 0.04);
+}
+[data-theme="dark"] {
+  --mm-panel: rgba(24, 25, 31, 0.985);
+  --mm-hover: rgba(255, 255, 255, 0.05);
+}
+
+/* ── triggers ── */
+@media (min-width: 901px) { .nav-links { position: relative; align-items: center; } }
+.nav-links .mm-trigger, .nav-links .mm-link {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 5px;
+  padding: 8px 14px; border: 0; border-radius: 999px; background: none; cursor: pointer;
+  font: inherit; font-size: 15px; color: var(--ink-2); white-space: nowrap; transition: color 0.25s;
+}
+.nav-links .mm-link:hover, .nav-links .mm-trigger:hover, .nav-links .mm-trigger[aria-expanded="true"] { color: var(--ink); background: none !important; box-shadow: none !important; }
+.mm-chev { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0.6;
+  transition: transform var(--mm-dur) var(--mm-ease), opacity 0.2s; }
+.mm-trigger[aria-expanded="true"] .mm-chev { transform: rotate(180deg); opacity: 1; }
+.mm-trigger:focus-visible, .mm-link:focus-visible { outline: 2px solid var(--iris); outline-offset: 2px; }
+
+/* the pill that glides between nav items */
+.mm-hl {
+  position: absolute; left: 0; top: 4px; bottom: 4px; width: 0; border-radius: 999px; pointer-events: none; z-index: 0;
+  background: var(--g-card, var(--card)); box-shadow: var(--g-glass, var(--shadow-hair)), 0 1px 2px rgba(22, 22, 27, 0.06);
+  opacity: 0; transition: transform 0.42s var(--mm-ease), width 0.42s var(--mm-ease), opacity 0.3s;
+}
+.mm-hl.on { opacity: 1; }
+
+/* ── panel ── */
+.mm {
+  position: absolute; left: 0; right: 0; top: 100%; height: 0; z-index: 60; pointer-events: none;
+}
+.mm-card {
+  position: absolute; left: 0; top: 10px; width: 760px; height: 300px;
+  border-radius: 22px; overflow: hidden;
+  background: var(--mm-panel);
+  backdrop-filter: saturate(1.5) blur(22px); -webkit-backdrop-filter: saturate(1.5) blur(22px);
+  box-shadow: var(--g-glass, 0 0 0 1px var(--line)), var(--g-float, var(--shadow-float));
+  opacity: 0; transform-origin: 50% 0;
+  translate: 0 -8px; scale: 0.985;
+  transition:
+    opacity 0.42s var(--mm-ease), translate var(--mm-dur) var(--mm-ease), scale var(--mm-dur) var(--mm-ease),
+    width var(--mm-dur) var(--mm-ease), height var(--mm-dur) var(--mm-ease), transform var(--mm-dur) var(--mm-ease);
+}
+/* invisible bridge so the pointer can travel from the trigger to the card */
+.mm-card::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; }
+.mm-card.mm-instant { transition: opacity 0.42s var(--mm-ease), translate var(--mm-dur) var(--mm-ease), scale var(--mm-dur) var(--mm-ease); }
+.mm.open { pointer-events: auto; }
+.mm.open .mm-card { opacity: 1; translate: 0 0; scale: 1; }
+.mm-stage { position: relative; width: 100%; height: 100%; }
+
+.mm-sec {
+  position: absolute; left: 0; top: 0; display: flex; gap: 10px; padding: 14px; width: max-content;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.32s var(--mm-ease), transform 0.5s var(--mm-ease), visibility 0s 0.5s;
+}
+.mm-sec.on { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition: opacity 0.4s var(--mm-ease) 0.06s, transform 0.5s var(--mm-ease), visibility 0s; }
+.mm-sec.from-r { animation: mm-in-r 0.5s var(--mm-ease); }
+.mm-sec.from-l { animation: mm-in-l 0.5s var(--mm-ease); }
+.mm-sec.to-l { transform: translateX(-36px); }
+.mm-sec.to-r { transform: translateX(36px); }
+@keyframes mm-in-r { from { transform: translateX(36px); } to { transform: none; } }
+@keyframes mm-in-l { from { transform: translateX(-36px); } to { transform: none; } }
+
+.mm-cols { display: flex; gap: 6px; padding: 4px; }
+.mm-col { width: 272px; display: flex; flex-direction: column; gap: 2px; }
+.mm-h { margin: 6px 12px 8px; font-size: 12.5px; font-weight: 500; color: var(--faint); letter-spacing: 0; }
+
+.mm-item {
+  display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 14px;
+  color: var(--ink); text-decoration: none; transition: background 0.25s var(--mm-ease);
+}
+.mm-item:hover, .mm-item:focus-visible { background: var(--mm-hover); outline: none; }
+.mm-ico {
+  flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
+  background: color-mix(in srgb, var(--c) 12%, transparent); color: var(--c);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 18%, transparent);
+  transition: transform 0.35s var(--mm-ease);
+}
+.mm-item:hover .mm-ico { transform: translateY(-1px) scale(1.04); }
+.mm-ico svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.mm-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mm-txt b { display: inline-flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 500; letter-spacing: -0.01em; }
+.mm-txt small { font-size: 13px; line-height: 1.4; color: var(--muted); }
+.mm-go { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  opacity: 0; transform: translateX(-4px); transition: opacity 0.25s, transform 0.35s var(--mm-ease); }
+.mm-item:hover .mm-go, .mm-item:focus-visible .mm-go, .mm-feature:hover .mm-go { opacity: 1; transform: none; }
+
+/* featured card on the right */
+.mm-feature {
+  position: relative; width: 248px; flex: none; display: flex; flex-direction: column; gap: 6px; padding: 16px;
+  border-radius: 16px; overflow: hidden; color: var(--ink); text-decoration: none;
+  background: var(--g-tile, var(--paper-2)); box-shadow: var(--g-glass, inset 0 0 0 1px var(--line));
+  transition: box-shadow 0.3s var(--mm-ease);
+}
+.mm-feature:hover { box-shadow: var(--g-glass, inset 0 0 0 1px var(--line)), 0 10px 30px -18px rgba(22, 22, 27, 0.35); }
+.mm-fig { height: 132px; margin: -4px -4px 8px; }
+.mm-eyebrow { font-size: 12px; font-weight: 500; color: var(--iris); }
+.mm-feature b { font-size: 15px; font-weight: 600; letter-spacing: -0.015em; }
+.mm-feature small { font-size: 13px; line-height: 1.45; color: var(--muted); }
+.mm-cta { margin-top: auto; padding-top: 10px; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 500; color: var(--ink); }
+.mm-cta .mm-go { opacity: 1; transform: none; transition: transform 0.35s var(--mm-ease); }
+.mm-feature:hover .mm-cta .mm-go { transform: translateX(3px); }
+
+/* items rise in, one after another, on a fresh open */
+.mm.restagger.open .mm-sec.on .mm-item, .mm.restagger.open .mm-sec.on .mm-feature { animation: mm-rise 0.55s var(--mm-ease) both; animation-delay: calc(var(--i) * 28ms + 60ms); }
+@keyframes mm-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* soft dim over the page while a menu is open */
+.mm-scrim { position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: 0;
+  background: rgba(22, 22, 27, 0.06); transition: opacity 0.45s var(--mm-ease); }
+.mm-scrim.on { opacity: 1; pointer-events: auto; }
+[data-theme="dark"] .mm-scrim { background: rgba(0, 0, 0, 0.35); }
+
+/* phone accordions (hidden on desktop) */
+.mm-acc { display: none; }
+
+@media (min-width: 901px) and (max-width: 1200px) {
+  .nav-links .mm-trigger, .nav-links .mm-link { padding: 8px 11px; font-size: 14.5px; }
+}
+@media (max-width: 1060px) and (min-width: 901px) {
+  .mm-col { width: 236px; }
+  .mm-feature { width: 210px; }
+}
+@media (max-width: 900px) {
+  .mm, .mm-scrim, .mm-hl { display: none !important; }
+  .nav-links .mm-trigger, .nav-links .mm-link { justify-content: space-between; width: 100%; padding: 12px 14px; font-size: 17px; border-radius: 12px; }
+  .mm-acc { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.45s var(--mm-ease); }
+  .mm-acc.on { grid-template-rows: 1fr; }
+  .mm-acc-in { overflow: hidden; display: flex; flex-direction: column; padding: 0 6px; }
+  .mm-acc a { display: flex !important; align-items: center; gap: 12px; padding: 9px 10px !important; font-size: 15.5px !important; color: var(--ink-2); border-radius: 12px; }
+  .mm-acc a .mm-ico { width: 30px; height: 30px; border-radius: 9px; }
+  .mm-acc.on .mm-acc-in { padding-bottom: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mm-card, .mm-sec, .mm-hl, .mm-chev, .mm-scrim, .mm-acc { transition-duration: 0.01s !important; }
+  .mm-sec.from-r, .mm-sec.from-l, .mm.restagger.open .mm-sec.on .mm-item, .mm.restagger.open .mm-sec.on .mm-feature { animation: none !important; }
+}
+
+/* closed menu: nothing in it can be clicked. The last section shown keeps
+   .on (pointer-events: auto) for the fade-out, which used to leave invisible
+   links over the top of the page after the menu had opened once. */
+.mm:not(.open), .mm:not(.open) * { pointer-events: none !important; }

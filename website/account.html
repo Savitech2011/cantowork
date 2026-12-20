@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your account · CantoWork</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css?v=1">
+<link rel="stylesheet" href="assets/site.css?v=1.2.9">
+<link rel="stylesheet" href="assets/account.css?v=1.0.0">
+<script type="module" src="assets/account.js?v=1.0.0"></script>
+<link rel="stylesheet" href="assets/glass.css?v=1.0.2">
+<link rel="stylesheet" href="assets/theme.css?v=1.0.1">
+<script src="assets/theme.js?v=1.0.0"></script>
+<script src="assets/pixel-crew.js?v=1" defer></script><!-- pixel-preview -->
+<link rel="stylesheet" href="assets/crew-fx.css?v=2"><script src="assets/crew-fx.js?v=2" defer></script><!-- crew-fx -->
+</head>
+<body class="acct-page">
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="28" height="28">CantoWork</a>
+    <div class="nav-links">
+      <a href="index.html#features">Features</a>
+      <a href="privacy.html">Privacy</a>
+    </div>
+    <div class="nav-cta">
+      <button class="me-chip" id="me-chip" type="button" aria-label="Account"><span class="avatar sm" id="nav-av"></span></button>
+      <a class="btn btn-primary btn-sm" href="download.html">Download</a>
+    </div>
+  </div>
+</nav>
+
+<div class="acct-shell" id="shell" hidden>
+  <aside class="side">
+    <div class="side-head">
+      <div class="side-name"><b id="side-name"></b><span class="plan">Free</span></div>
+      <small id="side-email"></small>
+    </div>
+    <nav class="side-nav" aria-label="Account">
+      <a href="#profile" data-tab="profile"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.2"/><path d="M3.8 17c.8-3.2 3.3-5 6.2-5s5.4 1.8 6.2 5"/></svg>Profile</a>
+      <a href="#app" data-tab="app"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="10.5" rx="2"/><path d="M7 17h6M10 14v3"/></svg>Desktop app</a>
+      <a href="#about" data-tab="about"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3.5h12v13H4z"/><path d="M7 7h6M7 10h6M7 13h3.5"/></svg>About you</a>
+      <a href="#security" data-tab="security"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 3.5 5v4.6c0 4 2.7 6.9 6.5 8 3.8-1.1 6.5-4 6.5-8V5z"/><path d="m7.3 10 1.9 1.9 3.6-3.7"/></svg>Security</a>
+    </nav>
+    <button class="side-out" id="b-signout" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 17H4.5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1H8M13 14l4-4-4-4M17 10H8"/></svg>Sign out</button>
+  </aside>
+
+  <main class="content">
+    <!-- PROFILE -->
+    <section class="tab" id="t-profile">
+      <h1>Profile</h1>
+      <div class="card rows">
+        <div class="row"><span class="k">Avatar</span><span class="avatar lg" id="p-av"></span></div>
+        <div class="row"><span class="k">Name</span>
+          <form class="name-form" id="f-name"><input id="p-name" maxlength="60" autocomplete="name" placeholder="Your name"><button class="btn btn-secondary btn-sm" id="b-save" type="submit" hidden>Save</button></form>
+        </div>
+        <div class="row"><span class="k">Email</span><span class="v"><span id="p-email"></span><button class="icon-btn" id="b-copy" type="button" title="Copy email" aria-label="Copy email"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M13 7V4.5A1.5 1.5 0 0 0 11.5 3h-7A1.5 1.5 0 0 0 3 4.5v7A1.5 1.5 0 0 0 4.5 13H7"/></svg></button></span></div>
+        <div class="row"><span class="k">Signed in with</span><span class="v" id="p-provider"></span></div>
+        <div class="row"><span class="k">Member since</span><span class="v" id="p-since"></span></div>
+      </div>
+
+      <div class="sec-head">
+        <h2>Active sessions</h2>
+        <button class="btn btn-danger btn-sm" id="b-revoke-others" type="button">Revoke others</button>
+      </div>
+      <div class="card table-card">
+        <table class="sessions">
+          <thead><tr><th>Client</th><th>Location</th><th>IP</th><th>Created</th><th aria-label="Actions"></th></tr></thead>
+          <tbody id="sessions"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="hint">Signed in somewhere you don't recognise? Revoke it. That device has to sign in again within an hour.</p>
+    </section>
+
+    <!-- DESKTOP APP -->
+    <section class="tab" id="t-app">
+      <h1>Desktop app</h1>
+      <div class="card app-card">
+        <img src="assets/logo.svg" alt="" width="56" height="56">
+        <div class="grow">
+          <b>CantoWork for Windows</b>
+          <small id="app-status">You haven't opened the app with this account yet.</small>
+        </div>
+        <div class="app-actions">
+          <button class="btn btn-primary btn-sm" id="b-open" type="button">Open CantoWork</button>
+          <a class="btn btn-secondary btn-sm" href="download.html">Download</a>
+        </div>
+      </div>
+      <div class="open-help card" id="open-help" hidden>
+        <p><b>Didn't open?</b> Your browser may be asking for permission — look for an <b>Open CantoWork</b> prompt at the top of the page.</p>
+        <p>Not installed yet? <a href="download.html">Download CantoWork</a>, install it, then press <b>Open CantoWork</b> again.</p>
+      </div>
+      <ol class="steps-list">
+        <li><b>Download and install</b> CantoWork for Windows 10 or 11.</li>
+        <li><b>Press Open CantoWork</b> here, or choose <i>Continue in browser</i> in the app.</li>
+        <li><b>You stay signed in</b> on that PC until you sign out from the app's account menu.</li>
+      </ol>
+    </section>
+
+    <!-- ABOUT YOU -->
+    <section class="tab" id="t-about">
+      <h1>About you</h1>
+      <p class="lead-sm">Your answers from the welcome questions. They help us build CantoWork for people like you.</p>
+      <div class="card rows" id="about-rows"></div>
+    </section>
+
+    <!-- SECURITY -->
+    <section class="tab" id="t-security">
+      <h1>Security</h1>
+      <div class="card rows">
+        <div class="row"><span class="k">Sign out everywhere else</span><button class="btn btn-secondary btn-sm" id="b-revoke-others-2" type="button">Revoke other sessions</button></div>
+        <div class="row"><span class="k">Sign out of this browser</span><button class="btn btn-secondary btn-sm" id="b-signout-2" type="button">Sign out</button></div>
+      </div>
+      <h2 class="danger-h">Delete account</h2>
+      <div class="card danger">
+        <p>This permanently deletes your CantoWork account, your profile and your answers. Chats and files stay on your computers — remove them by uninstalling the app.</p>
+        <button class="btn btn-danger btn-sm" id="b-delete" type="button">Delete account…</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="acct-loading" id="loading"><div class="spinner"></div></div>
+
+<div class="dlg" id="dlg" hidden>
+  <div class="dlg-box" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+    <h3 id="dlg-title"></h3>
+    <p id="dlg-text"></p>
+    <input id="dlg-input" hidden autocomplete="off">
+    <div class="dlg-actions"><button class="btn btn-secondary btn-sm" id="dlg-cancel" type="button">Cancel</button><button class="btn btn-danger btn-sm" id="dlg-ok" type="button">Confirm</button></div>
+  </div>
+</div>
+<div class="toast-cw" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

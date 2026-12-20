@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CantoWork</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<script>
+  /* apply the saved theme before first paint (no flash) */
+  (function () {
+    var pref = "light";
+    try { pref = localStorage.getItem("cw:theme") || "light"; } catch (e) {}
+    var dark = pref === "dark" || (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=27">
+<link rel="stylesheet" href="import.css?v=6">
+<link rel="stylesheet" href="canto-blocks.css?v=5">
+<link rel="stylesheet" href="collab.css?v=2">
+<link rel="stylesheet" href="files.css?v=4">
+<link rel="stylesheet" href="prompt-kit.css?v=4">
+<script src="crew.js?v=2"></script>
+<script src="pixel-crew.js?v=1"></script><!-- pixel-preview -->
+<link rel="stylesheet" href="canto-glass.css?v=4">
+<link rel="stylesheet" href="app-menu.css?v=1">
+<link rel="stylesheet" href="tour.css?v=1">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside class="sidebar" id="sidebar" aria-label="Navigation">
+    <div class="sb-top">
+      <button class="icon-btn am-btn" id="am-btn" title="Menu (Alt) · right-click for Help" aria-label="Menu" aria-haspopup="menu"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div class="products" id="products" role="tablist" aria-label="Switch product"></div>
+      <button class="icon-btn" id="sb-collapse" title="Hide sidebar (Ctrl+B)" data-icon="sidebar"></button>
+    </div>
+
+    <div class="sb-actions">
+      <button class="new-chat" id="new-chat" data-icon-pre="edit">New chat <span class="kbd">Ctrl N</span></button>
+      <button class="nav-item" data-nav="home" data-icon-pre="home">Home</button>
+      <button class="nav-item" id="open-search" data-icon-pre="search">Search <span class="badge">Ctrl K</span></button>
+    </div>
+
+    <div class="sb-scroll" id="sb-scroll">
+      <div class="sb-group" data-group="workspace">
+        <button class="sb-label" data-icon-pre="chevDown">Workspace</button>
+        <div class="sb-list" id="nav-workspace"></div>
+      </div>
+      <div class="sb-group" data-group="studio">
+        <button class="sb-label" data-icon-pre="chevDown">Studios</button>
+        <div class="sb-list" id="nav-studio"></div>
+      </div>
+      <div class="sb-group" data-group="chats">
+        <button class="sb-label" data-icon-pre="chevDown">Chats</button>
+        <div class="sb-list" id="chat-list"></div>
+      </div>
+    </div>
+
+    <div class="sb-import" id="sb-import" role="button" tabindex="0" title="Import chats and memories from other AI apps">
+      <button class="icon-btn sb-import-x" id="sb-import-x" title="Hide" aria-label="Hide"><span data-icon="x" class="sm"></span></button>
+      <div class="sb-import-logos">
+        <span><img src="logos/providers/openai.svg" alt="ChatGPT"></span>
+        <span><img src="logos/providers/anthropic.svg" alt="Claude"></span>
+        <span><img src="logos/providers/gemini.svg" alt="Gemini"></span>
+        <span data-icon="file" class="sm"></span>
+      </div>
+      <b>Import chats and memories</b>
+      <small>Bring your conversations and what your AI knows about you from ChatGPT, Claude and other apps.</small>
+      <span class="sb-import-go"><span data-icon="inbox" class="sm"></span>Import</span>
+    </div>
+
+    <div class="sb-foot">
+      <button class="me" id="me-btn" title="Account &amp; settings">
+        <span class="avatar" id="me-avatar">C</span>
+        <span style="min-width:0">
+          <b id="me-name">CantoWork</b>
+          <small><span class="status-dot" id="core-dot"></span><span id="core-text">Connecting…</span></small>
+        </span>
+      </button>
+      <button class="icon-btn" data-nav="settings" title="Settings (Ctrl ,)" data-icon="settings"></button>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN ═══ -->
+  <main class="main">
+    <div class="offline hidden" id="offline">
+      <span class="status-dot pend"></span> Reconnecting to the CantoWork core…
+    </div>
+    <header class="topbar" id="topbar">
+      <button class="icon-btn hidden" id="sb-expand" title="Show sidebar (Ctrl+B)" data-icon="sidebar"></button>
+      <div class="crumb" id="crumb"></div>
+      <div class="spacer"></div>
+      <button class="biz-pill hidden" id="biz-pill" title="Which business CantoWork is working for"></button>
+      <button class="rec-pill hidden" id="rec-pill" title="A meeting is being recorded — open Canto Meetings"><span class="rd"></span><span id="rec-pill-txt">Recording</span></button>
+      <div id="topbar-actions" style="display:flex;align-items:center;gap:4px"></div>
+    </header>
+
+    <div class="views">
+      <!-- HOME -->
+      <section class="view" id="view-home">
+        <div class="home-wrap">
+          <div class="home-hero">
+            <div class="crew-row" id="home-crew">
+              <div class="mascot" data-mascot="pixel" data-pose="idle" title="Pixel — vision &amp; screen control"></div>
+              <div class="mascot lead" data-mascot="echo" data-pose="wave" title="Echo — voice &amp; conversation"></div>
+              <div class="mascot" data-mascot="tempo" data-pose="idle" title="Tempo — creative studio"></div>
+            </div>
+            <button class="crew-name" id="crew-name">Echo <span data-icon="settings" class="sm"></span></button>
+            <h1 class="greet" id="greet">Good evening</h1>
+            <p class="greet-sub">What should we get done today?</p>
+            <div class="setup-callout hidden" id="setup-callout">
+              <div class="mascot" data-mascot="pixel" data-pose="peek"></div>
+              <div><b>One quick step: connect an AI provider</b><span>CantoWork runs on your own AI key. Add a free OpenRouter or Gemini key; it's encrypted on this computer.</span></div>
+              <button class="btn btn-primary btn-sm" id="setup-go">Add a key</button>
+            </div>
+            <div class="composer" id="home-composer"></div>
+          </div>
+          <div class="suggestions" id="suggestions"></div>
+          <div class="import-card hidden" id="import-card">
+            <span class="imp-logos"><img src="logos/providers/openai.svg" alt=""><img src="logos/providers/anthropic.svg" alt=""></span>
+            <div><b>Coming from ChatGPT or Claude?</b><small>Bring your chats and memories with you and continue right where you left off.</small></div>
+            <button class="btn btn-secondary btn-sm" id="import-card-go">Import chats</button>
+            <button class="icon-btn" id="import-card-x" title="Hide" aria-label="Hide"><span data-icon="x" class="sm"></span></button>
+          </div>
+          <div class="home-section" id="home-recent-wrap">
+            <h3>Jump back in <button id="home-all-chats">Search chats</button></h3>
+            <div class="recent-list" id="home-recent"></div>
+          </div>
+          <div class="home-section">
+            <h3>Studios</h3>
+            <div class="studio-grid" id="home-studios"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAT -->
+      <section class="view" id="view-chat">
+        <div class="chat-main">
+          <div class="thread" id="thread"><div class="thread-inner" id="thread-inner"></div></div>
+          <div class="dock"><div class="ask-slot" id="chat-ask"></div><div class="composer" id="chat-composer"></div></div>
+        </div>
+      </section>
+
+      <!-- MODULE -->
+      <section class="view" id="view-module">
+        <div class="frame-host" id="frame-host">
+          <div class="frame-loading gone" id="frame-loading"><div><div class="mascot" data-mascot="pixel" data-pose="think"></div><span id="frame-loading-text">Opening…</span></div></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view" id="view-settings">
+        <div class="settings">
+          <nav class="set-nav" id="set-nav">
+            <h2>Settings</h2>
+          </nav>
+          <div class="set-body" id="set-body">
+
+            <div class="set-panel" data-panel="general">
+              <h3>General</h3>
+              <p class="sub">How CantoWork looks and greets you.</p>
+              <div class="set-card">
+                <div class="set-row">
+                  <div class="lbl"><b>Appearance</b><small>Light matches the CantoWork website. Dark is easier at night.</small></div>
+                  <div class="seg" id="theme-seg">
+                    <button data-theme-opt="light" data-icon-pre="sun">Light</button>
+                    <button data-theme-opt="dark" data-icon-pre="moon">Dark</button>
+                    <button data-theme-opt="system" data-icon-pre="monitor">System</button>
+                  </div>
+                </div>
+                <div class="set-row">
+                  <div class="lbl"><b>CantoCode background</b><small>Animated themes behind CantoCode: Code Rain, Synthwave, Winter Night, Canto Signal, or one CantoCode designs for you.</small></div>
+                  <a class="btn btn-secondary btn-sm" href="cantocode.html?themes=1">Choose theme</a>
+                </div>
+                <div class="set-row">
+                  <div class="lbl"><b>Show companions</b><small>Echo, Pixel and Tempo appear across the app.</small></div>
+                  <button class="switch" id="sw-crew" aria-label="Show companions"></button>
+                </div>
+                <div class="set-row">
+                  <div class="lbl"><b>Account</b><small id="acct-line">Signed in on this computer.</small></div>
+                  <span style="display:flex;gap:6px">
+                    <button class="btn btn-secondary btn-sm" id="acct-switch">Switch account</button>
+                    <button class="btn btn-secondary btn-sm" id="acct-signout">Sign out</button>
+                  </span>
+                </div>
+                <div class="set-row">
+                  <div class="lbl"><b>Interactive answers</b><small>Replies can include charts, comparisons, step-by-step guides, quizzes, calculators and other small tools you can use right in the chat. Off: plain text only.</small></div>
+                  <button class="switch" id="sw-interactive" aria-label="Interactive answers"></button>
+                </div>
+                <div class="set-row">
+                  <div class="lbl"><b>Desktop notifications</b><small>When you're in another app, Windows tells you when CantoWork has a question or finishes a task. <a href="#" id="notify-test">Send a test</a></small></div>
+                  <button class="switch" id="sw-notify" aria-label="Desktop notifications"></button>
+                </div>
+                <div class="set-row hidden" id="row-autostart">
+                  <div class="lbl"><b>Start with Windows</b><small>CantoWork starts quietly in the background when you sign in to Windows, so holding Ctrl+Win works right away. Everything you do is saved in the app. Closing the window keeps it running; use Quit in the menu to exit.</small></div>
+                  <button class="switch" id="sw-autostart" aria-label="Start with Windows"></button>
+                </div>
+                <div class="set-row">
+                  <div class="lbl"><b>Your phone (WhatsApp)</b><small id="phone-detail">Approvals and questions go to your WhatsApp "Message yourself" chat, and you answer there: <i>YES 482</i>, <i>NO 482</i>, or a number. Reply <i>STATUS</i> any time to see what CantoWork is doing.</small></div>
+                  <div class="seg" id="phone-seg">
+                    <button data-phone-mode="away">When I'm away</button>
+                    <button data-phone-mode="always">Always</button>
+                    <button data-phone-mode="off">Never</button>
+                  </div>
+                </div>
+                <div class="set-row" id="phone-done-row">
+                  <div class="lbl"><b>Tell my phone when long tasks finish</b><small>When a task that took a couple of minutes finishes while you're away, you get a short WhatsApp message. <a href="#" id="phone-test">Send a test</a></small></div>
+                  <button class="switch" id="sw-phone-done" aria-label="Tell my phone when long tasks finish"></button>
+                </div>
+                <div class="set-row">
+                  <div class="lbl"><b>Full access</b><small id="full-detail">Off: CantoWork asks before it sends a message or email, posts, runs a command, deletes files or sets up an automation. On: it does these without stopping to ask, so long tasks can finish while you're away.</small></div>
+                  <button class="switch" id="sw-full" aria-label="Full access"></button>
+                </div>
+                <div class="set-row">
+                  <div class="lbl"><b>Let Canto decide low-risk actions</b><small>A second AI checks each action against your request and lets routine ones run (building your project, a task you asked to schedule). Messages to other people, deleting files, payments and anything after reading web pages or emails still ask you. Every action it allows is listed in Run history.</small></div>
+                  <button class="switch" id="sw-smart" aria-label="Let Canto decide low-risk actions"></button>
+                </div>
+                <div class="set-row">
+                  <div class="lbl"><b>Open tools in their own window</b><small>Studios open inside CantoWork by default.</small></div>
+                  <button class="switch" id="sw-popout" aria-label="Open tools in windows"></button>
+                </div>
+              </div>
+              <div class="set-card">
+                <div class="set-row">
+                  <div class="lbl"><b>Import chats and memories</b><small>Bring your conversations from ChatGPT, Claude, Gemini or chat files, coding sessions from Codex, Claude Code, Gemini CLI or Cursor, and what any AI app knows about you. Everything stays on this computer.</small></div>
+                  <button class="btn btn-secondary btn-sm" id="import-open">Import chats</button>
+                </div>
+                <div id="import-history"></div>
+              </div>
+              <div class="set-card">
+                <div class="set-row">
+                  <div class="lbl"><b>Export your data</b><small id="export-detail">Download all your chats, CantoCode threads and memories as one zip — readable files you can keep or take to another app.</small></div>
+                  <button class="btn btn-secondary btn-sm" id="export-go">Export</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="set-panel" data-panel="models">
+              <h3>Model</h3>
+              <p class="sub">The model CantoWork thinks with. If it fails, CantoWork falls back to the next one automatically.</p>
+              <div class="set-card" id="model-list"></div>
+            </div>
+
+            <div class="set-panel" data-panel="providers">
+              <h3>Providers &amp; keys</h3>
+              <p class="sub">Connect AI providers. Keys are stored on this computer only.</p>
+              <div class="set-frame"><iframe id="providers-frame" title="Providers" loading="lazy"></iframe></div>
+            </div>
+
+            <div class="set-panel" data-panel="setup">
+              <h3>Set up</h3>
+              <p class="sub">Keys for search, voice, images, app connections and cloud automations. All optional, all encrypted on this computer.</p>
+              <div class="set-frame"><iframe id="setup-frame" title="Set up" loading="lazy"></iframe></div>
+            </div>
+
+            <div class="set-panel" data-panel="wallet">
+              <h3>Wallet</h3>
+              <p class="sub">Your own secrets for your projects, encrypted. CantoWork uses them by name, never by value.</p>
+              <div class="set-frame"><iframe id="wallet-frame" title="Wallet" loading="lazy"></iframe></div>
+            </div>
+
+            <div class="set-panel" data-panel="inbox">
+              <h3>Canto's inbox</h3>
+              <p class="sub">Canto's own email address, for writing to customers, suppliers and leads on your business's behalf.</p>
+              <div class="set-frame"><iframe id="inbox-frame" title="Canto's inbox" loading="lazy"></iframe></div>
+            </div>
+
+            <div class="set-panel" data-panel="memory">
+              <h3>Memory</h3>
+              <p class="sub">What CantoWork can look back through: meetings, emails, leads, notebooks and folders you choose. You decide what goes in.</p>
+              <div class="set-frame"><iframe id="memory-frame" title="Memory" loading="lazy"></iframe></div>
+            </div>
+
+            <div class="set-panel" data-panel="history">
+              <h3>Run history</h3>
+              <p class="sub">Everything CantoWork created, edited, moved, deleted, set up or sent, run by run. Undo what you don't want.</p>
+              <div class="set-frame"><iframe id="history-frame" title="Run history" loading="lazy"></iframe></div>
+            </div>
+
+            <div class="set-panel" data-panel="voice">
+              <h3>Voice</h3>
+              <p class="sub">Talk to CantoWork hands-free.</p>
+              <div class="set-card">
+                <div class="set-row">
+                  <div class="lbl"><b>Microphone</b><small id="voice-detail">Checking…</small></div>
+                  <button class="switch" id="sw-mic" aria-label="Microphone"></button>
+                </div>
+                <div class="set-row">
+                  <div class="lbl"><b>Open CantoWork hands-free</b><small>Say “Canto work” or clap twice. Needs the wake listener — run <code>install_wake_autostart.bat</code> once to start it with Windows.</small></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="set-panel" data-panel="system">
+              <h3>System</h3>
+              <p class="sub">Live health of this computer.</p>
+              <div class="stats">
+                <div class="stat" data-stat="cpu"><div class="k">CPU</div><div class="v">--<small>%</small></div><div class="bar"><i></i></div><svg class="spark" viewBox="0 0 100 34" preserveAspectRatio="none"></svg></div>
+                <div class="stat" data-stat="mem"><div class="k">Memory</div><div class="v">--<small>%</small></div><div class="bar"><i></i></div><svg class="spark" viewBox="0 0 100 34" preserveAspectRatio="none"></svg></div>
+                <div class="stat" data-stat="disk"><div class="k">Disk</div><div class="v">--<small>%</small></div><div class="bar"><i></i></div><svg class="spark" viewBox="0 0 100 34" preserveAspectRatio="none"></svg></div>
+              </div>
+              <div class="set-card kv">
+                <div><span>Upload</span><b id="st-up">--</b></div>
+                <div><span>Download</span><b id="st-down">--</b></div>
+                <div><span>Memory in use</span><b id="st-ram">--</b></div>
+                <div><span>Uptime</span><b id="st-uptime">--</b></div>
+                <div><span>Power</span><b id="st-power">--</b></div>
+                <div><span>Core</span><b id="st-core">--</b></div>
+              </div>
+            </div>
+
+            <div class="set-panel" data-panel="pet">
+              <h3>Pet</h3>
+              <p class="sub">A 3D companion that lives on your desktop. Chat with it or talk to it — it can do anything CantoWork and CantoCode can.</p>
+              <div class="set-card">
+                <div class="set-row">
+                  <div class="lbl"><b>Show pet</b><small>Keeps your pet on screen, even after you close this window, until you hide it.</small></div>
+                  <button class="switch" id="sw-pet" aria-label="Show pet"></button>
+                </div>
+                <div class="set-row">
+                  <div class="lbl"><b>Speak replies</b><small>When you talk to your pet, it answers out loud in its own voice.</small></div>
+                  <button class="switch" id="sw-pet-speak" aria-label="Speak replies"></button>
+                </div>
+              </div>
+              <div class="set-card" style="padding:16px 16px 18px">
+                <div class="lbl" style="margin-bottom:12px"><b>Character</b><small>Hover to say hi. Your choice applies right away.</small></div>
+                <div id="pet-picker"></div>
+              </div>
+
+              <h4 class="cp-h">Screen helper</h4>
+              <p class="cp-sub">Hold a key combo in any app to ask about what's on your screen or to dictate. Works even when the pet is hidden — a glowing orb stands in for it.</p>
+              <div class="set-card" id="cp-card">
+                <div class="set-row">
+                  <div class="lbl"><b>Screen helper</b><small id="cp-status">Hold-to-talk keys work in every app.</small></div>
+                  <button class="switch" data-cp="enabled" aria-label="Screen helper"></button>
+                </div>
+                <div class="set-row cp-dep">
+                  <div class="lbl"><b>Hold to ask</b><small>Hold the keys, say your question, let go. It looks at your screen to answer.</small></div>
+                  <select class="cp-select" data-cp-key="hotkey_ask" aria-label="Ask hotkey"></select>
+                  <button class="switch" data-cp="ask" aria-label="Hold to ask"></button>
+                </div>
+                <div class="set-row cp-dep">
+                  <div class="lbl"><b>Dictation</b><small>Hold the keys and speak. Clean, punctuated text is typed where your cursor is.</small></div>
+                  <select class="cp-select" data-cp-key="hotkey_dictate" aria-label="Dictation hotkey"></select>
+                  <button class="switch" data-cp="dictate" aria-label="Dictation"></button>
+                </div>
+                <div class="set-row cp-dep">
+                  <div class="lbl"><b>Show me how</b><small>For "how do I…" questions it points at each button and waits for your click.</small></div>
+                  <button class="switch" data-cp="guide" aria-label="Show me how"></button>
+                </div>
+                <div class="set-row cp-dep">
+                  <div class="lbl"><b>Whiteboard</b><small>Explains bigger ideas with a diagram it draws and talks through.</small></div>
+                  <button class="switch" data-cp="whiteboard" aria-label="Whiteboard"></button>
+                </div>
+                <div class="set-row cp-dep">
+                  <div class="lbl"><b>Circle to ask</b><small>While holding the ask keys, drag around something to ask about just that.</small></div>
+                  <button class="switch" data-cp="circle" aria-label="Circle to ask"></button>
+                </div>
+                <div class="set-row cp-dep">
+                  <div class="lbl"><b>Hand off bigger jobs</b><small>Things like "draft a reply to this" go to CantoWork, with the usual approval cards.</small></div>
+                  <button class="switch" data-cp="agents" aria-label="Hand off bigger jobs"></button>
+                </div>
+                <div class="set-row cp-dep">
+                  <div class="lbl"><b>Speak answers</b><small>Read answers and guide steps out loud.</small></div>
+                  <button class="switch" data-cp="speak" aria-label="Speak answers"></button>
+                </div>
+              </div>
+
+              <div class="set-card cp-box">
+                <div class="lbl"><b>Snippets</b><small>Say the trigger while dictating ("insert my address") and the saved text is typed instead.</small></div>
+                <div class="cp-list" id="cp-snips"></div>
+                <form class="cp-add" id="cp-snip-form">
+                  <input class="cp-in" name="trigger" placeholder="Trigger, e.g. my address" maxlength="60" autocomplete="off">
+                  <textarea class="cp-in" name="text" placeholder="Text to type" rows="2" maxlength="4000"></textarea>
+                  <button class="btn btn-secondary btn-sm" type="submit">Add snippet</button>
+                </form>
+              </div>
+
+              <div class="set-card cp-box">
+                <div class="cp-row-head">
+                  <div class="lbl"><b>Recent dictation</b><small>Kept on this computer so you can copy something again. The last 200 are kept.</small></div>
+                  <button class="btn btn-secondary btn-sm" id="cp-hist-clear">Clear all</button>
+                </div>
+                <div class="cp-list" id="cp-hist"></div>
+              </div>
+            </div>
+
+            <div class="set-panel" data-panel="troubleshoot">
+              <h3>Troubleshoot</h3>
+              <p class="sub">Something not working? Start at the top — most problems are fixed by the first two.</p>
+              <div class="set-card">
+                <div class="set-row" style="align-items:flex-start">
+                  <div class="lbl"><b>Health check</b><small>A quick look at the things that most often go wrong.</small>
+                    <div class="ts-checks" id="ts-checks"><div class="ts-check">Checking…</div></div></div>
+                  <button class="btn btn-secondary btn-sm" id="ts-recheck">Check again</button>
+                </div>
+              </div>
+              <div class="set-card">
+                <div class="set-row">
+                  <div class="lbl"><b>Reload window</b><small>Redraws this window. Running tasks keep going. Ctrl R</small></div>
+                  <button class="btn btn-secondary btn-sm" id="ts-reload">Reload</button>
+                </div>
+                <div class="set-row">
+                  <div class="lbl"><b>Restart CantoWork</b><small>Closes and reopens the whole app, including the assistant. You stay signed in. Fixes most stuck states.</small></div>
+                  <button class="btn btn-secondary btn-sm" id="ts-restart">Restart</button>
+                </div>
+                <div class="set-row">
+                  <div class="lbl"><b>Reset app preferences</b><small>Theme, zoom, layout and switches back to defaults. Chats, files, keys and memory stay.</small></div>
+                  <button class="btn btn-secondary btn-sm" id="ts-reset">Reset…</button>
+                </div>
+              </div>
+              <div class="set-card">
+                <div class="set-row">
+                  <div class="lbl"><b>Report a problem</b><small>Saves a support bundle (diagnostics + recent logs) to your Downloads folder. Keys, tokens and passwords are removed; chats and files aren't included. Nothing is sent automatically.</small></div>
+                  <button class="btn btn-primary btn-sm" id="ts-bundle">Save bundle</button>
+                </div>
+                <div class="set-row">
+                  <div class="lbl"><b>Copy diagnostics</b><small>A short text summary of your setup to paste into a message.</small></div>
+                  <button class="btn btn-secondary btn-sm" id="ts-copy">Copy</button>
+                </div>
+                <div class="set-row">
+                  <div class="lbl"><b>Help center</b><small>Guides and contact on the CantoWork website.</small></div>
+                  <button class="btn btn-secondary btn-sm" id="ts-help">Open</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="set-panel" data-panel="developer">
+              <h3>Developer</h3>
+              <p class="sub">Tools for digging into problems: logs, diagnostics and DevTools.</p>
+              <div class="set-card">
+                <div class="set-row">
+                  <div class="lbl"><b>Developer mode</b><small>Turns on DevTools (F12 or right-click → Inspect) in every CantoWork window. <span id="dev-note"></span></small></div>
+                  <button class="btn btn-primary btn-sm hidden" id="dev-restart">Restart now</button>
+                  <button class="switch" id="sw-dev" aria-label="Developer mode"></button>
+                </div>
+                <div class="set-row">
+                  <div class="lbl"><b>Folders</b><small>Where CantoWork keeps its log, data and settings file.</small></div>
+                  <span class="dev-btns">
+                    <button class="btn btn-secondary btn-sm" id="dev-openlog">Log file</button>
+                    <button class="btn btn-secondary btn-sm" id="dev-data">Data</button>
+                    <button class="btn btn-secondary btn-sm dev-only hidden" id="dev-config">Config (.env)</button>
+                  </span>
+                </div>
+              </div>
+
+              <div class="set-card">
+                <div class="set-row"><div class="lbl"><b>Diagnostics</b><small>Live details about this install.</small></div>
+                  <button class="btn btn-secondary btn-sm" id="dev-copydiag">Copy</button></div>
+                <div class="kv diag-kv" id="diag-kv"></div>
+              </div>
+
+              <div class="set-card">
+                <div class="set-row">
+                  <div class="lbl"><b>Logs</b><small id="dev-logpath">—</small></div>
+                  <div class="seg">
+                    <button data-loglevel="all" class="on">All</button>
+                    <button data-loglevel="error">Errors</button>
+                  </div>
+                </div>
+                <pre class="dev-logs" id="dev-logs">Loading…</pre>
+                <div class="set-row dev-logbar">
+                  <label class="dev-auto"><button class="switch sm on" id="dev-autoref" aria-label="Auto refresh"></button> Live</label>
+                  <span style="margin-left:auto;display:flex;gap:6px">
+                    <button class="btn btn-ghost btn-sm" id="dev-refresh">Refresh</button>
+                    <button class="btn btn-secondary btn-sm" id="dev-copylogs">Copy</button>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="set-panel" data-panel="about">
+              <h3>About</h3>
+              <p class="sub">Your AI coworker for Windows.</p>
+              <div class="set-card">
+                <div class="about">
+                  <img src="logo.svg" alt="">
+                  <div><b>CantoWork</b><small id="about-version">Version —</small></div>
+                  <div class="about-crew">
+                    <div class="mascot" data-mascot="pixel" data-pose="idle"></div>
+                    <div class="mascot" data-mascot="echo" data-pose="idle"></div>
+                    <div class="mascot" data-mascot="tempo" data-pose="idle"></div>
+                  </div>
+                </div>
+                <div class="set-row"><div class="lbl"><b>Signed in as</b><small id="about-user">—</small></div></div>
+                <div class="set-row"><div class="lbl"><b>Updates</b><small>See if a newer CantoWork is out.</small></div><button class="btn btn-secondary btn-sm" id="about-update">Check for updates</button></div>
+                <div class="set-row"><div class="lbl"><b>Keyboard shortcuts</b><small>Ctrl N new chat · Ctrl K search · Ctrl B sidebar · Ctrl , settings · Alt menu · Esc close</small></div></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="floaters" id="floaters"></div>
+<script src="canto-kit.js?v=4"></script>
+<script src="prompt-kit.js?v=4"></script>
+<script src="canto-blocks.js?v=4"></script>
+<script src="app.js?v=39"></script>
+<script src="import.js?v=10"></script>
+<script src="app-menu.js?v=3"></script>
+<script src="tour.js?v=1"></script>
+<script src="onboard.js?v=3"></script>
+<script src="files.js?v=4"></script>
+<script src="collab.js?v=1"></script>
+<script src="voice-core.js?v=2"></script>
+<script src="chat-extras.js?v=3"></script>
+<script src="petctl.js?v=1"></script>
+<script src="titlebar.js?v=1"></script>
+</body>
+</html>

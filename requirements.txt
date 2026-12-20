@@ -1,0 +1,128 @@
+# CantoWork core dependencies
+
+# Web Framework & Networking API
+fastapi
+uvicorn
+python-socketio
+python-multipart
+websockets
+httpx
+mcp>=1.26             # MCP servers for CantoWork + CantoCode (core/engine/mcp_hub.py)
+aiohttp
+requests
+python-dateutil
+
+# AI & LLM SDKs
+google-genai
+openai
+groq
+pydantic
+e2b
+
+# Long-Term Memory & Vector Storage
+mem0ai
+qdrant-client
+fastembed
+sentence-transformers
+
+# Computer Vision, Eye/Hand Gesture & OS Automation
+opencv-python
+mediapipe
+pyaudio
+sounddevice
+PyAudioWPatch; sys_platform == "win32"   # Canto Meetings: computer-sound (WASAPI loopback) capture
+pillow
+mss
+pyautogui
+pyperclip
+psutil
+pygetwindow
+pycaw
+comtypes
+uiautomation
+pywin32
+
+# Local ML (embeddings); excluded from the release build
+torch
+torchvision
+torchaudio
+transformers
+huggingface_hub
+
+# AI video clips (core/ai_video.py): free Hugging Face Spaces + Kaggle GPU jobs
+gradio_client
+kaggle
+
+# Video editing (edit_media): bundled FFmpeg binary for the packaged app
+imageio-ffmpeg
+
+# Browser Automation & AI Web Browsing
+playwright
+browser-use
+
+# Data, Analytics & Document Processing
+numpy
+pandas
+openpyxl
+python-docx
+pypdf
+fpdf2
+matplotlib
+
+# Skills, Automation & Cloud Integrations
+tavily-python
+firecrawl-py
+ddgs
+tqdm
+beautifulsoup4
+slack-sdk
+notion-client
+spotipy
+PyGithub
+pynacl
+python-kasa
+zeroconf
+python-telegram-bot
+discord.py
+segno
+neonize==0.12.4  # older whatsmeow builds are rejected by WhatsApp (405 client outdated)
+protobuf==7.36.2  # neonize 0.12 gencode needs protobuf 7; mem0ai's <7 cap is overridden (it never imports protobuf)
+google-api-core>=2.44.0  # first release allowing protobuf 7
+
+# Google Workspace Suite
+google-api-python-client
+google-auth-oauthlib
+google-auth-httplib2
+
+# Voice Wake-Word & Text-to-Speech Engine
+edge-tts
+pvporcupine
+
+# UI, Desktop HUD & Web Navigation
+customtkinter
+async-tkinter-loop
+tkintermapview
+pywebview
+winrt-Windows.UI.Notifications      # desktop notifications (core/desktop_notify.py)
+winrt-Windows.Data.Xml.Dom
+winrt-Windows.Media.Ocr            # pet: read text on screen offline (core/companion/context.py)
+winrt-Windows.Graphics.Imaging
+winrt-Windows.Globalization
+
+# Security, Environment & Build Utilities
+python-dotenv
+cryptography
+pyinstaller
+build123d
+rich
+prompt_toolkit
+
+# Wireless & Bluetooth Connectivity
+bleak
+
+# Canto Prospector (client finding)
+dnspython
+lxml
+
+# Chat import: reading compressed Codex sessions (~/.codex/sessions/*.jsonl.zst)
+zstandard

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canto Meetings</title>
+<link rel="stylesheet" href="canto-ui.css?v=2">
+<link rel="stylesheet" href="meetings.css?v=10">
+<script src="canto-md.js?v=2"></script>
+<script src="embed.js?v=5"></script>
+<link rel="stylesheet" href="canto-glass.css?v=4">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><img src="meetings-mark.svg" alt="" class="brand-mark"><b>Canto Meetings</b></div>
+    <label class="search"><span data-ico="search"></span><input id="q" placeholder="Search every meeting" autocomplete="off"></label>
+    <span class="flex"></span>
+    <button class="icon-btn" id="btn-settings" title="Meetings settings"><span data-ico="settings"></span></button>
+    <button class="btn btn-secondary" id="btn-upload" title="Transcribe a meeting recording (audio or video)"><span data-ico="upload"></span><span class="lbl">Upload recording</span></button>
+    <input type="file" id="file-inp" accept="audio/*,video/*,.m4a,.mp3,.wav,.mp4,.mov,.mkv,.webm,.ogg,.opus,.flac,.aac,.wma,.avi,.wmv,.3gp,.amr" hidden>
+    <button class="btn btn-secondary" id="btn-join" title="Send Canto into an online meeting as a notetaker"><span data-ico="userPlus"></span><span class="lbl">Join meeting</span></button>
+    <div class="start-wrap">
+      <button class="btn btn-primary" id="btn-start"><span data-ico="mic"></span>Start listening</button>
+    </div>
+  </header>
+
+  <div class="panes" id="panes">
+    <!-- ═══ left: live + meetings list ═══ -->
+    <aside class="pane list-pane" id="list-pane">
+      <div id="live-card"></div>
+      <button class="all-row" id="all-row"><span class="all-ico" data-ico="layers"></span><span><b>All meetings</b><small>Ask across everything — Canto finds the right ones</small></span></button>
+      <div id="upcoming"></div>
+      <div class="list" id="list"></div>
+    </aside>
+
+    <!-- ═══ middle: one meeting ═══ -->
+    <main class="pane main-pane" id="main-pane"></main>
+
+    <!-- ═══ right: ask ═══ -->
+    <aside class="pane ask-pane" id="ask-pane">
+      <div class="ask-head">
+        <div class="ask-title"><span data-ico="sparkle"></span><b>Ask</b></div>
+        <div class="ask-scope" id="ask-scope"></div>
+        <button class="icon-btn sm" id="ask-clear" title="Clear this conversation"><span data-ico="refresh"></span></button>
+      </div>
+      <div class="ask-msgs" id="ask-msgs"></div>
+      <form class="composer" id="ask-form">
+        <textarea id="ask-input" rows="1" placeholder="Ask about this meeting…"></textarea>
+        <button class="send" id="ask-send" type="submit" title="Ask"><span data-ico="up"></span></button>
+      </form>
+    </aside>
+  </div>
+
+  <div class="drop" id="drop"><div class="drop-card"><span data-ico="upload"></span><b>Drop a meeting recording</b><small>Audio or video — Canto transcribes it and writes the notes</small></div></div>
+  <div class="toast" id="toast"></div>
+  <script src="meetings.js?v=10"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Wake listener (wake_launcher.py) — installed into .venv-wake by start_wake_listener_silent.bat
+sounddevice
+numpy
+psutil
+python-dotenv
+pvporcupine
+vosk

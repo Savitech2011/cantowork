@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CantoWork — Agents</title>
+<link rel="stylesheet" href="canto-ui.css?v=2">
+<link rel="stylesheet" href="prompt-kit.css?v=4">
+<link rel="stylesheet" href="agents.css?v=5">
+<link rel="stylesheet" href="canto-blocks.css?v=5"><script src="canto-blocks.js?v=4"></script><script src="canto-md.js?v=2"></script>
+<script src="embed.js?v=5"></script>
+<link rel="stylesheet" href="canto-glass.css?v=4">
+</head>
+<body>
+  <div class="ag-app" id="app">
+    <aside class="rail">
+      <div class="rail-top">
+        <button class="ws-switch" id="ws-switch" title="Switch workspace"></button>
+        <button class="icon-btn" id="agent-new" title="New agent"></button>
+      </div>
+      <div class="rail-search"><span id="search-ico"></span><input id="search" type="text" placeholder="Search" autocomplete="off"></div>
+      <div class="convs" id="convs"></div>
+      <div class="rail-foot">
+        <button class="foot-row" id="foot-new"></button>
+        <button class="foot-row" id="foot-files"></button>
+        <div class="alive" id="alive"><i></i><span>Agents keep working while CantoWork is open</span></div>
+      </div>
+    </aside>
+    <main class="main" id="main"></main>
+    <aside class="side" id="side"><div class="side-in" id="side-in"></div></aside>
+  </div>
+  <script src="prompt-kit.js?v=4"></script>
+  <script src="agent-avatars.js?v=5"></script>
+  <script src="pixel-crew.js?v=1"></script><!-- pixel-preview -->
+  <script src="agents.js?v=7"></script>
+</body>
+</html>

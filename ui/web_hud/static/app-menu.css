@@ -1,0 +1,54 @@
+/* App menu (☰ / Alt) + Troubleshoot and Developer settings */
+
+.sb-top { gap: 6px; padding-left: 10px; }
+.am-btn { flex: none; }
+.am-btn svg.i { width: 18px; height: 18px; }
+
+.menu.appmenu { min-width: 168px; max-height: calc(100vh - 16px); z-index: 90; }
+.menu.am-sub { min-width: 248px; max-width: 320px; }
+.appmenu .menu-item { gap: 8px; padding: 7px 10px; }
+.appmenu .am-ic { width: 16px; display: inline-flex; flex: none; }
+.appmenu .am-l { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.appmenu .am-k { margin-left: 14px; font-size: 12px; color: var(--faint); white-space: nowrap; display: inline-flex; }
+.appmenu .am-k svg.i { width: 14px; height: 14px; color: var(--faint); }
+.appmenu .menu-item .check { margin-left: 8px; }
+.am-root .menu-item.sel { background: var(--active, var(--hover)); color: var(--ink); }
+
+/* shortcuts / about dialogs */
+.am-keys { display: grid; gap: 2px; margin: 4px 0 18px; }
+.am-keys div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
+.am-keys div:last-child { border-bottom: 0; }
+.am-about { display: flex; gap: 16px; align-items: center; margin-bottom: 18px; }
+.am-about img { width: 56px; height: 56px; border-radius: 14px; }
+.am-about h4 { margin: 0 0 4px !important; }
+.am-about p { margin: 0 !important; color: var(--muted) !important; }
+.modal code { font-family: var(--mono); font-size: 12.5px; word-break: break-all; }
+
+/* troubleshoot health check */
+.ts-checks { display: grid; gap: 6px; margin-top: 12px; }
+.ts-check { display: flex; align-items: center; gap: 9px; font-size: 13.5px; color: var(--ink-2); padding: 8px 10px; border-radius: 10px; background: var(--paper-2); }
+.ts-check svg.i { width: 15px; height: 15px; flex: none; }
+.ts-check.ok svg.i { color: #1f9d55; }
+.ts-check.bad { background: color-mix(in srgb, var(--danger) 9%, transparent); color: var(--ink); }
+.ts-check.bad svg.i { color: var(--danger); }
+
+/* developer */
+.dev-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.diag-kv { border-top: 1px solid var(--line); }
+.diag-kv b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dev-logs {
+  margin: 0; height: 320px; overflow: auto; padding: 12px 16px;
+  font-family: var(--mono); font-size: 12px; line-height: 1.55; white-space: pre; tab-size: 4;
+  background: var(--paper-2); color: var(--ink-2);
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.dev-logbar { padding: 10px 16px !important; border-top: 0 !important; }
+.dev-auto { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.switch.sm { width: 32px; height: 20px; }
+.switch.sm::after { width: 14px; height: 14px; }
+.switch.sm.on::after { transform: translateX(12px); }
+
+@media (max-width: 640px) {
+  .menu.am-sub { min-width: 0; max-width: calc(100vw - 16px); }
+  .dev-btns { justify-content: flex-start; }
+}

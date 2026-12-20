@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CantoWork</title>
+<!--
+  Launch splash ("crew builds the logo"): Pixel walks in from the left,
+  Tempo from the right, Echo drops in from above; they jump together, the
+  dot-matrix "C" pops up over them and lights, then the wordmark rises.
+  Any key / click skips. Ends via pywebview api.intro_done(), falling back
+  to login.html in a plain browser.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="crew.js?v=2"></script>
+<script src="pixel-crew.js?v=1"></script><!-- pixel-preview -->
+<style>
+  :root { --paper: #fbfaf7; --ink: #16161b; --muted: #6d6d78; --faint: #9b9ba5;
+    --signal: linear-gradient(100deg, #6b5cff 0%, #4f8bff 45%, #22d3ee 100%); --ease: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { display: grid; place-items: center; background: var(--paper); color: var(--ink);
+    font-family: Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; cursor: default; user-select: none; }
+  /* only the background dot field — the crew draws on canvases too */
+  #dots { position: fixed; inset: 0; width: 100%; height: 100%;
+    -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 20%, transparent 75%); mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 20%, transparent 75%); }
+  .stage { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+  svg.logo { width: 104px; height: 104px; opacity: 0; transform-origin: 50% 100%; }
+  svg.logo.on { animation: pop 0.75s var(--ease) both; }
+  @keyframes pop { 0% { opacity: 0; transform: translateY(40px) scale(0); } 60% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: none; } }
+  svg.logo circle.lit { transform-box: fill-box; transform-origin: center; transform: scale(0); opacity: 0; }
+  svg.logo.on circle.lit { animation: dot 0.45s var(--ease) both; }
+  @keyframes dot { to { transform: none; opacity: 1; } }
+
+  .crew { display: flex; align-items: flex-end; justify-content: center; gap: 12px; height: 92px; margin-top: 16px; }
+  .crew .mascot { width: 64px; opacity: 0; }
+  .crew .mascot[data-mascot="echo"] { width: 76px; }
+  .ground { width: 300px; height: 1px; background: rgba(22, 22, 27, 0.14); transform: scaleX(0); animation: ground 0.7s var(--ease) 0.1s forwards; }
+  @keyframes ground { to { transform: scaleX(1); } }
+
+  .word { margin-top: 26px; font-size: 44px; font-weight: 600; letter-spacing: -0.045em; line-height: 1.1; opacity: 0; }
+  .tag { margin-top: 8px; font-size: 15px; color: var(--muted); opacity: 0; }
+  .word.on, .tag.on { animation: rise 0.8s var(--ease) both; }
+  .tag.on { animation-delay: 0.15s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+  .bar { width: 160px; height: 3px; margin-top: 22px; border-radius: 3px; background: rgba(22, 22, 27, 0.08); overflow: hidden; opacity: 0; transition: opacity 0.4s; }
+  .bar.on { opacity: 1; }
+  .bar i { display: block; height: 100%; width: 38%; border-radius: inherit; background: var(--signal); animation: slide 1.3s ease-in-out infinite; }
+  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(265%); } }
+  #skip { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); font-size: 12.5px; color: var(--faint); opacity: 0; transition: opacity 0.6s; }
+  #fade { position: fixed; inset: 0; background: var(--paper); opacity: 0; pointer-events: none; transition: opacity 0.6s var(--ease); }
+  #fade.out { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.001ms !important; animation-delay: 0s !important; } .crew .mascot { opacity: 1; } }
+</style>
+</head>
+<body>
+  <canvas id="dots"></canvas>
+  <div class="stage">
+    <!-- same geometry as logo.svg; the lit dots "write" the C -->
+    <svg class="logo" id="logo" viewBox="0 0 100 100" aria-label="CantoWork">
+      <rect width="100" height="100" rx="23.5" fill="#16161b"/>
+      <g id="dots-g"></g>
+    </svg>
+    <div class="crew" aria-hidden="true">
+      <div class="mascot" data-mascot="pixel" data-pose="idle"></div>
+      <div class="mascot" data-mascot="echo" data-pose="idle"></div>
+      <div class="mascot" data-mascot="tempo" data-pose="idle"></div>
+    </div>
+    <div class="ground"></div>
+    <div class="word" id="word">CantoWork</div>
+    <div class="tag" id="tag">Your crew is getting ready…</div>
+    <div class="bar" id="bar"><i></i></div>
+  </div>
+  <div id="skip">Press any key to skip</div>
+  <div id="fade"></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const DUR = REDUCED ? 1600 : 4800;
+let finished = false;
+
+/* the logo's dot matrix; lit dots get staggered delays so they write the C */
+const GREY = [[26,26],[74,26],[38,38],[50,38],[62,38],[74,38],[38,50],[62,50],[74,50],[38,62],[50,62],[62,62],[74,62],[26,74],[74,74]];
+const LIT = [[62,26,"#5089f9"],[50,26,"#597afb"],[38,26,"#626bfd"],[26,38,"#626bfd"],[26,50,"#597afb"],[26,62,"#5089f9"],[38,74,"#3da6f4"],[50,74,"#34b5f2"],[62,74,"#2bc4f0"],[50,50,"#22d3ee"]];
+const g = $("dots-g");
+const dot = (x, y, fill, delay) => {
+  const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", 4.3); c.setAttribute("fill", fill);
+  if (delay != null) { c.classList.add("lit"); c.style.animationDelay = delay + "s"; }
+  g.appendChild(c);
+};
+GREY.forEach(([x, y]) => dot(x, y, "#2d2d32"));
+LIT.forEach(([x, y, f], i) => dot(x, y, f, 0.3 + i * 0.06 + (i === 9 ? 0.12 : 0)));
+
+/* faint dot-matrix field, like the website hero */
+(function () {
+  const c = $("dots"), ctx = c.getContext("2d"), dpr = window.devicePixelRatio || 1;
+  c.width = innerWidth * dpr; c.height = innerHeight * dpr; ctx.scale(dpr, dpr);
+  for (let y = 12; y < innerHeight; y += 22) for (let x = 12; x < innerWidth; x += 22) {
+    ctx.fillStyle = "rgba(22,22,27,0.10)"; ctx.beginPath(); ctx.arc(x, y, 1.1, 0, Math.PI * 2); ctx.fill();
+  }
+})();
+
+/* ── the crew: walk in, drop in, jump together, wave ── */
+const later = (ms, f) => setTimeout(() => { if (!finished) f(); }, ms);
+function startCrew() {
+  const els = [...document.querySelectorAll(".crew .mascot")];
+  const crew = window.CantoCrew;
+  if (crew && crew.renderAll) crew.renderAll(document.querySelector(".crew"));
+  const actor = (el) => el.__px && el.__px.actor;
+  els.forEach((el) => {
+    if (el.__px) el.__px.seen = true;          // skip the library's own entrance move
+    const a = actor(el); if (a) a.fidgets = false;
+  });
+  if (REDUCED) { $("logo").classList.add("on"); $("word").classList.add("on"); $("tag").classList.add("on"); return; }
+
+  const [pixel, echo, tempo] = els;
+  const walkIn = (el, from, facing, ms, delay) => {
+    const a = actor(el);
+    later(delay, () => {
+      el.style.opacity = 1;
+      if (a) { a.walking = true; a.walkSpeed = 1; a.facing = facing; }
+      el.animate([{ transform: `translateX(${from}px)` }, { transform: "none" }],
+        { duration: ms, easing: "cubic-bezier(.25,.6,.35,1)", fill: "both" })
+        .finished.then(() => { if (a) a.walking = false; });
+    });
+  };
+  walkIn(pixel, -Math.min(460, innerWidth / 2), 1, 1500, 150);
+  walkIn(tempo, Math.min(460, innerWidth / 2), -1, 1500, 250);
+  later(550, () => {                           // Echo drops from above
+    echo.style.opacity = 1;
+    echo.animate([
+      { transform: `translateY(${-Math.min(420, innerHeight / 2)}px)`, easing: "cubic-bezier(.5,0,.9,.6)" },
+      { transform: "none", offset: 0.75, easing: "cubic-bezier(.2,.8,.3,1)" },
+      { transform: "translateY(-10px)", offset: 0.87, easing: "cubic-bezier(.5,0,.9,.6)" },
+      { transform: "none" }], { duration: 1000, fill: "both" });
+  });
+  later(1800, () => els.forEach((el, i) => {   // everyone jumps; the logo pops at the top
+    const a = actor(el); if (!a) return;
+    a.facing = 1; setTimeout(() => a.play("jump", true), i * 60);
+  }));
+  later(2050, () => $("logo").classList.add("on"));
+  later(2900, () => { $("word").classList.add("on"); $("tag").classList.add("on"); });
+  later(3400, () => { const a = actor(echo); if (a) a.greet(); });
+}
+
+/* ── exit: fade out, hand off to the account picker ── */
+function callDone(attempt = 0) {
+  const api = window.pywebview && window.pywebview.api;
+  if (api && api.intro_done) { api.intro_done(); return; }
+  if (attempt < 20) setTimeout(() => callDone(attempt + 1), 150);
+  else location.replace("login.html");   // plain-browser preview fallback
+}
+/* signed in before? the core is starting behind the intro — stay on the
+   splash until it's ready, then go straight into the app */
+async function waitForApp() {
+  const api = window.pywebview && window.pywebview.api;
+  if (!api || !api.auto_status) return;
+  try {
+    if (await api.auto_status() !== "pending") return;
+    $("tag").textContent = "Opening your workspace…";
+    $("bar").classList.add("on");
+    while (await api.auto_status() === "pending") await new Promise((r) => setTimeout(r, 150));
+  } catch { /* hand over anyway */ }
+}
+async function finish() {
+  if (finished) return;
+  finished = true;
+  $("skip").style.opacity = 0;
+  // skipped early: show the finished frame while we wait
+  $("logo").classList.add("on"); $("word").classList.add("on"); $("tag").classList.add("on");
+  document.querySelectorAll(".crew .mascot").forEach((el) => { el.style.opacity = 1; el.getAnimations().forEach((an) => an.finish()); });
+  await waitForApp();
+  $("fade").classList.add("out");
+  setTimeout(callDone, 650);
+}
+
+document.readyState === "loading" ? addEventListener("DOMContentLoaded", startCrew) : startCrew();
+setTimeout(finish, DUR);
+setTimeout(() => { if (!finished) $("skip").style.opacity = 1; }, 1200);
+addEventListener("keydown", finish);
+addEventListener("mousedown", finish);
+</script>
+</body>
+</html>

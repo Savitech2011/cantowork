@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download CantoWork</title>
+<meta name="description" content="Download CantoWork, the AI coworker for your desktop. Free and open source for Windows 10 and 11 and Macs with Apple silicon.">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css?v=1">
+<link rel="stylesheet" href="assets/site.css?v=1.2.9">
+<script src="assets/mascots.js?v=1.0.2" defer></script>
+<script src="assets/pixel-crew.js?v=1" defer></script><!-- pixel-preview -->
+<link rel="stylesheet" href="assets/crew-fx.css?v=2"><script src="assets/crew-fx.js?v=2" defer></script><!-- crew-fx -->
+<script src="assets/site.js?v=1.2.0" defer></script>
+<style>
+  .dl-hero { position: relative; padding: 80px 0 40px; text-align: center; isolation: isolate; }
+  .dl-hero .crew-line { display: flex; justify-content: center; align-items: flex-end; gap: 8px; margin-bottom: 26px; }
+  .dl-hero .crew-line .mascot { width: 92px; }
+  .dl-hero h1 { margin: 0 auto 18px; max-width: 760px; }
+  .dl-hero .lead { max-width: 560px; margin: 0 auto 34px; }
+
+  .platforms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 64px; text-align: left; }
+  .plat { position: relative; padding: 26px; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 6px; }
+  .plat.me { box-shadow: 0 0 0 1.5px var(--ink), var(--shadow-card); }
+  .plat .os { width: 40px; height: 40px; border-radius: 12px; background: var(--paper-2); display: grid; place-items: center; margin-bottom: 12px; }
+  .plat .os svg { width: 20px; height: 20px; }
+  .plat h3 { font-size: 19px; letter-spacing: -0.02em; }
+  .plat p { color: var(--muted); font-size: 14.5px; margin-bottom: 18px; }
+  .plat .btn { margin-top: auto; align-self: flex-start; }
+  .plat .soon { margin-top: auto; font-size: 13.5px; font-weight: 500; color: var(--muted); padding: 9px 0; }
+  .plat .you { position: absolute; top: 18px; right: 18px; font-size: 12px; font-weight: 500; color: #fff; background: var(--ink); padding: 3px 9px; border-radius: 999px; }
+
+  .started { display: none; max-width: 980px; margin: 0 auto; text-align: left; }
+  body.is-started .started { display: block; }
+  body.is-started .choose { display: none; }
+  .started-head { display: flex; align-items: center; gap: 22px; padding: 26px 28px; border-radius: var(--r-xl); background: var(--card); box-shadow: var(--shadow-card); }
+  .started-head .mascot { width: 92px; flex: none; }
+  .started-head h1 { font-size: clamp(28px, 3.6vw, 40px); letter-spacing: -0.035em; line-height: 1.1; }
+  .started-head p { color: var(--muted); margin-top: 6px; }
+  .started-head a { text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
+
+  .install-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; }
+  .istep { padding: 22px; border-radius: var(--r-lg); background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); }
+  .istep .n { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .istep h3 { font-size: 18px; letter-spacing: -0.02em; margin: 8px 0 6px; }
+  .istep p { color: var(--muted); font-size: 14.5px; }
+  .istep .vis { margin-top: 16px; height: 120px; border-radius: 14px; background: #fff; box-shadow: var(--shadow-hair); position: relative; overflow: hidden; }
+  .vis-file { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 13px; }
+  .vis-file .ic { width: 42px; height: 42px; border-radius: 10px; }
+  .vis-file b { display: block; font-weight: 500; font-size: 13.5px; }
+  .vis-file small { color: var(--faint); font-family: var(--mono); font-size: 11px; }
+  .vis-smart { position: absolute; inset: 12px; border-radius: 10px; background: #1f5fae; color: #fff; padding: 12px 14px; font-size: 12px; }
+  .vis-smart b { display: block; font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+  .vis-smart u { opacity: .9; }
+  .vis-smart .run { position: absolute; right: 12px; bottom: 10px; padding: 4px 10px; border: 1px solid rgba(255,255,255,.7); border-radius: 3px; font-size: 11px; }
+  #smartscreen, #verify { scroll-margin-top: 96px; }
+  .ss-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .ss-step { min-width: 0; padding: 20px; border-radius: var(--r-lg); background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); }
+  .ss-step .n { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .ss-step h3 { font-size: 17px; letter-spacing: -0.02em; margin: 6px 0 4px; }
+  .ss-step p { color: var(--muted); font-size: 14.5px; }
+  .ss-win { position: relative; margin-top: 14px; height: 168px; border-radius: 10px; background: #1f5fae; color: #fff; padding: 14px 16px; font-size: 12px; line-height: 1.45; overflow: hidden; }
+  .ss-win b { display: block; font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+  .ss-win .t { opacity: .85; }
+  .ss-win .t { display: block; }
+  .ss-win .link { display: table; margin-top: 10px; text-decoration: underline; }
+  .ss-win .kv { margin-top: 8px; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; opacity: .9; }
+  .ss-win .btns { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 6px; }
+  .ss-win .btns span { padding: 4px 12px; border: 1px solid rgba(255,255,255,.7); border-radius: 3px; font-size: 11px; }
+  .ss-win .hl { box-shadow: 0 0 0 2px #fff, 0 0 0 5px #fbbf24; border-radius: 3px; }
+  .ss-win .link.hl { padding: 0 3px; }
+  .ss-why { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .ss-why > div { min-width: 0; padding: 20px 22px; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow-hair); }
+  .ss-why h3 { font-size: 16.5px; letter-spacing: -0.015em; margin-bottom: 6px; }
+  .ss-why p { color: var(--muted); font-size: 14.5px; }
+  .ss-why p + p { margin-top: 8px; }
+  .ss-why a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .vis-setup { position: absolute; inset: 12px; border-radius: 10px; background: #0d0f14; padding: 14px; color: #cfd5df; font-size: 12px; }
+  .vis-setup .bar { height: 6px; border-radius: 4px; background: rgba(255,255,255,.08); margin-top: 12px; overflow: hidden; }
+  .vis-setup .bar i { display: block; height: 100%; width: 0; background: var(--signal); animation: fillbar 3.2s var(--ease) infinite; }
+  @keyframes fillbar { 70%, 100% { width: 100%; } }
+
+  .req { display: grid; grid-template-columns: repeat(4, 1fr); border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow-card); overflow: hidden; }
+  .req div { padding: 22px 24px; }
+  .req div + div { border-left: 1px solid var(--line); }
+  .req small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 8px; }
+  .req span { font-size: 15.5px; }
+
+  .verify { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .verify > div { min-width: 0; padding: 22px 24px; border-radius: var(--r-lg); background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); }
+  .verify h3 { font-size: 17px; letter-spacing: -0.02em; margin-bottom: 8px; }
+  .verify p { color: var(--muted); font-size: 14.5px; }
+  .hash { margin-top: 12px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #fff; box-shadow: var(--shadow-hair);
+          font-family: var(--mono); font-size: 12px; color: var(--ink-2); word-break: break-all; }
+  .hash button { flex: none; border: 0; background: var(--paper-2); border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 12px; }
+  .cmd { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #0d0f14; color: #d6dbe4; font-family: var(--mono); font-size: 12px; overflow-x: auto; white-space: nowrap; }
+
+  .notes { max-width: 760px; }
+  .notes h3 { font-size: 22px; letter-spacing: -0.03em; display: flex; align-items: baseline; gap: 12px; }
+  .notes h3 small { font-family: var(--mono); font-size: 12.5px; color: var(--faint); font-weight: 400; }
+  .notes ul { margin: 14px 0 0; padding-left: 20px; color: var(--ink-2); display: grid; gap: 8px; }
+
+  @media (max-width: 900px) {
+    .platforms, .install-steps, .verify, .ss-steps, .ss-why { grid-template-columns: 1fr; }
+    .req { grid-template-columns: 1fr 1fr; }
+    .req div + div { border-left: 0; }
+    .req div:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .started-head { flex-direction: column; text-align: center; }
+  }
+</style>
+<link rel="stylesheet" href="assets/glass.css?v=1.0.2">
+<link rel="stylesheet" href="assets/megamenu.css?v=1.0.1">
+<link rel="stylesheet" href="assets/iso.css?v=1.0.0">
+<link rel="stylesheet" href="assets/theme.css?v=1.0.1">
+<script src="assets/iso.js?v=1.0.0" defer></script>
+<script src="assets/megamenu.js?v=1.0.11" defer></script>
+<script src="assets/theme.js?v=1.0.0"></script>
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="28" height="28">CantoWork</a>
+    <div class="nav-links">
+      <a href="index.html#how">Features</a>
+      <a href="features.html#crew">Companions</a>
+      <a href="index.html#departments">Departments</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="index.html#faq">FAQ</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-link>Sign in</a>
+    </div>
+    <div class="nav-cta">
+      <a class="nav-signin" href="signin.html" data-auth-link>Sign in</a>
+      <a class="btn btn-primary btn-sm" data-download data-short data-thanks="off" href="#"><span data-download-icon></span><span data-download-label>Download</span></a>
+    </div>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+  </div>
+</nav>
+
+<main>
+<header class="dl-hero">
+  <canvas class="matrix" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <!-- default: choose & download -->
+    <div class="choose">
+      <div class="crew-line reveal" aria-hidden="true">
+        <div class="mascot" data-mascot="echo" data-pose="wave"></div>
+        <div class="mascot" data-mascot="pixel" style="width:104px"></div>
+        <div class="mascot" data-mascot="tempo"></div>
+      </div>
+      <h1 class="display reveal d1">Download <span class="serif">CantoWork</span></h1>
+      <p class="lead reveal d2">Free and open source. Installs in a few minutes, with no admin rights needed and no account.</p>
+      <div class="reveal d3">
+        <div class="cta-row">
+          <a class="btn btn-primary btn-lg" data-download data-thanks="off" href="#"><span data-download-icon></span><span data-download-label>Download for Windows</span></a>
+          <a class="btn btn-secondary btn-lg" data-download-other href="download.html" hidden><span data-download-icon></span><span data-download-label>Download for macOS</span></a>
+        </div>
+        <span class="btn-meta" data-download-meta>Free and open source · Windows 10 &amp; 11</span>
+      </div>
+
+      <div class="platforms" id="platforms"></div>
+    </div>
+
+    <!-- after clicking download -->
+    <div class="started" aria-live="polite">
+      <div class="started-head reveal">
+        <div class="mascot" data-mascot="echo" data-pose="wave" aria-hidden="true"></div>
+        <div>
+          <h1>Your download has started</h1>
+          <p>Three quick steps and CantoWork is on your desktop. Didn't start? <a href="#" data-download data-thanks="off">Download again</a>.</p>
+        </div>
+      </div>
+      <div class="install-steps">
+        <div class="istep reveal">
+          <span class="n">01</span><h3>Open the installer</h3>
+          <p>Find <b>CantoWork-Setup-win-x64.exe</b> in your Downloads and open it.</p>
+          <div class="vis"><div class="vis-file"><img class="ic" src="assets/logo.svg" alt=""><div><b>CantoWork-Setup-win-x64.exe</b><small data-size>17 MB · Downloads</small></div></div></div>
+        </div>
+        <div class="istep reveal d1">
+          <span class="n">02</span><h3>Allow it to run</h3>
+          <p>If Windows shows a blue SmartScreen box, click <b>More info</b>, then <b>Run anyway</b>. Windows shows this for new apps until enough people have installed them — it isn't a virus warning. <a href="#smartscreen" style="text-decoration:underline">See the three steps</a>, or check the checksum first.</p>
+          <div class="vis"><div class="vis-smart"><b>Windows protected your PC</b><u>More info</u><span class="run">Run anyway</span></div></div>
+        </div>
+        <div class="istep reveal d2">
+          <span class="n">03</span><h3>Follow setup</h3>
+          <p>Pick a folder and launch. On first start CantoWork helps you add a free AI key.</p>
+          <div class="vis"><div class="vis-setup">Installing CantoWork…<div class="bar"><i></i></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="section-sm" id="smartscreen" style="padding-top:40px">
+  <div class="wrap">
+    <div class="section-head" style="margin-bottom:28px">
+      <h2 class="h2 reveal" style="font-size:clamp(28px,3.4vw,40px)">If Windows shows a blue warning</h2>
+      <p class="lead reveal d1" style="margin-top:12px">Windows shows this box for new apps until enough people have installed them, or until the app is code-signed. It isn't a virus warning. Here's how to get past it.</p>
+    </div>
+    <div class="ss-steps">
+      <div class="ss-step reveal">
+        <span class="n">01</span><h3>The box appears</h3>
+        <p>You open the installer and Windows shows “Windows protected your PC”.</p>
+        <div class="ss-win" aria-hidden="true"><b>Windows protected your PC</b><span class="t">Microsoft Defender SmartScreen prevented an unrecognised app from starting.</span><span class="link">More info</span><div class="btns"><span>Don't run</span></div></div>
+      </div>
+      <div class="ss-step reveal d1">
+        <span class="n">02</span><h3>Click More info</h3>
+        <p>The small underlined link under the message, not the button.</p>
+        <div class="ss-win" aria-hidden="true"><b>Windows protected your PC</b><span class="t">Microsoft Defender SmartScreen prevented an unrecognised app from starting.</span><span class="link hl">More info</span><div class="btns"><span>Don't run</span></div></div>
+      </div>
+      <div class="ss-step reveal d2">
+        <span class="n">03</span><h3>Click Run anyway</h3>
+        <p>Check the app name, then click <b>Run anyway</b>. Setup starts.</p>
+        <div class="ss-win" aria-hidden="true"><b>Windows protected your PC</b><div class="kv"><span>App:</span><span>CantoWork-Setup-win-x64.exe</span><span>Publisher:</span><span>Unknown publisher</span></div><div class="btns"><span class="hl">Run anyway</span><span>Don't run</span></div></div>
+      </div>
+    </div>
+    <div class="ss-why">
+      <div class="reveal">
+        <h3>Why it says “Unknown publisher”</h3>
+        <p>The installer isn't code-signed yet. We're working on signing it, which removes the warning.</p>
+      </div>
+      <div class="reveal d1">
+        <h3>Want to be sure the file is ours?</h3>
+        <p>Open PowerShell in your Downloads folder, paste the line below and press Enter. It prints a long code. If it matches the checksum under <a href="#verify">Verify your download</a>, the file is exactly the one we published.</p>
+        <div class="cmd">Get-FileHash .\CantoWork-Setup-win-x64.exe -Algorithm SHA256</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-sm" id="requirements" style="padding-top:40px">
+  <div class="wrap">
+    <div class="section-head" style="margin-bottom:28px">
+      <h2 class="h2 reveal" style="font-size:clamp(28px,3.4vw,40px)">System requirements</h2>
+    </div>
+    <div class="req reveal">
+      <div><small>Operating system</small><span>Windows 10 (1809+) or 11, 64-bit</span></div>
+      <div><small>Memory</small><span>8 GB RAM</span></div>
+      <div><small>Disk</small><span>About 1.5 GB free space</span></div>
+      <div><small>Also needed</small><span>Internet, an AI provider key · mic &amp; webcam optional</span></div>
+    </div>
+
+    <div class="verify" id="verify">
+      <div class="reveal">
+        <h3>Verify your download</h3>
+        <p>Compare the installer's SHA-256 checksum with the one below before running it.</p>
+        <div class="hash"><span data-sha>Published with each release</span><button type="button" data-copy>Copy</button></div>
+        <div class="cmd">Get-FileHash .\CantoWork-Setup-win-x64.exe -Algorithm SHA256</div>
+        <p style="margin-top:14px">Version <b data-rel-version>—</b>, released <span data-rel-date>—</span>. Published by CantoWork.</p>
+      </div>
+      <div class="reveal d1">
+        <h3>For IT &amp; scripted installs</h3>
+        <p>The installer supports silent mode and a custom folder. Setup writes a log to <span class="mono" style="font-size:13px">%TEMP%\CantoWork-Setup.log</span>.</p>
+        <div class="cmd">CantoWork-Setup-win-x64.exe /S /D=D:\Apps\CantoWork</div>
+        <div class="cmd">"%LOCALAPPDATA%\Programs\CantoWork\Uninstall CantoWork.exe" --uninstall /S</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-sm" id="faq" style="padding-top:40px">
+  <div class="wrap faq">
+    <div>
+      <h2 class="h2 reveal" style="font-size:clamp(28px,3.4vw,40px)">More questions</h2>
+      <p class="lead reveal d1" style="margin-top:16px">The main ones are on the <a href="index.html#faq" style="color:var(--ink);text-decoration:underline;text-underline-offset:3px">homepage</a>. Something else? <a href="contact.html" style="color:var(--ink);text-decoration:underline;text-underline-offset:3px">Ask us</a>.</p>
+    </div>
+    <div class="faq-list reveal d1">
+      <details><summary>Can I run more than one business?</summary><div class="answer">Yes. Add each one in Business Builder and switch between them from the business menu at the top of CantoWork. Each business keeps its own chats, files and memory, and there's a Personal mode for everyday tasks that aren't about a business.</div></details>
+      <details><summary>What's the difference between Canto and CantoWork?</summary><div class="answer">CantoWork is the app. Canto is the AI employee inside it: in Business Builder it works shifts on your business from a plan. The CantoWork chat is where you ask for anything else or hand over a job yourself. Both know your business, and both ask before anything goes out.</div></details>
+      <details><summary>Do I need API keys?</summary><div class="answer">Yes, one AI key. CantoWork is open source and runs on your own key, so you pay the AI company directly, or nothing on a free tier. On first start a short set-up links to free keys from OpenRouter and Google Gemini (about a minute each) and tests yours. Extras such as web search, voice and images are optional. Every key is encrypted on your PC. Apps like Gmail and Slack connect with a normal sign-in; no keys needed.</div></details>
+      <details><summary>How is this different from an AI chatbot?</summary><div class="answer">Chatbots answer in a text box. CantoWork runs on your computer, so it can see your screen, open your apps and files, use your browser, work inside 1,600+ connected apps and remember your projects — then actually carry the work out. <a href="features.html#why" style="color:var(--ink);text-decoration:underline;text-underline-offset:3px">See the full comparison</a>.</div></details>
+      <details><summary>How do plugins connect to my apps?</summary><div class="answer">Open Plugins in the app and click Connect. Your browser opens the app's own sign-in page, you click Allow, and CantoWork can use it. Before anything that sends, spends or deletes, CantoWork shows an Approve card. Disconnect any time from the Plugins page.</div></details>
+      <details id="faq-full-access"><summary>What does Full access allow?</summary><div class="answer">Normally CantoWork asks before it runs commands, deletes files, or does anything in your browser or apps that sends, posts, buys or deletes. With Full access on (Settings › General) it does those without asking, so only turn it on for tasks you trust. Two things still always wait for your OK: sending a message or email to someone, and paid actions in connected apps. Once a task has read a web page, email, the screen or app data, the rest ask again too. <a href="privacy.html#access" style="text-decoration:underline">See what CantoWork can access</a>.</div></details>
+      <details><summary>Windows says “Windows protected your PC”. Is that normal?</summary><div class="answer">Yes, while CantoWork is new. SmartScreen warns about apps it hasn't seen many downloads of yet. Click <b>More info → Run anyway</b>. You can verify the installer's checksum on the download page first.</div></details>
+      <details><summary>How do I uninstall it?</summary><div class="answer">Open Settings → Apps, find CantoWork and choose Uninstall. You'll be asked whether to keep or delete your CantoWork data.</div></details>
+    </div>
+  </div>
+</section>
+
+<section class="section-sm" id="release-notes">
+  <div class="wrap notes">
+    <span class="eyebrow reveal"><i class="dot"></i>Release notes</span>
+    <h3 class="reveal d1" style="margin-top:14px">CantoWork <span data-rel-version>1.0</span> <small data-released></small></h3>
+    <p class="reveal d1" style="margin-top:8px">What changed in each release, what's being tested for the next one and what's planned before launch: <a href="changelog.html" style="text-decoration:underline;text-underline-offset:3px">see the changelog</a>.</p>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="28" height="28">CantoWork</a>
+        <p style="margin-top:14px;max-width:300px">The AI coworker for your desktop. Built for people who'd rather be doing something else.</p>
+      </div>
+      <div><h4>Product</h4><ul><li><a href="features.html">Features</a></li><li><a href="changelog.html">Changelog</a></li><li><a href="index.html#departments">Departments</a></li><li><a href="download.html">Download</a></li></ul></div>
+      <div><h4>Support</h4><ul><li><a href="index.html#faq">FAQ</a></li><li><a href="#requirements">System requirements</a></li><li><a href="contact.html">Report an issue</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="privacy.html">Privacy</a></li><li><a href="privacy.html#terms">Terms</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© <span data-year>2026</span> CantoWork, by Savinu Dissanayake. Open source under the <a href="https://github.com/Savitech2011/cantowork/blob/main/LICENSE" target="_blank" rel="noopener" data-gh-link>AGPL-3.0</a>. Made in Sri Lanka · <a href="privacy.html#who">Who we are</a> · <a href="privacy.html#terms">Terms</a> · <a href="contact.html">Contact</a></span><span class="mono" data-app-version>open source</span></div>
+  </div>
+</footer>
+
+<script>
+  if (new URLSearchParams(location.search).has("started")) document.body.classList.add("is-started");
+
+  // Clicking the main download button on this page switches to the "started" view.
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest(".choose [data-download], .platforms a.btn");
+    if (a && a.getAttribute("href") && a.getAttribute("href") !== "#") {
+      setTimeout(() => { document.body.classList.add("is-started"); scrollTo({ top: 0, behavior: "smooth" }); }, 300);
+    }
+  });
+
+  document.addEventListener("canto:release", ({ detail: { data, os } }) => {
+    const macBuild = data.platforms && data.platforms["mac-arm64"];
+    if (os === "mac" && macBuild) {
+      // Same flow as Windows: a small Setup app that downloads and installs CantoWork.
+      const steps = document.querySelectorAll(".install-steps .istep");
+      const set = (i, h, p, vis) => { if (!steps[i]) return; steps[i].querySelector("h3").textContent = h; steps[i].querySelector("p").innerHTML = p; if (vis) steps[i].querySelector(".vis").innerHTML = vis; };
+      set(0, "Open the installer", "Open <b>CantoWork-Setup-mac-arm64.dmg</b> from Downloads, then double-click <b>CantoWork Setup</b>.",
+        `<div class="vis-file"><img class="ic" src="assets/logo.svg" alt=""><div><b>CantoWork-Setup-mac-arm64.dmg</b><small data-size>Downloads</small></div></div>`);
+      set(1, "Allow it to open", "This build isn't notarized by Apple yet. If macOS says it can't check it, click <b>Done</b>, open <b>System Settings › Privacy &amp; Security</b> and click <b>Open Anyway</b>.",
+        `<div class="vis-smart"><b>Privacy &amp; Security</b><u>“CantoWork Setup” was blocked</u><span class="run">Open Anyway</span></div>`);
+      set(2, "Follow setup", "Click install. CantoWork goes into Applications, opens, and helps you add a free AI key.");
+      const intro = document.querySelector(".started p"); if (intro) intro.innerHTML = intro.innerHTML.replace("on your desktop", "on your Mac");
+      const os_ = [...document.querySelectorAll(".req div")].find((d) => /Operating system/.test(d.textContent));
+      if (os_) os_.querySelector("span").textContent = "macOS 12 or later on Apple silicon (M1 or newer), or Windows 10/11";
+    }
+    const ICON = {
+      win: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.1l7.4-1v7.2H3V5.1zm0 13.8l7.4 1v-7.1H3v6.1zm8.3 1.1L21 21.3v-8.5h-9.7V20zm0-15.9v7.2H21V2.7l-9.7 1.4z"/></svg>',
+      mac: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>',
+      linux: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-2.2 0-3.6 1.9-3.6 4.6 0 1.4.4 2.4.2 3.3-.3 1.2-2.6 3.3-3.2 6.1-.3 1.5.2 2.6 1 3.1.9.6 2 .3 3 .9.9.6 1.5 1.4 2.6 1.4s1.7-.8 2.6-1.4c1-.6 2.1-.3 3-.9.8-.5 1.3-1.6 1-3.1-.6-2.8-2.9-4.9-3.2-6.1-.2-.9.2-1.9.2-3.3C15.6 3.9 14.2 2 12 2z"/></svg>',
+    };
+    const PLAT = [
+      { os: "win", key: "win-x64", name: "Windows", sub: "Windows 10 & 11 · 64-bit" },
+      { os: "mac", key: "mac-arm64", name: "macOS", sub: "Apple silicon" },
+      { os: "linux", key: "linux-x64", name: "Linux", sub: "x64 · AppImage" },
+    ];
+    const local = new URLSearchParams(location.search).has("local");
+    const mb = (n) => (n / 1048576).toFixed(n > 1e8 ? 0 : 1) + " MB";
+    document.getElementById("platforms").innerHTML = PLAT.map((p) => {
+      const d = data.platforms && data.platforms[p.key];
+      return `<div class="plat${p.os === os ? " me" : ""} reveal in">
+        ${p.os === os ? '<span class="you">YOUR SYSTEM</span>' : ""}
+        <span class="os">${ICON[p.os]}</span><h3>${p.name}</h3><p>${p.sub}${d && d.size ? " · " + mb(d.size) : ""}</p>
+        ${d ? `<a class="btn btn-secondary btn-sm" href="${local ? d.file : d.url}" download>Download</a>` : '<span class="soon">Coming soon</span>'}
+      </div>`;
+    }).join("");
+    const win = data.platforms && data.platforms["win-x64"];
+    if (win && win.sha256) document.querySelector("[data-sha]").textContent = win.sha256;
+    const mine = os === "mac" && macBuild ? macBuild : win;
+    if (mine && mine.size) document.querySelectorAll("[data-size]").forEach((e) => (e.textContent = `${mb(mine.size)} · Downloads`));
+    if (data.version) document.querySelectorAll("[data-rel-version]").forEach((e) => (e.textContent = data.version));
+    if (data.released) document.querySelectorAll("[data-rel-date]").forEach((e) => (e.textContent = new Date(data.released).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })));
+    if (data.released) document.querySelector("[data-released]").textContent = new Date(data.released).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+  });
+
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-copy]");
+    if (!b) return;
+    const text = document.querySelector("[data-sha]").textContent;
+    navigator.clipboard && navigator.clipboard.writeText(text).then(() => { b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1400); });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+CANTOWORK END USER LICENSE AGREEMENT
+(PLACEHOLDER: have this reviewed by a lawyer before public release)
+
+1. LICENSE
+You are granted a personal, non-exclusive, non-transferable license to install and use CantoWork on devices you own or control.
+
+2. WHAT CANTOWORK CAN DO ON YOUR COMPUTER
+CantoWork is an AI assistant that, when you ask it to, can control your mouse and keyboard, open applications, read and write files, browse the web, use your microphone, camera and screen, and send messages through services you connect. You are responsible for the actions you ask CantoWork to perform. Review important actions before confirming them.
+
+3. YOUR DATA
+Your accounts, memory, settings and API keys are stored on this computer in your user profile. Requests you make may be sent to the third-party AI and service providers you configure (for example Google, OpenRouter, NVIDIA, Tavily), under their own terms and privacy policies.
+
+4. THIRD-PARTY SERVICES AND COMPONENTS
+CantoWork includes open-source components distributed under their own licenses. Third-party services are provided by their respective owners, who may change or discontinue them.
+
+5. NO WARRANTY
+CantoWork is provided "as is", without warranty of any kind. AI output can be wrong. Do not rely on it for medical, legal, financial or safety-critical decisions.
+
+6. LIMITATION OF LIABILITY
+To the maximum extent permitted by law, the publisher is not liable for any indirect, incidental or consequential damages arising from the use of CantoWork.
+
+7. UPDATES
+CantoWork may check for and install updates to improve security and functionality.
+
+8. TERMINATION
+You may stop using CantoWork at any time by uninstalling it from Settings > Apps.

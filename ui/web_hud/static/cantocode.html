@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CantoCode</title>
+<link rel="icon" href="cantocode-mark.svg" type="image/svg+xml">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<script>
+  (function () {
+    var t = "dark";
+    // cantocode.js saves prefs as JSON ("\"light\""); older builds nested the quotes, so strip them all
+    try { t = String(localStorage.getItem("cc:theme") || "dark").replace(/["\\]/g, ""); } catch (e) {}
+    if (t === "system") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    if (t !== "light") t = "dark";
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cantocode.css?v=17">
+<link rel="stylesheet" href="prompt-kit.css?v=4">
+<link rel="stylesheet" href="cc-themes.css?v=1">
+<script src="crew.js?v=2"></script>
+<script src="pixel-crew.js?v=1"></script><!-- pixel-preview -->
+<link rel="stylesheet" href="canto-glass.css?v=4">
+</head>
+<body>
+<div class="cc" id="cc">
+
+  <!-- ═══ SIDEBAR: projects & threads (CantoCode only) ═══ -->
+  <aside class="sb" aria-label="Threads">
+    <div class="sb-head">
+      <nav class="products" aria-label="Switch product">
+        <a class="product" href="app.html#/" title="CantoWork — Your AI coworker" aria-label="CantoWork"><img src="logo.svg" alt=""><span class="name">CantoWork</span></a>
+        <a class="product on" href="cantocode.html" title="CantoCode — Build, debug and ship with a coding agent" aria-label="CantoCode" aria-current="page"><img src="cantocode-mark.svg" alt=""><span class="name">CantoCode</span></a>
+        <a class="product" href="business.html" title="Business Builder — Canto, your AI employee, builds and runs your business" aria-label="Business Builder"><span class="glyph" style="--c:#f5a524"><svg class="i sm" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span><span class="name">Business Builder</span></a>
+      </nav>
+      <span class="spacer"></span>
+      <button class="ib" id="btn-search" title="Search threads (Ctrl K)" data-i="search"></button>
+      <button class="ib" id="btn-hide" title="Hide sidebar (Ctrl B)" data-i="sidebar"></button>
+    </div>
+    <button class="sb-new" id="btn-new"><span data-i="edit"></span>New thread<span class="kbd">Ctrl N</span></button>
+    <div class="sb-scroll" id="sb-scroll">
+      <div class="sb-label">Projects <button id="btn-add-proj" title="Add a project folder"><span data-i="folderPlus" class="sm"></span></button></div>
+      <div id="projects"></div>
+    </div>
+    <a class="sb-import" id="sb-import" href="app.html#/import" title="Bring your Codex or Claude Code sessions into CantoCode">
+      <span class="sb-import-logos"><img src="logos/providers/openai.svg" alt="Codex"><img src="logos/providers/anthropic.svg" alt="Claude Code"></span>
+      <span class="sb-import-t"><b>Import coding sessions</b><small>From Codex or Claude Code — carry on where they left off.</small></span>
+      <button class="ib sm" id="sb-import-x" title="Hide" aria-label="Hide" data-i="x"></button>
+    </a>
+    <div class="sb-foot">
+      <button class="avatar" id="btn-me" title="Account, pet and settings">C</button>
+      <span class="dot" id="eng-dot"></span><span class="grow" id="eng-text">Connecting…</span>
+      <button class="ib" id="btn-theme" title="Theme" data-i="moon"></button>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN ═══ -->
+  <main class="main">
+    <header class="topbar" id="topbar">
+      <button class="ib hidden" id="btn-show" title="Show sidebar (Ctrl B)" data-i="sidebar"></button>
+      <div class="title" id="title"></div>
+      <span class="spacer"></span>
+      <div id="top-actions" style="display:flex;gap:6px;align-items:center"></div>
+    </header>
+    <div class="stage" id="stage"><div id="view"></div></div>
+    <div class="dock" id="dock">
+      <div class="composer-wrap">
+        <div id="ask-slot"></div>
+        <div id="btw-slot"></div>
+        <div class="vpanel-slot" id="voice-slot"></div>
+        <div class="cshell">
+        <div class="ctx" id="ctx"></div>
+        <div class="composer">
+          <textarea id="input" rows="1" placeholder="Ask CantoCode to build, fix or explain anything — / for commands, @ to mention" aria-label="Message CantoCode"></textarea>
+          <div class="cbar">
+            <button class="ib" id="btn-plus" title="Add" data-i="plus"></button>
+            <button class="model" id="btn-model" title="Model"><span id="model-name">Model</span><span data-i="chevDown" class="sm"></span></button>
+            <button class="effort-chip" id="btn-effort" title="Effort — how hard CantoCode works on this"><span>Medium</span><span data-i="chevDown" class="sm"></span></button>
+            <span class="spacer"></span>
+            <button class="toggle" id="btn-approve" title="Let CantoCode edit files and run commands without asking"><span data-i="shield"></span><span>Approve for me</span></button>
+            <button class="ctx-ring" id="btn-ctx" title="Context window and usage"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="trk" cx="10" cy="10" r="7.5"/><circle class="val" cx="10" cy="10" r="7.5"/></svg><span id="ctx-pct">0%</span></button>
+            <button class="ib" id="btn-voice" title="Voice chat — talk with CantoCode" data-i="wave"></button>
+            <button class="send" id="btn-send" title="Send (Enter)" disabled data-i="up"></button>
+          </div>
+        </div>
+        </div>
+      </div>
+    </div>
+    <button class="peek hidden" id="peek" title="Open the web preview"><img id="peek-img" alt=""><div><b><i></i>Live browser</b><small id="peek-url"></small></div></button>
+  </main>
+
+  <!-- ═══ RIGHT PANEL: web preview & changes (closable) ═══ -->
+  <aside class="side" id="side" aria-label="Preview">
+    <div class="side-tabs">
+      <button class="side-tab on" data-tab="web"><span data-i="globe" class="sm"></span>Web preview</button>
+      <button class="side-tab" data-tab="diff"><span data-i="diff" class="sm"></span>Changes</button>
+      <button class="side-tab hidden" data-tab="phone" id="tab-phone"><span data-i="phone" class="sm"></span>Phone</button>
+      <span class="spacer"></span>
+      <button class="ib" id="side-close" title="Close" data-i="x"></button>
+    </div>
+    <div class="side-body">
+      <div class="pane" id="pane-web">
+        <div class="urlbar">
+          <div class="url"><span data-i="lock" class="sm"></span><span id="web-url">No page open</span></div>
+          <button class="ib" id="web-stop" title="Close the browser" data-i="power"></button>
+        </div>
+        <div class="viewport" id="viewport"></div>
+        <div class="servers" id="servers"></div>
+      </div>
+      <div class="pane hidden" id="pane-diff"><div class="diffs" id="diffs"></div></div>
+      <div class="pane hidden" id="pane-phone">
+        <div class="ph-bar" id="ph-bar"></div>
+        <div class="ph-stage" id="ph-stage"></div>
+      </div>
+    </div>
+  </aside>
+</div>
+<div class="toasts" id="toasts"></div>
+<script src="petctl.js?v=1"></script>
+<script src="canto-kit.js?v=4"></script>
+<script src="prompt-kit.js?v=4"></script>
+<script src="cc-themes.js?v=1"></script>
+<script src="voice-core.js?v=2"></script>
+<script src="cantocode.js?v=19"></script>
+<script>window.PixelCrew?.on && PixelCrew.mountCoder(document.querySelector("#dock .cshell"));</script><!-- pixel-preview -->
+<script src="cc-voice.js?v=2"></script>
+</body>
+</html>

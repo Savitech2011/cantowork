@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canto Notebook</title>
+<link rel="stylesheet" href="canto-ui.css?v=2">
+<link rel="stylesheet" href="notebook.css?v=16">
+<script src="canto-md.js?v=2"></script>
+<script src="embed.js?v=5"></script>
+<link rel="stylesheet" href="canto-glass.css?v=4">
+</head>
+<body>
+  <!-- ═══ home: every notebook ═══ -->
+  <section class="view" id="home">
+    <header class="h-top">
+      <div class="brand"><span class="brand-mark" id="brand-mark"></span><b>Canto Notebook</b></div>
+      <nav class="tabs" id="home-tabs" role="tablist">
+        <button class="tab on" data-tab="all" role="tab">All</button>
+        <button class="tab" data-tab="mine" role="tab">My notebooks</button>
+        <button class="tab" data-tab="pinned" role="tab">Pinned</button>
+      </nav>
+      <div class="h-right">
+        <label class="h-search"><span id="h-search-ico"></span><input id="h-search" placeholder="Search notebooks" autocomplete="off"></label>
+        <div class="seg" id="h-layout"><button data-layout="grid" class="on" title="Grid"></button><button data-layout="list" title="List"></button></div>
+      </div>
+    </header>
+    <main class="h-main" id="h-main">
+      <div class="h-sec" id="starter-sec">
+        <div class="h-sec-head"><h2>Start with a template</h2><span class="h-sec-sub">Pick how you want to study — we'll set up the notebook for you.</span></div>
+        <div class="starters" id="starters"></div>
+      </div>
+      <div class="h-sec">
+        <div class="h-sec-head">
+          <h2 id="recent-title">Recent notebooks</h2>
+          <button class="icon-btn" id="sort-btn" title="Sort"></button>
+          <span class="flex"></span>
+          <button class="btn btn-ghost" id="import-nb" title="Open a .cantonb notebook a classmate shared"></button>
+          <button class="btn btn-primary" id="new-nb"></button>
+        </div>
+        <div class="nb-grid" id="nb-grid"></div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ═══ one notebook ═══ -->
+  <section class="view hidden" id="nb">
+    <header class="n-top">
+      <button class="n-logo" id="n-home" title="All notebooks"><span class="brand-mark"></span></button>
+      <button class="n-emoji" id="n-emoji" title="Change icon"></button>
+      <input class="n-title" id="n-title" spellcheck="false" aria-label="Notebook title">
+      <span class="flex"></span>
+      <button class="btn btn-ghost n-act" id="n-new"></button>
+      <button class="btn btn-ghost n-act" id="n-share"></button>
+      <button class="icon-btn" id="n-settings" title="Chat settings"></button>
+      <button class="icon-btn" id="n-more" title="More"></button>
+    </header>
+    <nav class="m-tabs" id="m-tabs">
+      <button data-pane="src">Sources</button><button data-pane="chat" class="on">Chat</button><button data-pane="studio">Studio</button>
+    </nav>
+    <div class="panes" id="panes">
+      <aside class="pane p-src" id="p-src"></aside>
+      <main class="pane p-chat" id="p-chat"></main>
+      <aside class="pane p-studio" id="p-studio"></aside>
+    </div>
+  </section>
+
+  <div class="toast-host" id="toasts"></div>
+  <input type="file" id="file-in" multiple hidden>
+  <script src="notebook-studio.js?v=8"></script>
+  <script src="notebook-phase2.js?v=2"></script>
+  <script src="notebook.js?v=8"></script>
+</body>
+</html>

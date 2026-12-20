@@ -1,0 +1,208 @@
+<style>
+  /* the printable invoice (the kit covers everything else) */
+  .doc { background: #fff; color: #16161b; border-radius: 14px; box-shadow: 0 0 0 1px var(--line); padding: 34px 36px; font-size: 13.5px; }
+  .doc-top { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; }
+  .doc h1 { font-size: 26px; letter-spacing: -0.03em; margin: 0; }
+  .doc .who { white-space: pre-line; color: #3a3a44; line-height: 1.5; }
+  .doc .meta { display: grid; grid-template-columns: max-content max-content; gap: 3px 16px; text-align: right; color: #3a3a44; }
+  .doc .meta dt { color: #6d6d78; }
+  .doc .bill { margin: 26px 0 18px; }
+  .doc .bill small { color: #6d6d78; display: block; margin-bottom: 3px; }
+  .doc table td, .doc table th { padding: 9px 0; }
+  .doc table th { color: #6d6d78; border-bottom: 1px solid #e3e1dc; }
+  .doc table td { border-bottom: 1px solid #efede9; color: #16161b; }
+  .doc tbody tr:hover td { background: none; }
+  .doc .totals { margin-left: auto; width: 260px; display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin-top: 14px; font-variant-numeric: tabular-nums; }
+  .doc .totals .grand { font-size: 17px; font-weight: 600; padding-top: 8px; border-top: 1px solid #e3e1dc; }
+  .doc .foot { margin-top: 28px; color: #6d6d78; white-space: pre-line; }
+  .lines { display: grid; gap: 8px; }
+  .line { display: grid; grid-template-columns: minmax(0, 1fr) 80px 110px 100px 30px; gap: 8px; align-items: center; }
+  .line .amt { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .live-total { display: flex; justify-content: flex-end; gap: 18px; font-size: 13.5px; color: var(--muted); }
+  .live-total b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  #print-area { display: none; }
+  @media print {
+    body > *:not(#print-area) { display: none !important; }
+    #print-area { display: block !important; margin: 0 !important; }
+    #print-area .doc { box-shadow: none; border-radius: 0; padding: 0; }
+  }
+</style>
+
+<div class="cp-page">
+  <div class="cp-header">
+    <div><h1>Invoices</h1><p>What you've billed, what's paid and what's still owed.</p></div>
+    <div class="cp-actions"><button class="secondary" id="b-settings">Business details</button><button class="primary" id="b-new">New invoice</button></div>
+  </div>
+
+  <div class="cp-grid cols-4">
+    <div class="cp-stat"><span class="cp-stat-label">Outstanding</span><span class="cp-stat-value" id="s-out">–</span><span class="cp-stat-foot" id="s-out-f">&nbsp;</span></div>
+    <div class="cp-stat"><span class="cp-stat-label">Overdue</span><span class="cp-stat-value" id="s-over">–</span><span class="cp-stat-foot" id="s-over-f">&nbsp;</span></div>
+    <div class="cp-stat"><span class="cp-stat-label">Paid this month</span><span class="cp-stat-value" id="s-paid">–</span><span class="cp-stat-foot" id="s-paid-f">&nbsp;</span></div>
+    <div class="cp-stat"><span class="cp-stat-label">Invoices</span><span class="cp-stat-value" id="s-count">–</span><span class="cp-stat-foot">in total</span></div>
+  </div>
+
+  <div class="cp-card flush">
+    <div class="cp-card-head"><h3>All invoices</h3>
+      <div class="cp-chips" id="filters" style="margin-left:auto"><button class="cp-chip on" data-f="all">All</button><button class="cp-chip" data-f="unpaid">Unpaid</button><button class="cp-chip" data-f="overdue">Overdue</button><button class="cp-chip" data-f="paid">Paid</button></div></div>
+    <div id="list"></div>
+  </div>
+  <div class="cp-card"><div class="cp-card-title">Paid in the last 6 months</div><div id="chart" style="height:150px"></div></div>
+</div>
+
+<dialog class="cp-dialog" id="d-new" style="width:min(760px,95vw)">
+  <h2>New invoice</h2><p class="cp-sub">Numbered automatically. Due date follows your payment terms unless you set one.</p>
+  <form class="cp-form cols-3" id="f-new">
+    <div class="cp-field"><label>Client</label><input name="client" list="crm" required placeholder="Who is it for?"><datalist id="crm"></datalist></div>
+    <div class="cp-field"><label>Client email</label><input name="client_email" type="email" placeholder="optional"></div>
+    <div class="cp-field"><label>Currency</label><input name="currency" maxlength="3"></div>
+    <div class="cp-field"><label>Issue date</label><input name="issue_date" type="date"></div>
+    <div class="cp-field"><label>Due date</label><input name="due_date" type="date"></div>
+    <div class="cp-field"><label>Tax %</label><input name="tax_rate" type="number" step="any" min="0"></div>
+    <div class="cp-field full"><label>Line items</label>
+      <div class="lines" id="lines"></div>
+      <div class="cp-row" style="margin-top:8px"><button type="button" class="ghost sm" id="add-line">+ Add line</button><span class="cp-spacer"></span>
+        <div class="live-total"><span>Subtotal <b id="lt-sub">0</b></span><span>Tax <b id="lt-tax">0</b></span><span>Total <b id="lt-total">0</b></span></div></div></div>
+    <div class="cp-field full"><label>Notes on the invoice</label><textarea name="notes" placeholder="Payment details, thank-you note…" style="min-height:60px"></textarea></div>
+    <div class="cp-form-actions"><button type="button" class="secondary" data-close>Cancel</button><button class="primary">Create invoice</button></div>
+  </form>
+</dialog>
+
+<dialog class="cp-dialog" id="d-view" style="width:min(780px,95vw);background:var(--paper-2)"></dialog>
+
+<dialog class="cp-dialog" id="d-settings" style="width:min(620px,94vw)">
+  <h2>Business details</h2><p class="cp-sub">Printed at the top of every invoice.</p>
+  <form class="cp-form cols-2" id="f-settings">
+    <div class="cp-field"><label>Business name</label><input name="business_name"></div>
+    <div class="cp-field"><label>Email</label><input name="email" type="email"></div>
+    <div class="cp-field full"><label>Address</label><textarea name="address" style="min-height:64px"></textarea></div>
+    <div class="cp-field"><label>Phone</label><input name="phone"></div>
+    <div class="cp-field"><label>Default currency</label><input name="currency" maxlength="3"></div>
+    <div class="cp-field"><label>Default tax %</label><input name="tax_rate" type="number" step="any" min="0"></div>
+    <div class="cp-field"><label>Payment terms (days)</label><input name="payment_days" type="number" min="0"></div>
+    <div class="cp-field"><label>Number prefix</label><input name="prefix"></div>
+    <div class="cp-field full"><label>Footer</label><input name="footer"></div>
+    <div class="cp-form-actions"><button type="button" class="secondary" data-close>Cancel</button><button class="primary">Save</button></div>
+  </form>
+</dialog>
+
+<div id="print-area"></div>
+
+<script>
+const ui = CantoTool.ui, esc = ui.esc, $ = (id) => document.getElementById(id);
+const ST = { unpaid: ["Unpaid", "blue"], overdue: ["Overdue", "red"], paid: ["Paid", "green"], void: ["Void", "gray"] };
+let all = [], filter = "all", settings = {};
+
+async function refresh() {
+  const [rows, sum, s] = await Promise.all([CantoTool.run("list_invoices", {}), CantoTool.run("summary", {}), CantoTool.run("business_settings", {})]);
+  all = rows || []; settings = s || {};
+  if (sum) {
+    const cur = sum.currency === "mixed" ? settings.currency : sum.currency;
+    $("s-out").textContent = ui.money(sum.outstanding, cur);
+    $("s-out-f").textContent = `${sum.unpaid_count} unpaid invoice${sum.unpaid_count === 1 ? "" : "s"}`;
+    $("s-over").textContent = ui.money(sum.overdue, cur);
+    $("s-over-f").innerHTML = sum.overdue_count ? `<span class="cp-delta down">${sum.overdue_count} late</span> past their due date` : "Nothing overdue";
+    $("s-paid").textContent = ui.money(sum.paid_this_month, cur);
+    $("s-paid-f").textContent = new Date().toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    $("s-count").textContent = ui.num(sum.invoices);
+    ui.bars("#chart", sum.paid_by_month.map((m) => ({ label: new Date(m.month + "-01T00:00:00").toLocaleDateString(undefined, { month: "short" }), value: m.total })), (v) => ui.money(v, cur));
+  }
+  render();
+}
+
+function render() {
+  const rows = all.filter((r) => filter === "all" || (filter === "unpaid" ? ["unpaid", "overdue"].includes(r.status) : r.status === filter));
+  ui.table("#list", rows, [
+    { key: "number", label: "Invoice", strong: true },
+    { key: "client", label: "Client" },
+    { key: "due_date", label: "Due", render: (r) => esc(ui.date(r.due_date)) },
+    { key: "total", label: "Amount", num: true, render: (r) => esc(ui.money(r.total, r.currency)) },
+    { key: "status", label: "Status", render: (r) => ui.badge(...ST[r.status]) },
+    { key: "a", label: "", acts: true, render: (r) => ["unpaid", "overdue"].includes(r.status) ? `<button class="secondary sm" data-pay="${esc(r.number)}">Mark paid</button>` : "" },
+  ], { empty: all.length ? "No invoices in this view" : "No invoices yet", emptyHint: all.length ? "" : "Create your first invoice to see it here.", onRow: (r) => openInvoice(r.number) });
+  document.querySelectorAll("[data-pay]").forEach((b) => b.onclick = async () => {
+    if (await CantoTool.run("mark_paid", { invoice: b.dataset.pay }, `${b.dataset.pay} marked as paid`)) refresh();
+  });
+}
+
+/* new invoice */
+function lineRow(it = {}) {
+  const d = document.createElement("div"); d.className = "line";
+  d.innerHTML = `<input placeholder="Description" value="${esc(it.description || "")}" data-k="description"><input type="number" step="any" min="0" placeholder="Qty" value="${esc(it.quantity ?? 1)}" data-k="quantity"><input type="number" step="any" min="0" placeholder="Price" value="${esc(it.price ?? "")}" data-k="price"><span class="amt">–</span><button type="button" class="cp-row-act danger" title="Remove line">✕</button>`;
+  d.querySelector("button").onclick = () => { d.remove(); totals(); };
+  d.querySelectorAll("input").forEach((i) => i.oninput = totals);
+  $("lines").appendChild(d);
+}
+function readLines() {
+  return [...$("lines").children].map((l) => ({ description: l.querySelector('[data-k="description"]').value.trim(), quantity: Number(l.querySelector('[data-k="quantity"]').value || 1), price: Number(l.querySelector('[data-k="price"]').value || 0) })).filter((x) => x.description);
+}
+function totals() {
+  const f = $("f-new"), cur = (f.currency.value || settings.currency || "USD").toUpperCase();
+  let sub = 0;
+  [...$("lines").children].forEach((l) => { const q = Number(l.querySelector('[data-k="quantity"]').value || 0), p = Number(l.querySelector('[data-k="price"]').value || 0); sub += q * p; l.querySelector(".amt").textContent = q * p ? ui.money(q * p, cur) : "–"; });
+  const tax = sub * Number(f.tax_rate.value || 0) / 100;
+  $("lt-sub").textContent = ui.money(sub, cur); $("lt-tax").textContent = ui.money(tax, cur); $("lt-total").textContent = ui.money(sub + tax, cur);
+}
+$("b-new").onclick = async () => {
+  const f = $("f-new"); f.reset(); $("lines").innerHTML = ""; lineRow(); lineRow();
+  f.currency.value = settings.currency || "USD"; f.tax_rate.value = settings.tax_rate || 0;
+  f.issue_date.value = new Date().toISOString().slice(0, 10);
+  const crm = await CantoTool.call("crm_clients", {}).catch(() => []);
+  $("crm").innerHTML = (crm || []).map((c) => `<option value="${esc(c.name)}">${esc(c.email || c.contact)}</option>`).join("");
+  f.client.onchange = () => { const c = (crm || []).find((x) => x.name === f.client.value); if (c && c.email && !f.client_email.value) f.client_email.value = c.email; };
+  f.currency.oninput = f.tax_rate.oninput = totals; totals();
+  $("d-new").showModal();
+};
+$("add-line").onclick = () => lineRow();
+$("d-new").querySelector("[data-close]").onclick = () => $("d-new").close();
+$("f-new").onsubmit = async (e) => {
+  e.preventDefault();
+  const v = ui.values(e.target), items = readLines();
+  if (!v.client) return ui.toast("Who is the invoice for?", true);
+  if (!items.length) return ui.toast("Add at least one line with a description", true);
+  const inv = await CantoTool.run("create_invoice", { ...v, items, tax_rate: v.tax_rate ?? undefined }, "Invoice created");
+  if (inv) { $("d-new").close(); await refresh(); openInvoice(inv.number); }
+};
+
+/* view + print */
+function docHtml(inv, b) {
+  const m = (v) => esc(ui.money(v, inv.currency));
+  return `<div class="doc"><div class="doc-top"><div><h1>Invoice</h1><div class="who" style="margin-top:10px"><b>${esc(b.business_name || "Your business")}</b>${b.address ? "\n" + esc(b.address) : ""}${b.email ? "\n" + esc(b.email) : ""}${b.phone ? "\n" + esc(b.phone) : ""}</div></div>
+    <dl class="meta"><dt>Number</dt><dd><b>${esc(inv.number)}</b></dd><dt>Issued</dt><dd>${esc(ui.date(inv.issue_date))}</dd><dt>Due</dt><dd>${esc(ui.date(inv.due_date))}</dd>${inv.status === "paid" ? `<dt>Paid</dt><dd>${esc(ui.date(inv.paid_on))}</dd>` : ""}</dl></div>
+    <div class="bill"><small>Bill to</small><b>${esc(inv.client)}</b>${inv.client_email ? `<div class="cp-muted">${esc(inv.client_email)}</div>` : ""}</div>
+    <table><thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Amount</th></tr></thead>
+      <tbody>${inv.items.map((it) => `<tr><td>${esc(it.description)}</td><td class="num">${esc(ui.num(it.quantity, 2))}</td><td class="num">${m(it.price)}</td><td class="num">${m(it.amount)}</td></tr>`).join("")}</tbody></table>
+    <div class="totals"><span>Subtotal</span><span>${m(inv.subtotal)}</span>${inv.tax ? `<span>Tax (${esc(ui.num(inv.tax_rate, 2))}%)</span><span>${m(inv.tax)}</span>` : ""}<span class="grand">Total</span><span class="grand">${m(inv.total)}</span></div>
+    <div class="foot">${esc([inv.notes, b.footer].filter(Boolean).join("\n\n"))}</div></div>`;
+}
+async function openInvoice(number) {
+  const r = await CantoTool.run("get_invoice", { invoice: number }); if (!r) return;
+  const inv = r.invoice, d = $("d-view");
+  const open = ["unpaid", "overdue"].includes(inv.status);
+  d.innerHTML = `<div class="cp-row" style="margin-bottom:14px"><h2 style="margin:0">${esc(inv.number)}</h2>${ui.badge(...ST[inv.status])}<span class="cp-spacer"></span>
+      ${open ? `<button class="primary sm" data-a="pay">Mark paid</button>` : inv.status === "paid" ? `<button class="secondary sm" data-a="unpay">Mark unpaid</button>` : ""}
+      <button class="secondary sm" data-a="print">Print or save PDF</button>${inv.status !== "void" ? `<button class="ghost sm" data-a="void">Void</button>` : ""}<button class="cp-icon-btn" data-a="close" title="Close">✕</button></div>${docHtml(inv, r.business)}`;
+  const act = (a, fn) => { const b = d.querySelector(`[data-a="${a}"]`); if (b) b.onclick = fn; };
+  act("close", () => d.close());
+  act("pay", async () => { if (await CantoTool.run("mark_paid", { invoice: inv.number }, "Marked as paid")) { await refresh(); openInvoice(inv.number); } });
+  act("unpay", async () => { if (await CantoTool.run("mark_unpaid", { invoice: inv.number }, "Marked as unpaid")) { await refresh(); openInvoice(inv.number); } });
+  act("void", async () => { if (!(await ui.confirm(`Void ${inv.number}? It stays on record but is no longer owed.`, "Void invoice"))) return; if (await CantoTool.run("void_invoice", { invoice: inv.number }, "Invoice voided")) { await refresh(); openInvoice(inv.number); } });
+  act("print", () => { $("print-area").innerHTML = docHtml(inv, r.business); window.print(); });
+  if (!d.open) d.showModal();
+}
+
+/* settings */
+$("b-settings").onclick = () => {
+  const f = $("f-settings");
+  for (const el of f.querySelectorAll("[name]")) el.value = settings[el.name] ?? "";
+  $("d-settings").showModal();
+};
+$("d-settings").querySelector("[data-close]").onclick = () => $("d-settings").close();
+$("f-settings").onsubmit = async (e) => {
+  e.preventDefault();
+  const v = ui.values(e.target);
+  const s = await CantoTool.run("business_settings", v, "Saved");
+  if (s) { settings = s; $("d-settings").close(); refresh(); }
+};
+$("filters").querySelectorAll(".cp-chip").forEach((c) => c.onclick = () => { filter = c.dataset.f; $("filters").querySelectorAll(".cp-chip").forEach((x) => x.classList.toggle("on", x === c)); render(); });
+refresh();
+</script>

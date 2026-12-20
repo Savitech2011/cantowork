@@ -1,0 +1,306 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Canto glass — the shared finish for CantoWork, CantoCode and tool pages.
+
+   What makes it read as "professional":
+   1. Nested bezels. A darker tray holds a lighter card (the prompt box is a
+      tray with a context row, holding the input card), radii stepping down
+      so the curves stay concentric.
+   2. Light from above. Every surface has a soft top-to-bottom gradient, a
+      1px inner highlight on the top edge and a faint shade on the bottom,
+      so it reads as a curved piece of glass instead of a flat fill.
+   3. Hairline edges, not borders: 1px inner rings at low contrast.
+   4. Deep, soft drop shadows instead of hard outlines.
+   5. Pill / round controls with the same glass recipe, gently lifting on
+      hover and pressing in on click.
+   Loaded after each page's own stylesheet. Light first, dark via
+   [data-theme="dark"] (CantoCode is dark unless set to light).
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --g-tray: linear-gradient(180deg, #f3f1ec 0%, #eeebe5 100%);
+  --g-card: linear-gradient(180deg, #ffffff 0%, #fbfaf8 100%);
+  --g-btn: linear-gradient(180deg, #ffffff 0%, #f5f4f1 100%);
+  --g-btn-hover: linear-gradient(180deg, #ffffff 0%, #efeee9 100%);
+  --g-pop: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(250, 249, 246, 0.97) 100%);
+  --g-ink: linear-gradient(180deg, #2b2b33 0%, #121217 100%);
+  --g-edge: rgba(22, 22, 27, 0.085);
+  --g-edge-2: rgba(22, 22, 27, 0.13);
+  --g-hi: rgba(255, 255, 255, 0.95);
+  --g-lo: rgba(22, 22, 27, 0.035);
+  --g-sel: linear-gradient(180deg, #ffffff 0%, #f6f5f2 100%);
+  --g-lift: 0 1px 2px rgba(22, 22, 27, 0.06), 0 6px 16px -10px rgba(22, 22, 27, 0.25);
+  --g-float: 0 1px 2px rgba(22, 22, 27, 0.05), 0 24px 60px -24px rgba(22, 22, 27, 0.28), 0 10px 24px -14px rgba(22, 22, 27, 0.14);
+  --g-glass: inset 0 1px 0 var(--g-hi), inset 0 0 0 1px var(--g-edge), inset 0 -1px 0 var(--g-lo);
+  --g-focus: 0 0 0 1px rgba(107, 92, 255, 0.4), 0 0 0 5px rgba(107, 92, 255, 0.09);
+}
+[data-theme="dark"] {
+  --g-tray: linear-gradient(180deg, #121215 0%, #0d0d10 100%);
+  --g-card: linear-gradient(180deg, #1c1c21 0%, #17171b 100%);
+  --g-btn: linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.03) 100%);
+  --g-btn-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.05) 100%);
+  --g-pop: linear-gradient(180deg, rgba(30, 30, 36, 0.96) 0%, rgba(22, 22, 27, 0.96) 100%);
+  --g-ink: linear-gradient(180deg, #f4f4f7 0%, #d9d9e0 100%);
+  --g-edge: rgba(255, 255, 255, 0.075);
+  --g-edge-2: rgba(255, 255, 255, 0.13);
+  --g-hi: rgba(255, 255, 255, 0.075);
+  --g-lo: rgba(0, 0, 0, 0.4);
+  --g-sel: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.04) 100%);
+  --g-lift: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 18px -10px rgba(0, 0, 0, 0.7);
+  --g-float: 0 1px 0 rgba(255, 255, 255, 0.02), 0 30px 70px -24px rgba(0, 0, 0, 0.85), 0 12px 26px -14px rgba(0, 0, 0, 0.6);
+  --g-focus: 0 0 0 1px rgba(139, 127, 255, 0.45), 0 0 0 5px rgba(139, 127, 255, 0.1);
+}
+
+/* ═══ 1. THE PROMPT BOX ═══════════════════════════════════════════════
+   CantoCode: real nesting (.cshell = tray with the project row, holding
+   the .composer card). CantoWork: the same look from one element — a
+   6px tray drawn as a ring of box-shadow around the card. */
+.cshell {
+  position: relative; padding: 4px 6px 6px; border-radius: 28px;
+  background: var(--g-tray);
+  box-shadow: inset 0 1px 0 var(--g-hi), inset 0 0 0 1px var(--g-edge), var(--g-float);
+}
+.cshell .ctx { padding: 4px 8px 4px; }
+.cshell .composer, .composer {
+  background: var(--g-card);
+  box-shadow: inset 0 1px 0 var(--g-hi), inset 0 0 0 1px var(--g-edge), inset 0 -1px 0 var(--g-lo), var(--g-lift);
+  transition: box-shadow 0.25s var(--ease, ease);
+}
+.cshell .composer { border-radius: 22px; }
+.cshell .composer:focus-within, .composer:focus-within {
+  box-shadow: inset 0 1px 0 var(--g-hi), inset 0 0 0 1px var(--g-edge-2), inset 0 -1px 0 var(--g-lo), var(--g-lift), var(--g-focus);
+}
+/* CantoWork's composer: one element, two bezels */
+.composer:not(.cshell .composer) {
+  border-radius: 24px;
+  box-shadow: inset 0 1px 0 var(--g-hi), inset 0 0 0 1px var(--g-edge), inset 0 -1px 0 var(--g-lo),
+    0 0 0 6px #f0eee9, 0 0 0 7px var(--g-edge), var(--g-float);
+}
+[data-theme="dark"] .composer:not(.cshell .composer) {
+  box-shadow: inset 0 1px 0 var(--g-hi), inset 0 0 0 1px var(--g-edge), inset 0 -1px 0 var(--g-lo),
+    0 0 0 6px #0f0f12, 0 0 0 7px var(--g-edge), var(--g-float);
+}
+.composer:not(.cshell .composer):focus-within {
+  box-shadow: inset 0 1px 0 var(--g-hi), inset 0 0 0 1px rgba(107, 92, 255, 0.35), inset 0 -1px 0 var(--g-lo),
+    0 0 0 6px #f0eee9, 0 0 0 7px rgba(107, 92, 255, 0.22), var(--g-float);
+}
+[data-theme="dark"] .composer:not(.cshell .composer):focus-within {
+  box-shadow: inset 0 1px 0 var(--g-hi), inset 0 0 0 1px rgba(139, 127, 255, 0.4), inset 0 -1px 0 var(--g-lo),
+    0 0 0 6px #0f0f12, 0 0 0 7px rgba(139, 127, 255, 0.25), var(--g-float);
+}
+
+/* round send / stop buttons: a little glass marble */
+.send, .send-btn {
+  background: var(--g-ink) !important; color: var(--on-ink, var(--bg)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -2px 4px rgba(0, 0, 0, 0.18), 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 14px -6px rgba(0, 0, 0, 0.45);
+}
+[data-theme="dark"] .send, [data-theme="dark"] .send-btn {
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 5px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 18px -8px rgba(255, 255, 255, 0.18);
+}
+.send:hover:not(:disabled), .send-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #8a7dff 0%, #5b4cf0 100%) !important; color: #fff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 20px -8px rgba(107, 92, 255, 0.75);
+}
+.send:disabled, .send-btn:disabled {
+  background: var(--g-btn) !important; color: var(--faint) !important; opacity: 1 !important;
+  box-shadow: inset 0 1px 0 var(--g-hi), inset 0 0 0 1px var(--g-edge) !important;
+}
+
+/* chips inside the prompt box (model, effort, approve, creator, team) */
+.cbar .model, .cbar .toggle, .cbar .effort-chip, .composer-bar .model-chip, .composer-bar .effort-chip, .team-chip {
+  border-radius: 999px !important; transition: background 0.18s, box-shadow 0.18s, color 0.18s;
+}
+.cbar .model:hover, .cbar .toggle:hover, .cbar .effort-chip:hover,
+.composer-bar .model-chip:hover, .composer-bar .effort-chip:hover {
+  background: var(--g-btn) !important; box-shadow: var(--g-glass);
+}
+.cbar .toggle.on { background: var(--g-btn); box-shadow: var(--g-glass); }
+
+/* ═══ 2. BUTTONS ═════════════════════════════════════════════════════ */
+.btn:not(.btn-primary):not(.primary):not(.btn-ghost):not(.ghost):not(.btn-danger):not(.danger):not(.dark),
+.btn-secondary, .hud-btn.secondary, .cw-btn.secondary, .pill, .starter:not(:has(.art)), .sb-new {
+  background: var(--g-btn) !important;
+  box-shadow: var(--g-glass), 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+  border-radius: 999px;
+  transition: background 0.18s, box-shadow 0.18s, transform 0.18s var(--ease, ease), color 0.18s;
+}
+.btn:not(.btn-primary):not(.primary):not(.btn-ghost):not(.ghost):not(.btn-danger):not(.danger):not(.dark):hover,
+.btn-secondary:hover, .hud-btn.secondary:hover:not(:disabled), .cw-btn.secondary:hover:not(:disabled), .pill:hover, .starter:not(:has(.art)):hover, .sb-new:hover {
+  background: var(--g-btn-hover) !important;
+  box-shadow: inset 0 1px 0 var(--g-hi), inset 0 0 0 1px var(--g-edge-2), inset 0 -1px 0 var(--g-lo), var(--g-lift) !important;
+  transform: translateY(-1px);
+}
+.btn:active, .btn-secondary:active, .pill:active, .starter:not(:has(.art)):active, .sb-new:active, .hud-btn:active, .cw-btn:active { transform: translateY(0) scale(0.985); }
+.sb-new { border-radius: 14px; }
+/* primary: ink glass with a lit top edge */
+/* .btn.dark is primary too: it used to get the pale secondary glass while
+   keeping its on-ink text, so in dark mode the label vanished */
+.btn-primary, .btn.primary, .btn.dark, .hud-btn:not(.secondary):not(.ghost):not(.danger), .cw-btn:not(.secondary):not(.ghost):not(.danger) {
+  background: var(--g-ink) !important; color: var(--on-ink, var(--bg)) !important; border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -2px 4px rgba(0, 0, 0, 0.15), 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 18px -10px rgba(0, 0, 0, 0.5) !important;
+}
+[data-theme="dark"] .btn-primary, [data-theme="dark"] .btn.primary, [data-theme="dark"] .btn.dark {
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 4px rgba(0, 0, 0, 0.12), 0 8px 20px -10px rgba(255, 255, 255, 0.2) !important;
+}
+.btn-primary:hover, .btn.primary:hover {
+  background: linear-gradient(180deg, #8a7dff 0%, #5b4cf0 100%) !important; color: #fff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 24px -10px rgba(107, 92, 255, 0.8) !important;
+}
+.btn-ghost, .btn.ghost { border-radius: 999px; }
+
+/* icon buttons: invisible until hovered, then a glass bead */
+.icon-btn, .ib { border-radius: 10px; transition: background 0.15s, box-shadow 0.15s, color 0.15s; }
+.icon-btn:hover, .ib:hover, .icon-btn.on, .ib.on { background: var(--g-btn) !important; box-shadow: var(--g-glass); }
+
+/* ═══ 3. SURFACES: menus, popovers, modals, cards ════════════════════ */
+.menu, .effort-pop, .ctx-pop, .sel-pop {
+  background: var(--g-pop) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: inset 0 1px 0 var(--g-hi), inset 0 0 0 1px var(--g-edge), var(--g-float) !important;
+  border-radius: 16px;
+}
+.menu .mi, .menu-item { border-radius: 10px; }
+.menu .mi:hover, .menu-item:hover, .menu-item.sel { background: var(--g-sel) !important; box-shadow: var(--g-glass); }
+.modal, .cw-modal {
+  background: var(--g-card) !important; border-radius: 24px;
+  box-shadow: inset 0 1px 0 var(--g-hi), inset 0 0 0 1px var(--g-edge), var(--g-float) !important;
+}
+.set-card, .cw-card, .ecard, .dfile, .ph-card, .approval, .btw, .peek {
+  background: var(--g-card) !important;
+  box-shadow: inset 0 1px 0 var(--g-hi), inset 0 0 0 1px var(--g-edge), inset 0 -1px 0 var(--g-lo), var(--g-lift) !important;
+}
+.set-card, .cw-card { border-radius: 20px; }
+.ecard, .dfile, .approval { border-radius: 18px; }
+.approval { box-shadow: inset 0 1px 0 var(--g-hi), inset 0 0 0 1px rgba(245, 177, 74, 0.45), var(--g-lift) !important; }
+.u-msg .bubble, .msg.user .bubble {
+  background: var(--g-card) !important;
+  box-shadow: inset 0 1px 0 var(--g-hi), inset 0 0 0 1px var(--g-edge), var(--g-lift) !important;
+}
+.toast { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), var(--g-float); border-radius: 999px; }
+
+/* ═══ 4. NAVIGATION ══════════════════════════════════════════════════ */
+.nav-item.on, .th-row.sel, .set-nav .on, .side-tab.on, .product.on {
+  background: var(--g-sel) !important;
+  box-shadow: var(--g-glass) !important;
+}
+.nav-item, .th-row, .proj-row { border-radius: 11px; }
+.products { border-radius: 14px; background: var(--g-tray) !important; box-shadow: inset 0 1px 0 var(--g-hi), inset 0 0 0 1px var(--g-edge) !important; }
+.side-tab { border-radius: 999px; }
+
+/* ═══ 5. FORM CONTROLS ═══════════════════════════════════════════════ */
+.seg { border-radius: 999px !important; background: var(--g-tray) !important; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06), inset 0 0 0 1px var(--g-edge) !important; }
+.seg button { border-radius: 999px !important; }
+.seg button.on { background: var(--g-card) !important; box-shadow: var(--g-glass), var(--g-lift) !important; }
+.switch { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12), inset 0 0 0 1px var(--g-edge-2) !important; }
+.switch::after { background: linear-gradient(180deg, #fff, #f1f1f3) !important; box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.3) !important; }
+.switch.on { background: var(--g-ink) !important; }
+[data-theme="dark"] .switch.on { background: linear-gradient(180deg, #8a7dff 0%, #5b4cf0 100%) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 0 12px -2px rgba(107, 92, 255, 0.55) !important; }
+.modal input:not([type="range"]):not([type="checkbox"]), .hud-input, .cw-textarea, .hud-select, .th-design textarea, .mcp-search input {
+  border-radius: 12px !important;
+  background: var(--g-tray) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06), inset 0 0 0 1px var(--g-edge) !important;
+}
+.modal input:not([type="range"]):not([type="checkbox"]):focus, .hud-input:focus, .cw-textarea:focus, .th-design textarea:focus {
+  box-shadow: inset 0 0 0 1px rgba(107, 92, 255, 0.5), 0 0 0 4px rgba(107, 92, 255, 0.1) !important;
+}
+
+/* ═══ 6. VOICE GLOW (both apps) ═════════════════════════════════════
+   A blue light rising from under the prompt box while voice chat is on.
+   --vl (0..1) follows the voice: the mic while you talk, the reply while it
+   speaks. Set on <html> every frame by the voice loop. */
+.vglow { position: absolute; left: 50%; bottom: -170px; width: min(1180px, 140%); height: 480px; transform: translateX(-50%); pointer-events: none; z-index: 0;
+  opacity: calc(0.75 + var(--vl, 0) * 0.25); transition: opacity 0.12s linear; }
+.vglow::before, .vglow::after { content: ""; position: absolute; inset: 0; border-radius: 50%; }
+.vglow::before { background: radial-gradient(46% 42% at 50% 62%, rgba(40, 115, 255, 0.62) 0%, rgba(38, 105, 255, 0.3) 40%, rgba(20, 70, 200, 0.08) 72%, transparent 100%);
+  transform: scale(calc(0.88 + var(--vl, 0) * 0.24), calc(0.8 + var(--vl, 0) * 0.5)); transform-origin: 50% 70%; animation: vglow-breathe 3.6s ease-in-out infinite; }
+.vglow::after { background: radial-gradient(24% 16% at 50% 64%, rgba(140, 200, 255, 0.6) 0%, rgba(70, 150, 255, 0.2) 55%, transparent 100%);
+  transform: scale(calc(0.9 + var(--vl, 0) * 0.4), calc(0.7 + var(--vl, 0) * 1.1)); transform-origin: 50% 70%; filter: blur(8px); animation: vglow-drift 5.2s ease-in-out infinite; }
+[data-theme="light"] .vglow::before, :root:not([data-theme="dark"]) .vglow::before { mix-blend-mode: multiply; }
+@keyframes vglow-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
+@keyframes vglow-drift { 0%, 100% { translate: -6% 0; } 50% { translate: 6% 0; } }
+/* the prompt box catches the light */
+.voice-lit .cshell, .composer.voice-on {
+  box-shadow: inset 0 1px 0 var(--g-hi), inset 0 0 0 1px rgba(80, 150, 255, calc(0.35 + var(--vl, 0) * 0.45)),
+    0 0 calc(18px + var(--vl, 0) * 40px) rgba(40, 120, 255, calc(0.25 + var(--vl, 0) * 0.35)), var(--g-float) !important;
+}
+.composer.voice-on { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .vglow::before, .vglow::after { animation: none; } }
+
+/* ═══ TEXT SAFETY (every page) ══════════════════════════════════════
+   Long words, URLs, file paths, model names and numbers like
+   "128GB/256GB/512GB" used to run past card and bubble edges. Text now
+   wraps inside its box, flex/grid children can shrink to their box
+   instead of pushing past it, and code/tables scroll inside themselves. */
+body { overflow-wrap: break-word; }
+:where(p, li, dd, dt, td, th, h1, h2, h3, h4, h5, h6, blockquote, figcaption, label, small, b, strong, em, a, summary, caption) {
+  overflow-wrap: anywhere;
+}
+/* content areas: chat answers, bubbles, cards, interactive parts, notes */
+:where(.md, .bubble, .cui, .card, [class*="-card"], [class*="card-"], .nb-card, .msg, .toast, .modal, .menu, .tip, .tooltip,
+       [class*="-msg"], [class*="-note"], [class*="-item"], [class*="-row"], [class*="-cell"], [class*="-title"], [class*="-name"],
+       [class*="-label"], [class*="-desc"], [class*="-sub"], [class*="-meta"]) {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+:where(.md, .cui, .bubble) :where(div, span, section, article) { min-width: 0; }
+/* grid and flex children may shrink below their longest word */
+:where(.md, .cui, .bubble, [class*="-grid"], [class*="-list"], [class*="-row"]) > * { min-width: 0; }
+/* code and tables scroll inside their own box instead of widening the page */
+:where(.md, .cui, .bubble) pre { max-width: 100%; overflow-x: auto; white-space: pre; overflow-wrap: normal; }
+:where(.md, .cui, .bubble) code { overflow-wrap: anywhere; }
+:where(.md, .cui, .bubble) pre code { overflow-wrap: normal; white-space: inherit; }
+:where(.md, .cui, .bubble) table { display: block; max-width: 100%; overflow-x: auto; }
+:where(.md, .cui, .bubble) :where(td, th) { min-width: 64px; }
+:where(.md, .cui, .bubble) :where(img, video, iframe, svg, canvas) { max-width: 100%; }
+/* one-line labels that must not wrap get an ellipsis, never an overflow */
+:where([class*="title"], [class*="name"], [class*="label"])[style*="nowrap"] { overflow: hidden; text-overflow: ellipsis; }
+
+
+/* ═══ 6. ICON TILES ══════════════════════════════════════════════════
+   One quiet look for every icon tile, logo tile and avatar the app draws
+   itself: a neutral glass tile with an ink line icon (canto-kit.js icons).
+   No rainbow gradients, no per-item tints, no emoji. Brand logos of real
+   companies (Gmail, providers' own marks) keep their own colours. */
+:root { --tile-bg: linear-gradient(180deg, #ffffff 0%, #f4f3f0 100%); --tile-ink: #2b2b33; --tile-ring: rgba(22, 22, 27, 0.09); }
+[data-theme="dark"] { --tile-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.035) 100%); --tile-ink: #e4e4ea; --tile-ring: rgba(255, 255, 255, 0.09); }
+.cw-tile,
+.sub-head .sh-ico:not(.gmail-ico), .at-dialog-head .sh-ico:not(.gmail-ico), .at-opt .oi, .at-opt[data-mode] .oi,
+.p-head .ava, [data-cw-page="tools"] .ico, .creator-bar .cb-ico, .audio-card .ac-art, .ecard-ico.web,
+[data-cw-page="notebook"] .brand-mark, [data-cw-page="notebook"] .msg-av, .p-logo:not(.img):not(.custom):not([style]),
+.studio-card .ico, .mod-ico {
+  background: var(--tile-bg) !important; color: var(--tile-ink) !important;
+  box-shadow: inset 0 1px 0 var(--g-hi), inset 0 0 0 1px var(--tile-ring), 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+  text-shadow: none !important;
+}
+.cw-tile svg, .sh-ico svg, .at-opt .oi svg, .p-head .ava svg { width: 18px; height: 18px; }
+[data-cw-page="tools"] .ico.lg svg { width: 22px; height: 22px; }
+/* the signed-in person's initials: quiet ink disc instead of a gradient */
+#me-avatar:not([style*="url"]), .sb-foot .avatar:not(:has(img)):not([style*="url"]) {
+  background: var(--tile-bg) !important; color: var(--tile-ink) !important;
+  box-shadow: inset 0 0 0 1px var(--tile-ring) !important;
+}
+
+/* "Waking up voice chat" — shown when voice chat starts before the voice has loaded (voice-core.js wakeVoice) */
+.vwake { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; background: rgba(15, 16, 22, 0.28);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: vwake-in 0.2s var(--ease, ease) both; }
+.vwake.out { animation: vwake-out 0.18s ease both; }
+.vwake-card { width: min(360px, calc(100vw - 48px)); padding: 30px 28px 22px; border-radius: 22px; text-align: center; font-family: var(--sans);
+  background: var(--card, #fff); color: var(--ink, #16161b); box-shadow: var(--shadow-float); display: flex; flex-direction: column; align-items: center; }
+.vwake-orb { position: relative; width: 84px; height: 84px; margin-bottom: 18px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #bfe0ff 0%, #4f8bff 42%, #2a4fd8 78%, #1b2f8f 100%);
+  box-shadow: 0 10px 34px -6px rgba(60, 120, 255, 0.55), inset 0 -6px 16px rgba(10, 20, 80, 0.35); animation: vwake-breathe 2.4s ease-in-out infinite; }
+.vwake-orb i { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(79, 139, 255, 0.55); animation: vwake-ring 2.4s ease-out infinite; }
+.vwake-orb i:nth-child(2) { animation-delay: 0.8s; }
+.vwake-orb i:nth-child(3) { animation-delay: 1.6s; }
+.vwake-title { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.vwake-sub { margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--muted, #6d6d78); }
+.vwake-bar { position: relative; width: 100%; height: 4px; margin: 18px 0 14px; border-radius: 4px; overflow: hidden; background: var(--line, rgba(0,0,0,.08)); }
+.vwake-bar span { position: absolute; top: 0; bottom: 0; width: 38%; border-radius: 4px; background: var(--signal, linear-gradient(100deg, #6b5cff, #4f8bff, #22d3ee));
+  animation: vwake-slide 1.4s ease-in-out infinite; }
+.vwake-cancel { border: 0; background: transparent; color: var(--muted, #6d6d78); font: 500 13px var(--sans); padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+.vwake-cancel:hover { background: var(--hover, rgba(0,0,0,.05)); color: var(--ink, #16161b); }
+@keyframes vwake-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vwake-out { to { opacity: 0; } }
+@keyframes vwake-breathe { 0%, 100% { transform: scale(0.96); } 50% { transform: scale(1.04); } }
+@keyframes vwake-ring { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.7); opacity: 0; } }
+@keyframes vwake-slide { from { left: -38%; } to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) { .vwake-orb, .vwake-orb i, .vwake-bar span { animation: none; } }

@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Features — CantoWork</title>
+<meta name="description" content="Everything else CantoWork can do: Canto Notebook, Canto Design, CantoCode, Creator mode, agent teams and routines.">
+<meta property="og:title" content="Features — CantoWork">
+<meta property="og:description" content="A desktop AI that operates your computer. Free and open source.">
+<meta property="og:image" content="assets/og-current-ui.png">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<script>
+  /* signed in? straight to the account page — unless they asked for the home page */
+  (function () {
+    try {
+      var q = location.search, ref = document.referrer;
+      var internal = ref && ref.indexOf(location.origin) === 0;
+      var s = JSON.parse(localStorage.getItem("cw-auth") || "null");
+      if (s && s.refresh_token && !/[?&](home|ref|utm_)/.test(q) && !internal) location.replace("account.html");
+    } catch (e) { /* private mode: show the page */ }
+  })();
+</script>
+<link rel="stylesheet" href="assets/fonts/fonts.css?v=1">
+<link rel="stylesheet" href="assets/site.css?v=1.2.9">
+<script src="assets/mascots.js?v=1.0.2" defer></script>
+<script src="assets/pixel-crew.js?v=1" defer></script><!-- pixel-preview -->
+<link rel="stylesheet" href="assets/crew-fx.css?v=2"><script src="assets/crew-fx.js?v=2" defer></script><!-- crew-fx -->
+<script src="assets/site.js?v=1.2.0" defer></script>
+<link rel="stylesheet" href="assets/glass.css?v=1.0.2">
+<link rel="stylesheet" href="assets/megamenu.css?v=1.0.1">
+<link rel="stylesheet" href="assets/iso.css?v=1.0.1">
+<link rel="stylesheet" href="assets/theme.css?v=1.0.1">
+<script src="assets/iso.js?v=1.0.0" defer></script>
+<script src="assets/megamenu.js?v=1.0.11" defer></script>
+<script src="assets/liveapp.js?v=1.0.1" defer></script>
+<script src="assets/theme.js?v=1.0.0"></script>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav class="nav" aria-label="Main">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="28" height="28">CantoWork</a>
+    <div class="nav-links">
+      <a href="index.html#how">Features</a>
+      <a href="#notebook">Notebook</a>
+      <a href="index.html#plugins">Plugins</a>
+      <a href="#crew">Companions</a>
+      <a href="index.html#departments">Departments</a>
+      <a href="#trust">Privacy</a>
+      <a href="index.html#faq">FAQ</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-link>Sign in</a>
+    </div>
+    <div class="nav-cta">
+      <a class="nav-signin" href="signin.html" data-auth-link>Sign in</a>
+      <a class="btn btn-primary btn-sm" data-download data-try href="download.html"><span data-download-icon></span><span data-download-label>Try free</span></a>
+    </div>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+  </div>
+</nav>
+
+<main>
+<!-- ═══ FEATURES INTRO ═══ -->
+<header class="section" style="padding-bottom:24px">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow reveal"><i class="dot"></i>Features</span>
+      <h1 class="h2 reveal d1" style="margin:14px 0 18px">What else CantoWork can do</h1>
+      <p class="lead reveal d2">The homepage covers the everyday work of a small business. CantoWork does a lot more: studying, design, coding, teams of agents and tools it builds for itself. See the full <a href="skills.html" style="text-decoration:underline;text-underline-offset:3px">skills and tools</a> and every <a href="apps.html" style="text-decoration:underline;text-underline-offset:3px">app it connects to</a>.</p>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ CREW ═══ -->
+<section class="section" id="crew">
+  <div class="wrap crew">
+    <div>
+      <span class="eyebrow reveal"><i class="dot"></i>Meet your crew</span>
+      <h2 class="h2 reveal d1" style="margin:14px 0 18px">One brain.<br>Three ways to <span class="serif">help</span>.</h2>
+      <p class="lead reveal d2">CantoWork's abilities, given a face. Talk to it, let it look at your screen, or hand it something creative — it's the same assistant, remembering everything you've worked on together.</p>
+      <div class="crew-cards">
+        <div class="crew-card reveal d1" data-for="echo">
+          <span class="swatch" style="background:rgba(107,92,255,.12)"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#6b5cff" stroke-width="1.7" stroke-linecap="round"><path d="M10 3v14M6 6v8M14 6v8M2.5 9v2M17.5 9v2"/></svg></span>
+          <div><b>Echo — voice &amp; conversation</b><span>Speak naturally, interrupt, follow up. Echo plans the job and reports back as it goes.</span></div>
+        </div>
+        <div class="crew-card reveal d2" data-for="pixel">
+          <span class="swatch" style="background:rgba(52,211,153,.14)"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#1f9f73" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 10S5 4 10 4s8.2 6 8.2 6-3.2 6-8.2 6-8.2-6-8.2-6z"/><circle cx="10" cy="10" r="2.6"/></svg></span>
+          <div><b>Pixel — sees &amp; operates your screen</b><span>Reads what's in front of you and works your apps, files and browser — mouse, keyboard and all.</span></div>
+        </div>
+        <div class="crew-card reveal d3" data-for="tempo">
+          <span class="swatch" style="background:rgba(255,107,94,.13)"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#e8524a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 15V4.5l9-2V13"/><circle cx="5.5" cy="15" r="2"/><circle cx="14.5" cy="13" r="2"/></svg></span>
+          <div><b>Tempo — the creative studio</b><span>Images, videos and creative assets, plus quick edits to any video you hand it.</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="crew-stage reveal d2" aria-label="The CantoWork companions: Echo, Pixel and Tempo">
+      <i class="online-dot" aria-hidden="true"></i>
+      <div class="mascot" data-mascot="echo" data-pose="type"></div>
+      <div class="mascot" data-mascot="pixel" data-pose="think"></div>
+      <div class="mascot" data-mascot="tempo" data-pose="idle"></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap divider"></div>
+
+<!-- ═══ FIGURES ═══ -->
+<section class="section" id="figures" style="padding-top:40px">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow reveal"><i class="dot"></i>Built for real work</span>
+      <h2 class="h2 reveal d1">One assistant. Every kind of job.</h2>
+    </div>
+    <div class="figs reveal d1">
+      <article class="fig">
+        <span class="fig-no">Fig 0.1</span>
+        <div class="iso" data-iso="stack" aria-hidden="true"></div>
+        <h3>Everything in one app</h3>
+        <p>Research, documents, spreadsheets, video edits and code — <a href="skills.html" style="text-decoration:underline;text-underline-offset:3px">25+ skills</a> that work together, with memory that remembers your projects.</p>
+      </article>
+      <article class="fig">
+        <span class="fig-no">Fig 0.2</span>
+        <div class="iso" data-iso="cubes" aria-hidden="true"></div>
+        <h3>A team of agents</h3>
+        <p>Build your own agents in workspaces. They take jobs, share your desktop and check with you before anything important.</p>
+      </article>
+      <article class="fig">
+        <span class="fig-no">Fig 0.3</span>
+        <div class="iso" data-iso="plates" aria-hidden="true"></div>
+        <h3>Routines on autopilot</h3>
+        <p>Describe a recurring job once. CantoWork schedules it and runs it — even reports, inbox sweeps and follow-ups.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TELL IT ONCE: one business across every tool ═══ -->
+<section class="section-sm" id="one-business">
+  <div class="wrap">
+    <div class="one-biz">
+      <div class="one-copy">
+        <span class="eyebrow reveal"><i class="dot"></i>One business, every tool</span>
+        <h2 class="h2 reveal d1">Tell it about your business <span class="serif">once</span>.</h2>
+        <ul class="one-points reveal d2">
+          <li>Every tool already knows your offer, prices and brand, so you don't explain it again.</li>
+          <li>Run more than one business? Switch from the top bar. Each keeps its own chats, files and memory.</li>
+          <li>Revenue and results only come from what you record. Unknown stays unknown.</li>
+        </ul>
+      </div>
+      <figure class="one-shot reveal d1">
+        <div class="live-app shot-app">
+          <a class="la-screen la-shot shot-one" href="assets/shots/one-business-light.webp" target="_blank" rel="noopener" aria-label="View full screenshot: the business switcher">
+            <img class="th-light" src="assets/shots/one-business-light.webp" alt="The CantoWork chat with the business menu open: Fernway is checked, with Sparrow Bookkeeping, Personal and Most recent business below it, and Fernway's own chats in the sidebar" width="1600" height="1003" loading="lazy" decoding="async">
+            <img class="th-dark" src="assets/shots/one-business-dark.webp" alt="" width="1600" height="1003" loading="lazy" decoding="async">
+          </a>
+        </div>
+        <figcaption class="la-note">Real app, demo businesses. Names and results are made up.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PHONE: start a task from your phone (connectors) ═══ -->
+<section class="section" id="phone" style="padding-top:24px">
+  <div class="wrap phone-band">
+    <div class="phone-copy">
+      <span class="eyebrow reveal"><i class="dot"></i>From your phone</span>
+      <h2 class="h2 reveal d1">Check in from your phone. Your computer does the work.</h2>
+      <p class="lead reveal d2">Send a message to yourself on WhatsApp, or to your own Telegram or Discord bot. CantoWork runs the task on your computer and answers in the same chat, with any files it made.</p>
+      <ul class="phone-facts reveal d2">
+        <li>Your computer needs to be on, with CantoWork open.</li>
+        <li>On WhatsApp it only reads your chat with yourself, never your other chats.</li>
+        <li>Anything that needs your OK waits in the app on your computer. It tells you in the chat.</li>
+      </ul>
+    </div>
+    <figure class="phone-mock reveal d1" aria-label="Example: asking about replies from a phone">
+      <div class="pm-screen">
+        <div class="pm-top"><span class="pm-av" aria-hidden="true">Y</span><div><b>You</b><small>Message yourself</small></div></div>
+        <div class="pm-msgs">
+          <p class="pm-out">Did any of the offices Canto emailed this week reply?</p>
+          <p class="pm-out pm-reply">One so far. Dana at Brightline Coworking wants a free plant audit on Tuesday at 10. Canto drafted a reply confirming it. It's waiting for your OK in the app.</p>
+        </div>
+      </div>
+      <figcaption>Example task. Names are made up.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ═══ WHAT'S NEW ═══ -->
+<section class="section-sm" id="new">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow reveal"><i class="dot"></i>New in CantoWork 1.5</span>
+      <h2 class="h2 reveal d1">More of your work, <span class="serif">handled</span></h2>
+    </div>
+    <div class="nf-grid">
+      <article class="nf reveal"><span class="nf-ico" style="--c:#14b8a6"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8M8 11h6"/></svg></span><h3>Canto Notebook</h3><p>A study notebook for your own sources: cited answers, audio and video overviews, flashcards, quizzes, practice exams and study plans.</p></article>
+      <article class="nf reveal d1"><span class="nf-ico" style="--c:#c25cff"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.8 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.7 1.7-1.7h2c3 0 5.5-2.5 5.5-5.5C22 6 17.5 2 12 2z"/></svg></span><h3>Canto Design</h3><p>A design agent with an infinite canvas: product promo videos, social posts, ads and websites from a short brief.</p></article>
+      <article class="nf reveal d2"><span class="nf-ico" style="--c:#ff7a45"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4 5 5L9 20H4v-5z"/><path d="m13 6 5 5"/></svg></span><h3>Creator mode</h3><p>Ask CantoWork for a tool it doesn't have and it builds one into itself — with your approval before anything runs.</p></article>
+      <article class="nf reveal"><span class="nf-ico" style="--c:#6b5cff"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-3"/></svg></span><h3>Interactive answers</h3><p>Replies can include live charts, calculators, comparisons, checklists and quizzes you can use right in the chat.</p></article>
+      <article class="nf reveal d1"><span class="nf-ico" style="--c:#22d3ee"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="m7 8 3 3-3 3"/></svg></span><h3>Agents that share your desktop</h3><p>Several agents can operate apps at once, each in its own session, with a visible cursor so you can see who is doing what.</p></article>
+      <article class="nf reveal d2"><span class="nf-ico" style="--c:#34d399"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><h3>Asks before it acts</h3><p>Running commands and deleting files wait for your OK — or turn on <a href="privacy.html#access" style="text-decoration:underline">Full access</a> when you want it to just work. Sending a message always waits for you.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CANTO NOTEBOOK ═══ -->
+<section class="section" id="notebook">
+  <div class="wrap split">
+    <div>
+      <span class="eyebrow reveal"><i class="dot"></i>New · Canto Notebook</span>
+      <h2 class="h2 reveal d1" style="margin:14px 0 18px">Study from <span class="serif">your</span> sources.</h2>
+      <p class="lead reveal d2">Add lecture notes, PDFs, slides, YouTube lectures or web pages. Canto Notebook answers only from them, with numbered citations that open the exact passage, then turns them into everything you need to revise.</p>
+      <ul class="checklist reveal d3">
+        <li>Audio overviews with two hosts — and you can call in with a question</li>
+        <li>Explainer videos, slide decks, mind maps, reports and infographics</li>
+        <li>Flashcards with spaced repetition and quizzes that explain every answer</li>
+        <li>Practice exams marked against a mark scheme, with your weak topics tracked</li>
+        <li>Study plans to your exam date, with reminders and a calendar file</li>
+        <li>Share a study pack with classmates that opens in any browser</li>
+      </ul>
+      <p class="nb-biz reveal d3"><b>Running a business?</b> Click <i>Add your business</i> and your plan, marketing results, research and recorded revenue from Business Builder become sources. Then make a business map, a weekly debrief podcast, an investor explainer video or a SWOT analysis, and press <i>Sync latest</i> when things change.</p>
+      <a class="btn btn-primary reveal d3" data-download href="download.html"><span data-download-icon></span><span data-download-label>Download for Windows</span></a>
+      <a class="btn btn-secondary reveal d3" href="study.html">More for students</a>
+    </div>
+    <div class="tilt-stage reveal d2">
+      <div class="live-app shot-app" data-tilt>
+        <div class="la-bar"><span class="la-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="la-title">Canto Notebook</span></div>
+        <a class="la-screen la-shot" href="assets/shots/current-notebook.webp" target="_blank" rel="noopener" aria-label="View full screenshot: a Canto Notebook with sources, a cited overview and the Studio tools">
+          <img src="assets/shots/current-notebook.webp" alt="A Canto Notebook about photosynthesis: ten sources on the left, a cited overview in the middle, and Studio tools such as Audio overview, Flashcards and Practice exam on the right" width="2160" height="1290" loading="lazy" decoding="async">
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PET SCREEN HELPER ═══ -->
+<section class="section" id="screen-helper">
+  <div class="wrap split">
+    <div class="ph-stage reveal d2" aria-hidden="true">
+      <div class="ph-win">
+        <div class="ph-bar"><i></i><span>Notepad</span></div>
+        <div class="ph-body">
+          <b class="ph-h">Settings</b>
+          <span class="ph-k">Text formatting</span>
+          <div class="ph-row ph-target"><span>Font</span><em>⌄</em><div class="ph-pill">Font</div></div>
+          <div class="ph-row"><span>Word wrap</span><em class="ph-tog"></em></div>
+          <div class="ph-row"><span>Spell check</span><em class="ph-tog"></em></div>
+        </div>
+      </div>
+      <div class="ph-orb"></div>
+      <div class="ph-card">
+        <div class="ph-top"><span class="ph-num">Step 2</span><span class="ph-goal">change the font in Notepad</span></div>
+        <p>Click Font to see the font options.</p>
+        <div class="ph-btns"><span>Back</span><span>I did it</span></div>
+      </div>
+    </div>
+    <div>
+      <span class="eyebrow reveal"><i class="dot"></i>New · Desktop pet</span>
+      <h2 class="h2 reveal d1" style="margin:14px 0 18px">Ask about anything <span class="serif">on your screen</span>.</h2>
+      <p class="lead reveal d2">In any app, hold <b>Ctrl + Win</b> and ask out loud. Your pet looks at what's on screen and answers — or, for "how do I…" questions, points at each button and waits for your click before showing the next one.</p>
+      <ul class="checklist reveal d3">
+        <li><span>Step-by-step guides that point at the real buttons in the app you're using</span></li>
+        <li><span>Hold <b>Ctrl + Win + Alt</b> to dictate: clean, punctuated text typed wherever your cursor is</span></li>
+        <li><span>Drag a circle around something while holding the keys to ask about just that</span></li>
+        <li><span>A whiteboard that draws and talks through bigger ideas</span></li>
+        <li><span>Bigger jobs, like drafting a reply, go to CantoWork with the usual approval cards</span></li>
+        <li><span>Works with the pet hidden: a glowing orb stands in for it</span></li>
+      </ul>
+      <p class="ph-note reveal d3">Windows only for now, and you'll need a microphone. Your screen is only captured while you hold the keys, password fields are blurred, and it's sent to your AI model to answer.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FILMS: other kinds of work (real app footage) ═══ -->
+<section class="section" id="films">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow reveal"><i class="dot"></i>Made for more than one kind of work</span>
+      <h2 class="h2 reveal d1">Watch it work for other jobs</h2>
+      <p class="lead reveal d2">Short films of the real app doing the work.</p>
+    </div>
+    <div class="films">
+      <figure class="film reveal" data-film>
+        <div class="launch-player aud-player paused" data-film-player>
+          <video playsinline preload="none" poster="assets/media/for-agency-poster.webp" src="assets/media/for-agency.mp4" width="1920" height="1080" aria-label="CantoWork for agencies: One brief"></video>
+          <button class="aud-big" type="button" data-film-toggle aria-label="Play"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.5 4.6v10.8a.6.6 0 0 0 .9.5l8.6-5.4a.6.6 0 0 0 0-1L7.4 4.1a.6.6 0 0 0-.9.5z"/></svg></button>
+          <div class="aud-ctl">
+            <button class="aud-btn icon" type="button" data-film-toggle aria-label="Play">
+              <svg class="i-play" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.5 4.6v10.8a.6.6 0 0 0 .9.5l8.6-5.4a.6.6 0 0 0 0-1L7.4 4.1a.6.6 0 0 0-.9.5z"/></svg>
+              <svg class="i-pause" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="3.4" height="12" rx="1"/><rect x="11.6" y="4" width="3.4" height="12" rx="1"/></svg>
+            </button>
+            <button class="aud-btn" type="button" data-film-sound aria-pressed="true">
+              <svg class="i-off" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5h3l4-3.5v12l-4-3.5h-3z"/><path d="m13.5 8 4 4M17.5 8l-4 4"/></svg>
+              <svg class="i-on" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5h3l4-3.5v12l-4-3.5h-3z"/><path d="M13.6 7.2a4 4 0 0 1 0 5.6M15.8 5a7 7 0 0 1 0 10"/></svg>
+              <span data-film-sound-label>Mute</span>
+            </button>
+            <button class="aud-btn icon" type="button" data-film-full aria-label="Full screen">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5v-4h4M16.5 7.5v-4h-4M3.5 12.5v4h4M16.5 12.5v4h-4"/></svg>
+            </button>
+          </div>
+          <div class="aud-progress film-seek" data-film-seek role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i data-film-bar></i></div>
+        </div>
+        <figcaption class="launch-caption aud-caption"><span><b>Agencies · One brief</b> <span class="aud-desc">A client's brief becomes a whole campaign on the Canto Design canvas.</span></span><span data-film-time>1:06</span></figcaption>
+      </figure>
+      <figure class="film reveal d1" data-film>
+        <div class="launch-player aud-player paused" data-film-player>
+          <video playsinline preload="none" poster="assets/media/for-freelancer-poster.webp" src="assets/media/for-freelancer.mp4" width="1920" height="1080" aria-label="CantoWork for freelancers: Back office of one"></video>
+          <button class="aud-big" type="button" data-film-toggle aria-label="Play"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.5 4.6v10.8a.6.6 0 0 0 .9.5l8.6-5.4a.6.6 0 0 0 0-1L7.4 4.1a.6.6 0 0 0-.9.5z"/></svg></button>
+          <div class="aud-ctl">
+            <button class="aud-btn icon" type="button" data-film-toggle aria-label="Play">
+              <svg class="i-play" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.5 4.6v10.8a.6.6 0 0 0 .9.5l8.6-5.4a.6.6 0 0 0 0-1L7.4 4.1a.6.6 0 0 0-.9.5z"/></svg>
+              <svg class="i-pause" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="3.4" height="12" rx="1"/><rect x="11.6" y="4" width="3.4" height="12" rx="1"/></svg>
+            </button>
+            <button class="aud-btn" type="button" data-film-sound aria-pressed="true">
+              <svg class="i-off" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5h3l4-3.5v12l-4-3.5h-3z"/><path d="m13.5 8 4 4M17.5 8l-4 4"/></svg>
+              <svg class="i-on" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5h3l4-3.5v12l-4-3.5h-3z"/><path d="M13.6 7.2a4 4 0 0 1 0 5.6M15.8 5a7 7 0 0 1 0 10"/></svg>
+              <span data-film-sound-label>Mute</span>
+            </button>
+            <button class="aud-btn icon" type="button" data-film-full aria-label="Full screen">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5v-4h4M16.5 7.5v-4h-4M3.5 12.5v4h4M16.5 12.5v4h-4"/></svg>
+            </button>
+          </div>
+          <div class="aud-progress film-seek" data-film-seek role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i data-film-bar></i></div>
+        </div>
+        <figcaption class="launch-caption aud-caption"><span><b>Freelancers · Back office of one</b> <span class="aud-desc">Your own team of agents answers clients, books calls and drafts invoices.</span></span><span data-film-time>0:51</span></figcaption>
+      </figure>
+      <figure class="film reveal" data-film>
+        <div class="launch-player aud-player paused" data-film-player>
+          <video playsinline preload="none" poster="assets/media/for-creator-poster.webp" src="assets/media/for-creator.mp4" width="1920" height="1080" aria-label="CantoWork for creators: Upload day"></video>
+          <button class="aud-big" type="button" data-film-toggle aria-label="Play"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.5 4.6v10.8a.6.6 0 0 0 .9.5l8.6-5.4a.6.6 0 0 0 0-1L7.4 4.1a.6.6 0 0 0-.9.5z"/></svg></button>
+          <div class="aud-ctl">
+            <button class="aud-btn icon" type="button" data-film-toggle aria-label="Play">
+              <svg class="i-play" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.5 4.6v10.8a.6.6 0 0 0 .9.5l8.6-5.4a.6.6 0 0 0 0-1L7.4 4.1a.6.6 0 0 0-.9.5z"/></svg>
+              <svg class="i-pause" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="3.4" height="12" rx="1"/><rect x="11.6" y="4" width="3.4" height="12" rx="1"/></svg>
+            </button>
+            <button class="aud-btn" type="button" data-film-sound aria-pressed="true">
+              <svg class="i-off" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5h3l4-3.5v12l-4-3.5h-3z"/><path d="m13.5 8 4 4M17.5 8l-4 4"/></svg>
+              <svg class="i-on" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5h3l4-3.5v12l-4-3.5h-3z"/><path d="M13.6 7.2a4 4 0 0 1 0 5.6M15.8 5a7 7 0 0 1 0 10"/></svg>
+              <span data-film-sound-label>Mute</span>
+            </button>
+            <button class="aud-btn icon" type="button" data-film-full aria-label="Full screen">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5v-4h4M16.5 7.5v-4h-4M3.5 12.5v4h4M16.5 12.5v4h-4"/></svg>
+            </button>
+          </div>
+          <div class="aud-progress film-seek" data-film-seek role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i data-film-bar></i></div>
+        </div>
+        <figcaption class="launch-caption aud-caption"><span><b>Creators · Upload day</b> <span class="aud-desc">It finds the best 30 seconds and cuts a captioned Short.</span></span><span data-film-time>0:56</span></figcaption>
+      </figure>
+      <figure class="film reveal d1" data-film>
+        <div class="launch-player aud-player paused" data-film-player>
+          <video playsinline preload="none" poster="assets/media/for-developer-poster.webp" src="assets/media/for-developer.mp4" width="1920" height="1080" aria-label="CantoWork for developers: One sentence to your phone"></video>
+          <button class="aud-big" type="button" data-film-toggle aria-label="Play"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.5 4.6v10.8a.6.6 0 0 0 .9.5l8.6-5.4a.6.6 0 0 0 0-1L7.4 4.1a.6.6 0 0 0-.9.5z"/></svg></button>
+          <div class="aud-ctl">
+            <button class="aud-btn icon" type="button" data-film-toggle aria-label="Play">
+              <svg class="i-play" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.5 4.6v10.8a.6.6 0 0 0 .9.5l8.6-5.4a.6.6 0 0 0 0-1L7.4 4.1a.6.6 0 0 0-.9.5z"/></svg>
+              <svg class="i-pause" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="3.4" height="12" rx="1"/><rect x="11.6" y="4" width="3.4" height="12" rx="1"/></svg>
+            </button>
+            <button class="aud-btn" type="button" data-film-sound aria-pressed="true">
+              <svg class="i-off" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5h3l4-3.5v12l-4-3.5h-3z"/><path d="m13.5 8 4 4M17.5 8l-4 4"/></svg>
+              <svg class="i-on" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5h3l4-3.5v12l-4-3.5h-3z"/><path d="M13.6 7.2a4 4 0 0 1 0 5.6M15.8 5a7 7 0 0 1 0 10"/></svg>
+              <span data-film-sound-label>Mute</span>
+            </button>
+            <button class="aud-btn icon" type="button" data-film-full aria-label="Full screen">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5v-4h4M16.5 7.5v-4h-4M3.5 12.5v4h4M16.5 12.5v4h-4"/></svg>
+            </button>
+          </div>
+          <div class="aud-progress film-seek" data-film-seek role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i data-film-bar></i></div>
+        </div>
+        <figcaption class="launch-caption aud-caption"><span><b>Developers · One sentence to your phone</b> <span class="aud-desc">CantoCode builds an app and puts it on your phone with a QR code.</span></span><span data-film-time>0:52</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ STATS (dark) ═══ -->
+<section class="section-sm">
+  <div class="wrap">
+    <div class="dark-band reveal" style="padding:72px clamp(24px,5vw,64px)">
+      <canvas class="matrix-dark" aria-hidden="true"></canvas>
+      <canvas class="dotcube" aria-hidden="true"></canvas>
+      <span class="eyebrow" style="color:#8b93a3"><i class="dot" style="background:#22d3ee;box-shadow:0 0 0 4px rgba(34,211,238,.18)"></i>Built different</span>
+      <h2 class="h2" style="margin:14px 0 16px;max-width:760px">There's a lot of software on your computer. <span class="signal-text">CantoWork can use it.</span></h2>
+      <p class="lead" style="max-width:620px">Instead of waiting for every app to ship an AI feature, CantoWork works the way you do — through the screen, keyboard and files.</p>
+      <div class="stats">
+        <div><b>25+</b><span>built-in skills, from web research to video. <a href="skills.html" style="text-decoration:underline;text-underline-offset:3px">See them all</a></span></div>
+        <div><b>1,600+</b><span>apps CantoWork can work inside through plugins. <a href="apps.html" style="text-decoration:underline;text-underline-offset:3px">Search them</a></span></div>
+        <div><b>Free</b><span>and open source. Bring your own AI key; free ones work</span></div>
+        <div><b>0</b><span>of your chats, memory or files on our servers — unless you choose to run an automation in the cloud</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ WHY: which kind of AI helper? Categories, not named products (reviewed Dec 2026) ═══ -->
+<section class="section" id="why" style="padding-top:24px">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow reveal"><i class="dot"></i>Compare</span>
+      <h2 class="h2 reveal d1">Which AI helper <span class="serif">do you need?</span></h2>
+      <p class="lead reveal d2">Most AI helpers are one of three kinds. Before one works on your business, ask it these four questions.</p>
+    </div>
+    <div class="why why-3 reveal" role="table" aria-label="Three kinds of AI helper compared on four questions">
+      <div class="why-row why-head" role="row">
+        <span role="columnheader"></span>
+        <span role="columnheader">Cloud chat assistant<small>Answers questions in a chat window</small></span>
+        <span role="columnheader">Browser agent<small>Clicks through websites for you</small></span>
+        <span role="columnheader">CantoWork<small>A coworker on your own computer</small></span>
+      </div>
+      <div class="why-row" role="row">
+        <b role="rowheader">Where does my data live?</b>
+        <span role="cell" data-col="Cloud chat assistant">On the company's servers, in your account.</span>
+        <span role="cell" data-col="Browser agent">Usually on the company's servers. Some keep part of it in your browser.</span>
+        <span role="cell" data-col="CantoWork" class="us">Your chats, memory, files and settings stay on your PC. Each request only goes to the company that makes the AI model you picked.</span>
+      </div>
+      <div class="why-row" role="row">
+        <b role="rowheader">What parts of my computer can it use?</b>
+        <span role="cell" data-col="Cloud chat assistant">Only what you upload or connect. It can't open the apps on your computer.</span>
+        <span role="cell" data-col="Browser agent">Websites, often signed in as you. Not your desktop apps or the files on your computer.</span>
+        <span role="cell" data-col="CantoWork" class="us">Your files, desktop apps and its own browser, plus 1,600+ apps through plugins. <a href="privacy.html#access">Exactly what it can and can't do</a>.</span>
+      </div>
+      <div class="why-row" role="row">
+        <b role="rowheader">When must I approve something?</b>
+        <span role="cell" data-col="Cloud chat assistant">It mostly answers. When it acts in connected apps, the rules depend on the product.</span>
+        <span role="cell" data-col="Browser agent">Many ask before paying or submitting a form. The rules depend on the product.</span>
+        <span role="cell" data-col="CantoWork" class="us">Emails, posts and replies wait for your OK by default. Payments, new accounts and deleting always do. You can approve from your phone.</span>
+      </div>
+      <div class="why-row" role="row">
+        <b role="rowheader">Can I choose the AI model?</b>
+        <span role="cell" data-col="Cloud chat assistant">Usually only that company's own models.</span>
+        <span role="cell" data-col="Browser agent">Usually one built-in model, sometimes a short list.</span>
+        <span role="cell" data-col="CantoWork" class="us">Models from several AI companies. You pick which one does the work.</span>
+      </div>
+    </div>
+    <p class="why-same reveal"><b>What isn't different:</b> all three can write, research and summarise well, and they're getting better fast. If you mostly need answers, a chat assistant is enough. CantoWork is for when you want the work itself done, on your own computer, with you approving what goes out. Each kind varies by product, so this describes what is typical in December 2026.</p>
+  </div>
+</section>
+
+<!-- ═══ TRUST ═══ -->
+<section class="section" id="trust">
+  <div class="wrap">
+    <div class="section-head center">
+      <span class="eyebrow reveal"><i class="dot"></i>Privacy by design</span>
+      <h2 class="h2 reveal d1">Your computer. Your data. Your call.</h2>
+      <p class="lead reveal d2">CantoWork is local-first. Your account only signs you in — your memory, chats, files and keys stay on your computer.</p>
+    </div>
+    <div class="trust">
+      <div class="reveal"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
+        <h3>Lives on your computer</h3><p>Memory, chats, settings and keys are stored in your user profile on Windows or macOS — not on our servers.</p></div>
+      <div class="reveal d1"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M18 5l2 2"/></svg></span>
+        <h3>Your keys, your models</h3><p>Choose the AI provider. Requests go straight from your computer to the model you picked.</p></div>
+      <div class="reveal d2"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>
+        <h3>Nothing hidden</h3><p>Every step it takes shows up in the live activity feed, so you can follow along and step in.</p></div>
+      <div class="reveal d3"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+        <h3>Never for sale</h3><p>No ads, no data brokers. We don't sell or rent anything about you to anyone.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FINAL CTA ═══ -->
+<section class="final">
+  <canvas class="matrix" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="crew-line reveal" aria-hidden="true">
+      <div class="mascot" data-mascot="pixel" data-pose="wave"></div>
+      <div class="mascot" data-mascot="echo" data-pose="idle" style="width:118px"></div>
+      <div class="mascot" data-mascot="tempo" data-pose="idle"></div>
+    </div>
+    <h2 class="h2 reveal d1">Hours of work.<br><span class="serif">Minutes</span> of your time.</h2>
+    <p class="lead reveal d2" style="margin:18px auto 34px;max-width:520px">Bring CantoWork onto your desktop and hand it the first job today.</p>
+    <div class="reveal d3">
+      <div class="cta-row" style="justify-content:center">
+        <a class="btn btn-primary btn-lg" data-download data-try href="download.html"><span data-download-icon></span><span data-download-label>Try CantoWork free</span></a>
+      </div>
+      <span class="btn-meta" data-download-meta="platforms">Free and open source · Windows and macOS</span>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="28" height="28">CantoWork</a>
+        <p style="margin-top:14px;max-width:300px">The AI coworker for your desktop. Built for people who'd rather be doing something else.</p>
+      </div>
+      <div><h4>Product</h4><ul><li><a href="features.html">Features</a></li><li><a href="changelog.html">Changelog</a></li><li><a href="index.html#plugins">Plugins</a></li><li><a href="index.html#departments">Departments</a></li><li><a href="download.html">Download</a></li></ul></div>
+      <div><h4>Support</h4><ul><li><a href="index.html#faq">FAQ</a></li><li><a href="download.html#requirements">System requirements</a></li><li><a href="contact.html">Report an issue</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="privacy.html">Privacy</a></li><li><a href="privacy.html#terms">Terms</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© <span data-year>2026</span> CantoWork, by Savinu Dissanayake. Open source under the <a href="https://github.com/Savitech2011/cantowork/blob/main/LICENSE" target="_blank" rel="noopener" data-gh-link>AGPL-3.0</a>. Made in Sri Lanka · <a href="privacy.html#who">Who we are</a> · <a href="privacy.html#terms">Terms</a> · <a href="contact.html">Contact</a></span><span class="mono" data-app-version>open source</span></div>
+  </div>
+</footer>
+
+</body>
+</html>

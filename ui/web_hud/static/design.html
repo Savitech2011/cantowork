@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canto Design</title>
+<link rel="stylesheet" href="canto-ui.css?v=2">
+<link rel="stylesheet" href="prompt-kit.css?v=4">
+<link rel="stylesheet" href="design.css?v=11">
+<link rel="stylesheet" href="canto-blocks.css?v=5"><script src="canto-blocks.js?v=4"></script><script src="canto-md.js?v=2"></script>
+<script src="embed.js?v=5"></script>
+<link rel="stylesheet" href="canto-glass.css?v=4">
+</head>
+<body>
+  <!-- ═══ Landing: the promo video builder (photos → ready-to-post video ad) ═══ -->
+  <main class="landing" id="landing">
+    <div class="land-wrap">
+      <header class="land-hero">
+        <div class="land-copy">
+          <div class="land-kicker"><span class="spark" data-i="sparkle"></span>Canto Design · Promo videos</div>
+          <h1>Turn product photos into <span class="grad">promo videos</span></h1>
+          <p>Describe it in one prompt, or build it step by step. Get a ready-to-post video ad with voiceover and captions, sized for TikTok, Reels and Shorts.</p>
+        </div>
+        <div class="land-crew">
+          <div class="mascot" data-mascot="tempo" data-pose="wave"></div>
+        </div>
+      </header>
+
+      <div class="modes" id="modes" role="tablist" aria-label="How to make it">
+        <button class="mode" role="tab" data-mode="auto"><b>Auto</b><small>Describe everything in one prompt</small></button>
+        <button class="mode" role="tab" data-mode="manual"><b>Manual</b><small>Step-by-step builder</small></button>
+      </div>
+
+      <!-- Auto: one prompt box, a format picker and ideas -->
+      <div class="mode-pane" id="mode-auto">
+        <div class="dz-composer" id="land-composer"></div>
+      </div>
+
+      <!-- Manual: the promo video builder -->
+      <div class="mode-pane" id="mode-manual">
+      <section class="pv" id="pv">
+        <div class="pv-main">
+          <div class="pv-photos" id="pv-photos" tabindex="0" role="button" aria-label="Add product photos"></div>
+          <div class="pv-fields">
+            <label class="pv-f"><span>Product name</span><input id="pv-name" maxlength="80" placeholder="e.g. Glow Bottle" autocomplete="off"></label>
+            <label class="pv-f"><span>What makes it special?</span><textarea id="pv-points" rows="3" maxlength="600" placeholder="e.g. Keeps drinks ice-cold for 24 hours, glows to remind you to drink, leak-proof lid"></textarea></label>
+            <div class="pv-row">
+              <label class="pv-f"><span>Price or offer <i>optional</i></span><input id="pv-offer" maxlength="80" placeholder="e.g. $29 · 20% off this week" autocomplete="off"></label>
+              <label class="pv-f"><span>Button text</span><input id="pv-cta" maxlength="40" placeholder="Shop now" autocomplete="off"></label>
+            </div>
+            <label class="pv-f"><span>Product link <i>optional</i></span><input id="pv-link" maxlength="300" placeholder="Your shop, Amazon or Etsy page" autocomplete="off"></label>
+          </div>
+        </div>
+
+        <div class="pv-opts">
+          <div class="pv-opt pv-wide"><h4>Where will you post it? <small>Pick one or more — each gets its own size</small></h4><div class="pv-chips" id="pv-platforms"></div></div>
+          <div class="pv-opt pv-wide"><h4>Style</h4><div class="pv-styles" id="pv-styles"></div></div>
+          <div class="pv-opt"><h4>Length</h4><div class="pv-seg" id="pv-length"></div></div>
+          <div class="pv-opt"><h4>Voiceover</h4><div class="pv-seg" id="pv-voice"></div></div>
+          <div class="pv-opt pv-wide"><h4>Extras</h4><div class="pv-chips" id="pv-extras"></div></div>
+        </div>
+
+        <footer class="pv-foot">
+          <span class="pv-sum" id="pv-sum"></span>
+          <button class="pv-go" id="pv-go" disabled><span data-i="film"></span>Make my promo video</button>
+        </footer>
+      </section>
+      </div>
+      <div class="land-providers" id="land-providers"></div>
+
+      <section class="ideas mode-pane" id="ideas-auto">
+        <nav class="idea-tabs" id="idea-tabs" role="tablist"></nav>
+        <div class="idea-grid" id="idea-grid"></div>
+      </section>
+      <section class="ideas mode-pane" id="ideas-manual">
+        <div class="sec-head center"><h3>Start from an example</h3></div>
+        <div class="pv-examples" id="pv-examples"></div>
+      </section>
+
+      <section class="recent" id="recent-wrap">
+        <div class="sec-head"><h3>Recent projects</h3><span class="sec-count" id="recent-count"></span></div>
+        <div class="recent-grid" id="recent-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ═══ Workspace: chat with the design agent + infinite canvas ═══ -->
+  <main class="work hidden" id="work">
+    <aside class="chatpane" id="chatpane">
+      <header class="cp-head">
+        <button class="icon-btn" id="btn-home" title="All projects" data-i="back"></button>
+        <input class="cp-title" id="cp-title" spellcheck="false" maxlength="80" aria-label="Project name">
+        <span class="cp-status" id="cp-status"></span>
+        <button class="icon-btn" id="btn-history" title="Projects" data-i="clock"></button>
+        <button class="icon-btn" id="btn-new" title="New project" data-i="plus"></button>
+        <button class="icon-btn" id="btn-folder" title="Open project folder" data-i="folder"></button>
+        <button class="icon-btn" id="btn-collapse" title="Hide chat" data-i="collapse"></button>
+      </header>
+      <div class="cp-thread" id="thread"><div class="thread-inner" id="thread-inner"></div></div>
+      <div class="cp-dock">
+        <div class="dz-composer compact" id="work-composer"></div>
+      </div>
+    </aside>
+
+    <section class="stage" id="stage">
+      <div class="canvas" id="canvas" tabindex="0" aria-label="Design canvas">
+        <div class="world" id="world"></div>
+        <div class="marquee hidden" id="marquee"></div>
+      </div>
+      <button class="cp-reopen hidden" id="btn-expand" title="Show chat" data-i="expand"></button>
+
+      <div class="canvas-empty" id="canvas-empty">
+        <div class="mascot" data-mascot="pixel" data-pose="think"></div>
+        <b>Your promo video appears here</b>
+        <span>Photos, shots, the voiceover and every video size land on this canvas — pick one to change it.</span>
+      </div>
+
+      <div class="rail" id="rail">
+        <button class="rail-btn on" data-tool="select" title="Select (V)" data-i="cursor"></button>
+        <button class="rail-btn" data-tool="hand" title="Pan (H or hold Space)" data-i="hand"></button>
+        <i class="rail-sep"></i>
+        <button class="rail-btn" id="rail-upload" title="Add files to the canvas" data-i="upload"></button>
+        <button class="rail-btn" id="rail-fit" title="Fit everything (Shift+1)" data-i="fit"></button>
+        <button class="rail-btn" id="rail-latest" title="Jump to the latest" data-i="target"></button>
+        <i class="rail-sep"></i>
+        <button class="rail-btn" id="rail-brand" title="Brand kit" data-i="palette"></button>
+      </div>
+
+      <div class="zoombar" id="zoombar">
+        <button class="zb-btn" id="zoom-out" title="Zoom out (−)" data-i="minus"></button>
+        <button class="zb-val" id="zoom-val" title="Reset to 100% (0)">100%</button>
+        <button class="zb-btn" id="zoom-in" title="Zoom in (+)" data-i="plus"></button>
+        <i class="zb-sep"></i>
+        <button class="zb-btn" id="zoom-fit" title="Fit everything" data-i="fit"></button>
+      </div>
+
+      <div class="selbar hidden" id="selbar"></div>
+      <div class="brand-pop hidden" id="brand-pop"></div>
+    </section>
+  </main>
+
+  <div class="lightbox hidden" id="lightbox"></div>
+  <div class="toast-host" id="toasts"></div>
+  <input type="file" id="file-input" multiple hidden accept="image/*,video/*,audio/*,.pdf,.svg">
+
+  <script src="prompt-kit.js?v=4"></script>
+  <script src="crew.js?v=2"></script>
+<script src="pixel-crew.js?v=1"></script><!-- pixel-preview -->
+  <script src="design.js?v=13"></script>
+  <script src="promo.js?v=3"></script>
+</body>
+</html>

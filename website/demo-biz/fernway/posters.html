@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Fernway designs (rendered to PNG by render_posters.py)</title>
+<link rel="stylesheet" href="/assets/fonts/fonts.css?v=1">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#ddd;font-family:Inter,sans-serif;display:flex;flex-wrap:wrap;gap:40px;padding:40px;align-items:flex-start}
+.a{position:relative;overflow:hidden;color:#17241c;background:#f5f1e8}
+.ph{position:absolute;inset:0;background:linear-gradient(160deg,#dfe9dc,#a9c7ad 55%,#4f7f5d)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.logo{display:flex;align-items:center;gap:14px;font-family:Fraunces,Georgia,serif}
+.logo svg{flex:none}
+.serif{font-family:Fraunces,Georgia,serif;font-weight:400;letter-spacing:-.02em}
+.pill{display:inline-flex;align-items:center;border-radius:999px;font-weight:500}
+em{font-style:italic;color:#2c6b4a}
+
+/* Instagram post 1080 */
+#post{width:1080px;height:1080px}
+#post .ph{left:auto;width:540px}
+#post .panel{position:absolute;left:0;top:0;bottom:0;width:540px;padding:72px 64px;display:flex;flex-direction:column;background:#f5f1e8}
+#post .logo{font-size:34px}
+#post .kick{margin-top:auto;font-size:24px;color:#2c6b4a;font-weight:500}
+#post h1{font-size:86px;line-height:1.0;margin:18px 0 26px}
+#post p{font-size:26px;line-height:1.45;color:#5b6a60}
+#post .pill{margin-top:44px;align-self:flex-start;background:#1d4d35;color:#fff;font-size:26px;padding:22px 34px}
+
+/* Story 1080x1920 */
+#story{width:1080px;height:1920px;color:#fff}
+#story .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,35,24,.55) 0%,rgba(15,35,24,0) 28%,rgba(15,35,24,0) 42%,rgba(15,35,24,.55) 62%,rgba(15,35,24,.92) 100%)}
+#story .logo{position:absolute;left:80px;top:110px;font-size:40px;color:#fff}
+#story .bot{position:absolute;left:80px;right:80px;bottom:150px}
+#story .kick{font-size:30px;color:#cfe3d2;font-weight:500}
+#story h1{font-size:118px;line-height:.98;margin:22px 0 30px}
+#story h1 em{color:#cfe3d2}
+#story p{font-size:34px;line-height:1.4;color:rgba(255,255,255,.86)}
+#story .pill{margin-top:56px;background:#fff;color:#1d4d35;font-size:32px;padding:26px 42px}
+
+/* LinkedIn 1200x627 */
+#linkedin{width:1200px;height:627px}
+#linkedin .ph{left:600px}
+#linkedin .panel{position:absolute;left:0;top:0;bottom:0;width:600px;padding:56px 60px;display:flex;flex-direction:column;background:#f5f1e8}
+#linkedin .logo{font-size:28px}
+#linkedin h1{margin-top:auto;font-size:64px;line-height:1.02}
+#linkedin p{margin-top:20px;font-size:22px;line-height:1.45;color:#5b6a60}
+
+/* Ad 1080 */
+#ad{width:1080px;height:1080px}
+#ad .card{position:absolute;left:56px;right:56px;bottom:56px;padding:56px 60px;border-radius:40px;background:rgba(251,249,244,.95)}
+#ad .logo{position:absolute;left:72px;top:68px;font-size:34px;color:#fff}
+#ad h1{font-size:92px;line-height:1}
+#ad p{margin-top:20px;font-size:28px;line-height:1.45;color:#5b6a60}
+#ad .row{display:flex;justify-content:space-between;align-items:center;margin-top:34px}
+#ad .pill{background:#1d4d35;color:#fff;font-size:26px;padding:22px 34px}
+#ad .price{font-size:26px;color:#2c6b4a;font-weight:500}
+</style></head><body>
+<template id="mark"><svg width="1em" height="1em" viewBox="0 0 28 28" aria-hidden="true" style="width:1.2em;height:1.2em"><circle cx="14" cy="14" r="14" fill="#1d4d35"/><path d="M14 21.5c0-6 1-9.6 5.4-12.8-4.6.9-7 3.9-6.6 8.6-2-3.6-5-4.8-8.6-4.6 4.4 1.6 7 4.2 9.8 8.8z" fill="#cfe3d2"/></svg></template>
+
+<div class="a" id="post">
+  <div class="ph"><img src="post-photo.jpg" alt="" onerror="this.remove()"></div>
+  <div class="panel">
+    <div class="logo"><i data-mark></i>Fernway</div>
+    <div class="kick">Free plant audit · Austin</div>
+    <h1 class="serif">Healthy office plants, <em>zero effort.</em></h1>
+    <p>We bring, place and care for your office plants. One monthly price, no dead plants.</p>
+    <span class="pill">Book your free audit</span>
+  </div>
+</div>
+
+<div class="a" id="story">
+  <div class="ph"><img src="story-photo.jpg" alt="" onerror="this.remove()"></div>
+  <div class="shade"></div>
+  <div class="logo"><i data-mark></i>Fernway</div>
+  <div class="bot">
+    <div class="kick">This month in Austin</div>
+    <h1 class="serif">Your office, <em>but greener.</em></h1>
+    <p>A free plant audit: we check your light and space, then suggest plants that will thrive.</p>
+    <span class="pill">Book a free audit</span>
+  </div>
+</div>
+
+<div class="a" id="linkedin">
+  <div class="ph"><img src="linkedin-photo.jpg" alt="" onerror="this.remove()"></div>
+  <div class="panel">
+    <div class="logo"><i data-mark></i>Fernway</div>
+    <h1 class="serif">Plants your team <em>will notice.</em></h1>
+    <p>Installed and cared for, from $149 a month. Your first audit is free.</p>
+  </div>
+</div>
+
+<div class="a" id="ad">
+  <div class="ph"><img src="ad-photo.jpg" alt="" onerror="this.remove()"></div>
+  <div class="logo"><i data-mark></i>Fernway</div>
+  <div class="card">
+    <h1 class="serif">No dead plants. <em>Ever.</em></h1>
+    <p>Fortnightly care visits, and anything that struggles is replaced free.</p>
+    <div class="row"><span class="pill">Book a free audit</span><span class="price">From $149/month</span></div>
+  </div>
+</div>
+<script>
+  var m = document.getElementById("mark").innerHTML;
+  document.querySelectorAll("[data-mark]").forEach(function (i) { i.outerHTML = m; });
+  document.querySelectorAll("#story .logo svg circle, #ad .logo svg circle").forEach(function (c) { c.setAttribute("fill", "#ffffff"); });
+  document.querySelectorAll("#story .logo svg path, #ad .logo svg path").forEach(function (p) { p.setAttribute("fill", "#1d4d35"); });
+</script>
+</body></html>

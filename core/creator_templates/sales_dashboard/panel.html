@@ -1,0 +1,126 @@
+<div class="cp-page">
+  <div class="cp-header">
+    <div><h1>Sales</h1><p id="range">How the business is doing.</p></div>
+    <div class="cp-actions">
+      <button class="ghost" id="b-settings">Settings</button>
+      <button class="secondary" id="b-import">Import CSV</button>
+      <button class="primary" id="b-add">Record a sale</button>
+      <input type="file" id="csv" accept=".csv,text/csv" hidden>
+    </div>
+  </div>
+
+  <div class="cp-chips" id="periods">
+    <button class="cp-chip" data-p="this_month">This month</button><button class="cp-chip" data-p="last_month">Last month</button>
+    <button class="cp-chip" data-p="last_90_days">Last 90 days</button><button class="cp-chip on" data-p="last_6_months">Last 6 months</button>
+    <button class="cp-chip" data-p="this_year">This year</button><button class="cp-chip" data-p="all">All time</button>
+  </div>
+
+  <div class="cp-grid cols-4">
+    <div class="cp-stat"><span class="cp-stat-label">Revenue</span><span class="cp-stat-value" id="s-rev">–</span><span class="cp-stat-foot" id="s-rev-f">&nbsp;</span></div>
+    <div class="cp-stat"><span class="cp-stat-label">Orders</span><span class="cp-stat-value" id="s-orders">–</span><span class="cp-stat-foot">sales recorded</span></div>
+    <div class="cp-stat"><span class="cp-stat-label">Average order</span><span class="cp-stat-value" id="s-avg">–</span><span class="cp-stat-foot">per sale</span></div>
+    <div class="cp-stat"><span class="cp-stat-label">From invoices</span><span class="cp-stat-value" id="s-inv">–</span><span class="cp-stat-foot" id="s-inv-f">paid invoices</span></div>
+  </div>
+
+  <div class="cp-card"><div class="cp-row" style="margin-bottom:4px"><div class="cp-card-title" style="margin:0">Revenue by month</div><span class="cp-spacer"></span><small class="cp-muted">Last 12 months · the selected period is highlighted</small></div><div id="chart"></div></div>
+
+  <div class="cp-grid cols-3">
+    <div class="cp-card"><div class="cp-card-title">Top products</div><div id="t-prod"></div></div>
+    <div class="cp-card"><div class="cp-card-title">Top channels</div><div id="t-chan"></div></div>
+    <div class="cp-card"><div class="cp-card-title">Top clients</div><div id="t-client"></div></div>
+  </div>
+
+  <div class="cp-card flush"><div class="cp-card-head"><h3>Recent sales</h3><small class="cp-muted" style="margin-left:auto" id="recent-n"></small></div><div id="list"></div></div>
+</div>
+
+<dialog class="cp-dialog" id="d-add">
+  <h2>Record a sale</h2><p class="cp-sub">It shows up in the dashboard straight away.</p>
+  <form class="cp-form cols-2" id="f-add">
+    <div class="cp-field"><label>Amount</label><input name="amount" type="number" step="any" min="0" required></div>
+    <div class="cp-field"><label>Date</label><input name="date" type="date"></div>
+    <div class="cp-field"><label>Product</label><input name="product" placeholder="What was sold" list="dl-prod"><datalist id="dl-prod"></datalist></div>
+    <div class="cp-field"><label>Quantity</label><input name="quantity" type="number" min="1" value="1"></div>
+    <div class="cp-field"><label>Client</label><input name="client" placeholder="Who bought it"></div>
+    <div class="cp-field"><label>Channel</label><input name="channel" placeholder="Shop, Website, Instagram…" list="dl-chan"><datalist id="dl-chan"></datalist></div>
+    <div class="cp-field full"><label>Note</label><input name="note" placeholder="optional"></div>
+    <div class="cp-form-actions"><button type="button" class="secondary" data-close>Cancel</button><button class="primary">Record sale</button></div>
+  </form>
+</dialog>
+
+<dialog class="cp-dialog" id="d-settings">
+  <h2>Dashboard settings</h2><p class="cp-sub">How amounts are shown and what counts as a sale.</p>
+  <form class="cp-form" id="f-settings">
+    <div class="cp-field"><label>Currency</label><input name="currency" maxlength="3"></div>
+    <div class="cp-field"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="include_invoices">Count paid invoices from the Invoice tracker as sales</label></div>
+    <div class="cp-form-actions"><button type="button" class="secondary" data-close>Cancel</button><button class="primary">Save</button></div>
+  </form>
+</dialog>
+
+<script>
+const ui = CantoTool.ui, esc = ui.esc, $ = (id) => document.getElementById(id);
+let period = "last_6_months", settings = { currency: "USD", include_invoices: true };
+const money = (v) => ui.money(v, settings.currency);
+
+async function refresh() {
+  const [s, sum, rows] = await Promise.all([CantoTool.run("dashboard_settings", {}), CantoTool.run("summary", { period }), CantoTool.run("list_sales", { period, limit: 25 })]);
+  if (s) settings = s;
+  if (sum) {
+    $("range").textContent = `${ui.date(sum.from)} – ${ui.date(sum.to)}`;
+    $("s-rev").textContent = money(sum.revenue);
+    $("s-rev-f").innerHTML = sum.growth_percent == null ? "No earlier sales to compare" :
+      `<span class="cp-delta ${sum.growth_percent > 0 ? "up" : sum.growth_percent < 0 ? "down" : "flat"}">${sum.growth_percent > 0 ? "+" : ""}${sum.growth_percent}%</span> vs the period before`;
+    $("s-orders").textContent = ui.num(sum.orders);
+    $("s-avg").textContent = money(sum.average_order);
+    $("s-inv").textContent = money(sum.from_invoices);
+    $("s-inv-f").textContent = settings.include_invoices ? "paid invoices counted" : "not counted (see Settings)";
+    ui.bars("#chart", sum.by_month.map((m) => ({ label: new Date(m.month + "-01T00:00:00").toLocaleDateString(undefined, { month: "short" }), value: m.revenue, dim: !m.in_period })), money);
+    ui.hbars("#t-prod", sum.top_products, money);
+    ui.hbars("#t-chan", sum.top_channels, money);
+    ui.hbars("#t-client", sum.top_clients, money);
+    $("dl-prod").innerHTML = sum.top_products.map((p) => `<option value="${esc(p.label)}">`).join("");
+    $("dl-chan").innerHTML = sum.top_channels.map((p) => `<option value="${esc(p.label)}">`).join("");
+  }
+  const list = rows || [];
+  $("recent-n").textContent = list.length ? `Latest ${list.length}` : "";
+  ui.table("#list", list, [
+    { key: "date", label: "Date", render: (r) => esc(ui.date(r.date)) },
+    { key: "product", label: "Product", strong: true, render: (r) => esc(r.product || "–") },
+    { key: "client", label: "Client", render: (r) => esc(r.client || "–") },
+    { key: "channel", label: "Channel", render: (r) => r.channel ? ui.badge(r.channel, r.source === "invoice" ? "blue" : "gray") : "–" },
+    { key: "amount", label: "Amount", num: true, render: (r) => esc(money(r.amount)) },
+    { key: "x", label: "", acts: true, render: (r) => r.source === "invoice" ? `<small class="cp-muted">${esc(r.note)}</small>` : `<button class="cp-row-act danger" data-del="${esc(r.id)}" title="Delete sale">✕</button>` },
+  ], { empty: "No sales in this period", emptyHint: "Record a sale or import a CSV from your shop or bank." });
+  document.querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => {
+    if (!(await ui.confirm("Delete this sale?", "Delete"))) return;
+    if (await CantoTool.run("delete_sale", { sale: b.dataset.del }, "Sale deleted")) refresh();
+  });
+}
+
+$("periods").querySelectorAll(".cp-chip").forEach((c) => c.onclick = () => {
+  period = c.dataset.p; $("periods").querySelectorAll(".cp-chip").forEach((x) => x.classList.toggle("on", x === c)); refresh();
+});
+$("b-add").onclick = () => { $("f-add").reset(); $("f-add").date.value = new Date().toISOString().slice(0, 10); $("d-add").showModal(); };
+$("d-add").querySelector("[data-close]").onclick = () => $("d-add").close();
+$("f-add").onsubmit = async (e) => {
+  e.preventDefault();
+  const v = ui.values(e.target);
+  if (!v.amount || v.amount <= 0) return ui.toast("Enter the amount", true);
+  if (await CantoTool.run("record_sale", v, "Sale recorded")) { $("d-add").close(); refresh(); }
+};
+$("b-import").onclick = () => $("csv").click();
+$("csv").onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  const text = await f.text();
+  const r = await CantoTool.run("import_csv", { text });
+  if (r) { ui.toast(`Imported ${r.imported} sale${r.imported === 1 ? "" : "s"}${r.skipped ? ` · skipped ${r.skipped} unreadable row${r.skipped === 1 ? "" : "s"}` : ""}`); refresh(); }
+};
+$("b-settings").onclick = () => { const f = $("f-settings"); f.currency.value = settings.currency; f.include_invoices.checked = !!settings.include_invoices; $("d-settings").showModal(); };
+$("d-settings").querySelector("[data-close]").onclick = () => $("d-settings").close();
+$("f-settings").onsubmit = async (e) => {
+  e.preventDefault();
+  const v = ui.values(e.target);
+  if (await CantoTool.run("dashboard_settings", v, "Saved")) { $("d-settings").close(); refresh(); }
+};
+refresh();
+</script>

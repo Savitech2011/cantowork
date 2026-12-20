@@ -1,0 +1,11 @@
+{
+  "_comment": "site_url: where the CantoWork website is hosted \u2014 the installer fetches manifest-<platform>.json and the app package from there (build_release.ps1 copies them into the site when download_base is empty). http://127.0.0.1:8080/ is the local test site started by start_website.bat; change it to your public address before a public release. Setup tries, in order: --feed, a manifest beside the exe, the page it was downloaded from, site_url, then feed_url. package_base: optional separate host for the app zip (Vercel Blob here, because Vercel Hobby deployments are capped at 100 MB); the site then serves only the installer + manifest. split_mb: publish the app zip as numbered pieces of this many MB next to the manifest (Vercel Hobby caps files at 100 MB and Blob downloads at ~10 GB/month); the installer joins and verifies them.",
+  "app_id": "CantoWork",
+  "site_url": "https://cantowork.vercel.app/",
+  "download_base": "",
+  "feed_url": "https://github.com/Savitech2011/cantowork/releases/latest/download/manifest-{platform}.json",
+  "website": "https://cantowork.vercel.app/",
+  "support_url": "https://cantowork.vercel.app/",
+  "package_base": "",
+  "split_mb": 90
+}

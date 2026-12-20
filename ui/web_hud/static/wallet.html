@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CantoWork — Wallet</title>
+<link rel="stylesheet" href="canto-ui.css?v=3">
+<script src="embed.js?v=5"></script>
+<link rel="stylesheet" href="secrets-ui.css?v=2">
+<link rel="stylesheet" href="canto-glass.css?v=4">
+</head>
+<body class="sub">
+  <header class="sub-head">
+    <span class="sh-ico" data-ico="key"></span>
+    <h1>Wallet</h1>
+    <span class="sh-status" id="status">Loading…</span>
+  </header>
+  <main class="wrap">
+    <p class="intro">Keep the secrets for your own projects here: API keys for apps you build, tokens, passwords. They're encrypted on
+      this PC. CantoWork and CantoCode can use one by name, for example to write it into a project's <code>.env</code>. They only do it
+      after you say yes, and the AI never sees the value.</p>
+    <section class="panel">
+      <div class="w-bar">
+        <div class="w-tabs" id="tabs">
+          <button data-k="personal" class="on">My secrets</button>
+          <button data-k="app">App keys</button>
+        </div>
+        <span class="sp"></span>
+        <input id="q" type="search" placeholder="Search" autocomplete="off">
+        <button class="sk-btn pri" id="add">+ Add secret</button>
+      </div>
+      <div id="list" style="margin-top:8px"></div>
+    </section>
+  </main>
+
+  <dialog class="cw-dlg" id="dlg"><form class="dlg-in" method="dialog" id="form">
+    <h2 id="d-title">Add a secret</h2>
+    <div class="fld"><label for="f-name">Name</label><input id="f-name" placeholder="STRIPE_TEST_KEY" autocomplete="off" spellcheck="false">
+      <small>Letters, numbers and underscores. This is how you and CantoWork refer to it.</small></div>
+    <div class="fld"><label for="f-value">Value</label><input id="f-value" type="password" autocomplete="off" spellcheck="false">
+      <small id="f-value-hint">Stored encrypted. You can copy it later, but it's never shown on screen.</small></div>
+    <div class="fld"><label for="f-note">Note (optional)</label><input id="f-note" placeholder="Test key for my shop app" autocomplete="off"></div>
+    <div class="fld"><label for="f-tags">Tags (optional, comma-separated)</label><input id="f-tags" placeholder="shop-app, stripe" autocomplete="off"></div>
+    <div class="sk-msg" id="d-msg"></div>
+    <div class="dlg-acts">
+      <button class="sk-btn" value="cancel" formnovalidate>Cancel</button>
+      <button class="sk-btn pri" id="d-save" value="save">Save</button>
+    </div>
+  </form></dialog>
+<script>
+"use strict";
+const API = `${location.protocol}//${location.hostname}:${location.port || 5000}`;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+function toast(t, err) { const d = document.createElement("div"); d.className = "toast" + (err ? " err" : ""); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), err ? 6000 : 3000); }
+async function api(path, opts = {}) {
+  const r = await fetch(API + path, { headers: { "Content-Type": "application/json" }, ...opts });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || j.detail || `Request failed (${r.status})`);
+  return j;
+}
+if (new URLSearchParams(location.search).get("in") === "settings") document.body.classList.add("in-settings");
+const KEY_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7M17 6l2 2M15 8l2 2"/></svg>';
+let KIND = "personal", ITEMS = [], editing = null;
+
+function when(iso) {
+  if (!iso) return "never";
+  const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
+}
+function render() {
+  const q = $("q").value.trim().toLowerCase();
+  const rows = ITEMS.filter((i) => i.kind === KIND && (!q || (i.name + " " + i.note + " " + (i.tags || []).join(" ")).toLowerCase().includes(q)));
+  const list = $("list");
+  if (!rows.length) {
+    list.innerHTML = `<div class="w-empty">${KIND === "personal"
+      ? (q ? "Nothing matches." : "No secrets yet. Add the API keys and tokens for your own projects, and ask CantoCode to use them by name.")
+      : "No app keys yet. Add them in Providers &amp; keys and Set up."}</div>`;
+    return;
+  }
+  list.innerHTML = "";
+  for (const it of rows) {
+    const d = document.createElement("div");
+    d.className = "w-item";
+    d.innerHTML = `<span class="w-ico">${KEY_ICO}</span>
+      <div class="w-t"><b>${esc(it.name)}</b>
+        <small>${(it.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}${esc(it.note || "")}${it.note ? " · " : ""}last used ${when(it.last_used)}</small></div>
+      <span class="w-hint">${esc(it.hint)}</span>
+      <div class="w-acts">
+        <button class="sk-btn" data-a="copy" title="Copy the value to the clipboard">Copy</button>
+        <button class="sk-btn" data-a="edit">Edit</button>
+        <button class="sk-btn ghost" data-a="del">Delete</button>
+      </div>`;
+    d.querySelector('[data-a="copy"]').onclick = async () => {
+      try { await api(`/api/wallet/${encodeURIComponent(it.name)}/copy`, { method: "POST" }); toast("Copied. Paste it where you need it."); }
+      catch (e) { toast(e.message, true); }
+    };
+    d.querySelector('[data-a="edit"]').onclick = () => open(it);
+    d.querySelector('[data-a="del"]').onclick = async () => {
+      const warn = it.kind === "app" ? " Features that use this key stop working until you add it again." : "";
+      if (!confirm(`Delete ${it.name}? This can't be undone.${warn}`)) return;
+      await api(`/api/wallet/${encodeURIComponent(it.name)}`, { method: "DELETE" }).catch((e) => toast(e.message, true));
+      load();
+    };
+    list.appendChild(d);
+  }
+}
+async function load() {
+  try { ITEMS = (await api("/api/wallet")).items; } catch (e) { $("status").textContent = "Couldn't load"; return toast(e.message, true); }
+  const n = ITEMS.filter((i) => i.kind === "personal").length;
+  $("status").textContent = `${n} secret${n === 1 ? "" : "s"} · ${ITEMS.length - n} app key${ITEMS.length - n === 1 ? "" : "s"}`;
+  render();
+}
+function open(it) {
+  editing = it || null;
+  $("d-title").textContent = it ? `Edit ${it.name}` : "Add a secret";
+  $("f-name").value = it ? it.name : ""; $("f-name").disabled = !!it;
+  $("f-value").value = ""; $("f-value").placeholder = it ? "Leave empty to keep the current value" : "";
+  $("f-note").value = it ? it.note || "" : ""; $("f-tags").value = it ? (it.tags || []).join(", ") : "";
+  $("d-msg").textContent = "";
+  $("dlg").showModal();
+  setTimeout(() => (it ? $("f-value") : $("f-name")).focus(), 30);
+}
+$("form").addEventListener("submit", async (e) => {
+  if (e.submitter?.value !== "save") return;
+  e.preventDefault();
+  const body = { name: $("f-name").value.trim(), value: $("f-value").value, note: $("f-note").value.trim(),
+    tags: $("f-tags").value.split(",").map((t) => t.trim()).filter(Boolean), kind: editing ? editing.kind : "personal" };
+  if (!editing && !body.value) { $("d-msg").textContent = "Enter the secret's value."; $("d-msg").className = "sk-msg bad"; return; }
+  try { await api("/api/wallet", { method: "POST", body: JSON.stringify(body) }); $("dlg").close(); toast(`${body.name} saved.`); load(); }
+  catch (err) { $("d-msg").textContent = err.message; $("d-msg").className = "sk-msg bad"; }
+});
+$("add").onclick = () => open(null);
+$("q").oninput = render;
+document.querySelectorAll("#tabs button").forEach((b) => b.onclick = () => {
+  KIND = b.dataset.k; document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", x === b));
+  $("add").hidden = KIND !== "personal"; render();
+});
+load();
+window.addEventListener("message", (e) => { if (e.data?.type === "cw:refresh") load(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CantoWork — Set up</title>
+<link rel="stylesheet" href="canto-ui.css?v=3">
+<script src="embed.js?v=5"></script>
+<link rel="stylesheet" href="secrets-ui.css?v=3">
+<link rel="stylesheet" href="canto-glass.css?v=4">
+</head>
+<body class="sub">
+  <header class="sub-head">
+    <span class="sh-ico" data-ico="key"></span>
+    <h1>Set up</h1>
+    <span class="sh-status" id="status">Loading…</span>
+  </header>
+  <main class="wrap">
+    <p class="intro">Keys for everything besides the AI models (those are in <b>Providers &amp; keys</b>). All are optional:
+      each one turns on the feature it's listed with. Keys are encrypted on this PC and kept in your Wallet.</p>
+    <div id="cloud"></div>
+    <div id="groups"></div>
+  </main>
+<script src="cloud-runner.js?v=1"></script>
+<script>
+"use strict";
+const API = `${location.protocol}//${location.hostname}:${location.port || 5000}`;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+function toast(t, err) { const d = document.createElement("div"); d.className = "toast" + (err ? " err" : ""); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), err ? 6000 : 3000); }
+async function api(path, opts = {}) {
+  const r = await fetch(API + path, { headers: { "Content-Type": "application/json" }, ...opts });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || j.detail || `Request failed (${r.status})`);
+  return j;
+}
+if (new URLSearchParams(location.search).get("in") === "settings") document.body.classList.add("in-settings");
+
+// "Visit site.com → sign in → API Keys → copy → paste it here", with the site as a link
+function stepsHtml(it, cls) {
+  if (!it.steps) return "";
+  const link = it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.link_text || it.url)}</a>` : "";
+  return `<p class="${cls}">${esc(it.steps).replace("{link}", link)}</p>`;
+}
+
+function row(it) {
+  const d = document.createElement("div");
+  d.className = "sk-row";
+  const status = it.set ? `<span class="dot on" title="Set"></span>` : `<span class="dot" title="Not set"></span>`;
+  d.innerHTML = `
+    <div class="sk-top">
+      ${status}
+      <div class="sk-t"><b>${esc(it.label)}</b><small>${esc(it.what)}${it.free ? ` · <span class="free">${esc(it.free)}</span>` : ""}</small></div>
+      ${it.url ? `<a class="sk-link" href="${esc(it.url)}" target="_blank" rel="noopener">Get a key</a>` : ""}
+    </div>
+    <div class="sk-edit">
+      <input type="${it.secret ? "password" : "text"}" autocomplete="off" spellcheck="false"
+        placeholder="${it.set ? (it.secret ? "Saved · paste a new one to replace it" : "") : (it.secret ? "Paste your key" : "Enter a value")}"
+        value="${it.secret ? "" : esc(it.value || "")}">
+      ${it.testable ? `<button class="sk-btn" data-a="test">Test</button>` : ""}
+      <button class="sk-btn pri" data-a="save">Save</button>
+      ${it.set && it.secret ? `<button class="sk-btn ghost" data-a="clear" title="Remove this key">Remove</button>` : ""}
+    </div>
+    ${stepsHtml(it, "sk-steps")}
+    <div class="sk-msg"></div>`;
+  const inp = d.querySelector("input"), msg = d.querySelector(".sk-msg");
+  const say = (t, ok) => { msg.textContent = t; msg.className = "sk-msg " + (ok ? "ok" : "bad"); };
+  d.querySelector('[data-a="save"]').onclick = async () => {
+    if (it.secret && !inp.value.trim()) return say("Paste a key first.", false);
+    try { await api("/api/setup", { method: "POST", body: JSON.stringify({ env: it.env, value: inp.value }) }); toast(`${it.label} saved.`); load(); }
+    catch (e) { say(e.message, false); }
+  };
+  const t = d.querySelector('[data-a="test"]');
+  if (t) t.onclick = async () => {
+    t.disabled = true; say("Testing…", true);
+    try { const r = await api("/api/setup/test", { method: "POST", body: JSON.stringify({ env: it.env, value: inp.value }) }); say(r.message, r.ok); }
+    catch (e) { say(e.message, false); }
+    t.disabled = false;
+  };
+  const c = d.querySelector('[data-a="clear"]');
+  if (c) c.onclick = async () => {
+    if (!confirm(`Remove your ${it.label} key? The features that use it stop working until you add one again.`)) return;
+    await api("/api/setup", { method: "POST", body: JSON.stringify({ env: it.env, value: "" }) }).catch((e) => toast(e.message, true));
+    load();
+  };
+  inp.onkeydown = (e) => { if (e.key === "Enter") d.querySelector('[data-a="save"]').click(); };
+  return d;
+}
+
+async function load() {
+  let st;
+  try { st = await api("/api/setup"); } catch (e) { $("status").textContent = "Couldn't load"; return toast(e.message, true); }
+  const box = $("groups");
+  box.innerHTML = "";
+  let set = 0, total = 0;
+  for (const g of st.groups) {
+    const p = document.createElement(g.advanced ? "details" : "section");
+    p.className = "panel";
+    p.innerHTML = (g.advanced ? `<summary><h3>${esc(g.title)}</h3></summary>` : `<h3>${esc(g.title)}</h3>`)
+      + (g.intro ? `<p class="sk-intro">${esc(g.intro)}</p>` : "");
+    for (const it of g.items) { p.appendChild(row(it)); total++; if (it.set) set++; }
+    box.appendChild(p);
+  }
+  $("status").textContent = `${set} of ${total} set`;
+}
+load();
+window.CloudRunner?.mountCard($("cloud"));
+window.addEventListener("message", (e) => { if (e.data?.type === "cw:refresh") { load(); window.CloudRunner?.mountCard($("cloud")); } });
+</script>
+</body>
+</html>

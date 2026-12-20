@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CantoWork Setup</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<script src="mascots.js"></script>
+<script src="pixel-crew.js"></script><!-- pixel-preview -->
+<style>
+  :root {
+    --paper: #fbfaf7; --paper-2: #f4f2ee; --card: #fff; --ink: #16161b; --ink-2: #3a3a44; --muted: #6d6d78; --faint: #9b9ba5;
+    --line: rgba(22,22,27,.09); --iris: #6b5cff; --cyan: #22d3ee; --mint: #34d399; --red: #e5484d; --amber: #f5a524;
+    --signal: linear-gradient(100deg, #6b5cff, #4f8bff 45%, #22d3ee);
+    --sans: "Geist", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    --mono: "Geist Mono", "Cascadia Mono", Consolas, monospace;
+    --serif: "Instrument Serif", Georgia, serif;
+    --hair: 0 0 0 1px rgba(22,22,27,.07), 0 1px 2px -1px rgba(22,22,27,.06), 0 2px 4px rgba(22,22,27,.04);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); font-family: var(--sans);
+               font-size: 15px; -webkit-font-smoothing: antialiased; user-select: none; }
+  a { color: var(--ink); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  ::selection { background: rgba(107,92,255,.2); }
+
+  /* ── layout ── */
+  .shell { display: grid; grid-template-columns: 280px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100%; }
+  .shell > * { min-height: 0; }
+
+  /* ── rail (dark) ── */
+  .rail { position: relative; background: #101116; color: #e7e9ee; padding: 22px 22px 0; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; }
+  .rail canvas { position: absolute; inset: 0; z-index: -1; opacity: .9; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: -.03em; }
+  .brand img { width: 28px; height: 28px; }
+  .brand small { font-family: var(--mono); font-size: 10.5px; font-weight: 500; letter-spacing: .05em; color: #8b93a3; margin-left: 2px; }
+  .steps { list-style: none; display: grid; gap: 2px; margin-top: 38px; }
+  .steps li { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; font-size: 14.5px; color: #7d8494; transition: .25s; }
+  .steps li i { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #3a3e4a; flex: none; display: grid; place-items: center;
+                font-style: normal; font-family: var(--mono); font-size: 10px; color: #7d8494; transition: .25s; }
+  .steps li.active { color: #fff; background: rgba(255,255,255,.06); }
+  .steps li.active i { border-color: transparent; background: var(--signal); color: #fff; }
+  .steps li.done { color: #b8bdc8; }
+  .steps li.done i { border-color: #b8bdc8; background: #b8bdc8; color: #101116; font-size: 0; }
+  .steps li.done i::after { content: ""; width: 7px; height: 4px; border: 1.6px solid #101116; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px,-1px); }
+  .rail .crew { margin-top: auto; display: flex; justify-content: center; align-items: flex-end; gap: 4px; height: 150px; }
+  .rail .crew .mascot { width: 92px; }
+  .rail .foot { font-family: var(--mono); font-size: 11px; color: #626a7a; padding: 12px 0 16px; border-top: 1px solid rgba(255,255,255,.07); }
+
+  /* ── main ── */
+  .main { position: relative; display: flex; flex-direction: column; min-width: 0; }
+  .titlebar { height: 46px; display: flex; align-items: center; justify-content: flex-end; padding: 0 8px; flex: none; }
+  .winbtn { width: 40px; height: 32px; border: 0; background: transparent; color: var(--muted); font-size: 15px; cursor: pointer; border-radius: 8px; }
+  .winbtn:hover { background: rgba(22,22,27,.06); color: var(--ink); }
+  .winbtn.x:hover { background: #e5484d; color: #fff; }
+  .content { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 8px 48px 26px; }
+
+  .page { display: none; flex: 1; flex-direction: column; min-height: 0; }
+  .page.show { display: flex; animation: enter .45s cubic-bezier(.2,.8,.2,1); }
+  @keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+  .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--iris); box-shadow: 0 0 0 4px rgba(107,92,255,.14); }
+  h1 { font-weight: 500; font-size: 40px; line-height: 1.05; letter-spacing: -.045em; margin-bottom: 14px; }
+  h1 em { font-family: var(--serif); font-weight: 400; font-style: italic; letter-spacing: -.02em; }
+  h2 { font-weight: 500; font-size: 28px; letter-spacing: -.035em; margin-bottom: 8px; }
+  .lead { font-size: 16.5px; color: var(--muted); line-height: 1.55; max-width: 560px; }
+  .muted { color: var(--muted); }
+
+  .features { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 26px; max-width: 600px; }
+  .feat { display: flex; gap: 12px; padding: 14px; border-radius: 14px; background: var(--card); box-shadow: var(--hair); }
+  .feat span { width: 32px; height: 32px; border-radius: 10px; flex: none; display: grid; place-items: center; background: var(--paper-2); }
+  .feat svg { width: 17px; height: 17px; stroke: var(--ink); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .feat b { display: block; font-weight: 500; font-size: 14.5px; }
+  .feat small { color: var(--muted); font-size: 13px; }
+
+  .banner { margin-top: 18px; padding: 11px 14px; border-radius: 12px; font-size: 14px; line-height: 1.45; max-width: 600px;
+            background: var(--card); box-shadow: var(--hair); color: var(--ink-2); display: flex; gap: 10px; align-items: flex-start; }
+  .banner::before { content: ""; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--mint); flex: none; }
+  .banner.wait::before { background: var(--amber); animation: blink 1.2s infinite; }
+  .banner.err { background: #fff5f5; box-shadow: 0 0 0 1px rgba(229,72,77,.25); color: #9b2226; white-space: pre-wrap; }
+  .banner.err::before { background: var(--red); }
+  @keyframes blink { 50% { opacity: .3; } }
+
+  .eula { flex: 1; min-height: 0; overflow: auto; margin: 16px 0 12px; padding: 18px 20px; white-space: pre-wrap; border-radius: 14px;
+          background: var(--card); box-shadow: var(--hair); font-size: 13.5px; line-height: 1.6; color: var(--ink-2); user-select: text; }
+  ::-webkit-scrollbar { width: 10px; } ::-webkit-scrollbar-thumb { background: rgba(22,22,27,.15); border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
+
+  label.field { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 20px 0 7px; }
+  .row { display: flex; gap: 10px; }
+  input[type=text], input[type=password] { flex: 1; min-width: 0; height: 42px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--card);
+    box-shadow: var(--hair); color: var(--ink); font-family: var(--mono); font-size: 13px; outline: none; transition: box-shadow .2s; user-select: text; }
+  input:focus { box-shadow: 0 0 0 1.5px var(--iris), 0 0 0 5px rgba(107,92,255,.14); }
+  .space { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-top: 9px; gap: 12px; }
+  .space b { color: var(--ink); font-weight: 500; }
+  .space.bad b { color: var(--red); }
+  .meter { height: 4px; border-radius: 4px; background: var(--paper-2); margin-top: 7px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+  .meter i { display: block; height: 100%; background: var(--ink); border-radius: 4px; transition: width .4s; }
+
+  .checks { display: grid; gap: 0; margin-top: 12px; }
+  .check { display: flex; align-items: center; gap: 12px; padding: 8px 2px; cursor: pointer; font-size: 15px; color: var(--ink-2); }
+  .check input { display: none; }
+  .check .box { width: 20px; height: 20px; border-radius: 6px; flex: none; background: var(--card); box-shadow: var(--hair); display: grid; place-items: center; transition: .15s; }
+  .check input:checked + .box { background: var(--ink); box-shadow: none; }
+  .check input:checked + .box::after { content: ""; width: 9px; height: 5px; border: 1.8px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px,-1px); }
+  .check small { display: block; color: var(--faint); font-size: 12.5px; }
+  details { margin-top: 2px; }
+  summary { cursor: pointer; color: var(--muted); font-size: 13.5px; list-style: none; padding: 6px 0; }
+  summary::before { content: "＋ "; } details[open] summary::before { content: "－ "; }
+
+  .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; margin-top: 2px; }
+  .key label.field { display: flex; justify-content: space-between; margin-top: 16px; }
+  .key label.field a { font-family: var(--sans); text-transform: none; letter-spacing: 0; font-size: 12.5px; color: var(--iris); text-decoration: none; }
+  .key input { width: 100%; }
+  .key .why { font-size: 12.5px; color: var(--faint); margin-top: 6px; }
+  .note { margin-top: 18px; font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  .note svg { width: 15px; height: 15px; flex: none; stroke: var(--muted); fill: none; stroke-width: 1.7; }
+
+  /* install progress */
+  .progress-wrap { flex: 1; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 36px; align-items: center; }
+  .dial { position: relative; width: 200px; height: 200px; }
+  .dial svg.ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .dial .track { stroke: var(--paper-2); }
+  .dial .bar { stroke: url(#sig); stroke-linecap: round; transition: stroke-dashoffset .35s ease; }
+  .dial .pct { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .dial .pct b { font-size: 44px; font-weight: 500; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .dial .pct b small { font-size: 18px; color: var(--muted); }
+  .dial .pct span { font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; color: var(--faint); }
+  .phase { font-size: 20px; font-weight: 500; letter-spacing: -.02em; margin-bottom: 4px; }
+  .detail { font-size: 14px; color: var(--muted); min-height: 21px; font-variant-numeric: tabular-nums; }
+  .log { margin-top: 18px; height: 170px; overflow: auto; padding: 12px 14px; border-radius: 14px; background: #101116; font-family: var(--mono);
+         font-size: 11.5px; line-height: 1.65; color: #9aa1af; user-select: text; overflow-wrap: anywhere; }
+  .log div::before { content: "› "; color: var(--cyan); }
+
+  .done-mark { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 22px; background: var(--ink);
+               box-shadow: 0 12px 30px -10px rgba(107,92,255,.6); }
+  .done-mark svg { width: 34px; stroke: #fff; stroke-dasharray: 60; stroke-dashoffset: 60; animation: draw .7s .2s forwards; }
+  .page.fail .done-mark { background: var(--red); box-shadow: 0 12px 30px -10px rgba(229,72,77,.6); }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  /* actions */
+  .actions { display: flex; align-items: center; gap: 10px; padding-top: 18px; margin-top: auto; }
+  .actions .spacer { flex: 1; }
+  .btn { height: 44px; padding: 0 22px; border-radius: 999px; border: 0; cursor: pointer; font-family: var(--sans); font-size: 14.5px; font-weight: 500;
+         letter-spacing: -.01em; background: var(--card); color: var(--ink); box-shadow: var(--hair); transition: transform .15s, box-shadow .2s, background .2s; }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); }
+  .btn.primary { background: var(--ink); color: #fff; min-width: 140px;
+                 box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 1px 2px rgba(22,22,27,.3), 0 6px 18px -6px rgba(22,22,27,.5); }
+  .btn.primary:hover:not(:disabled) { box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 10px 26px -8px rgba(107,92,255,.6); }
+  .btn.danger { background: var(--red); color: #fff; box-shadow: 0 6px 18px -6px rgba(229,72,77,.6); }
+  .btn.link { background: transparent; box-shadow: none; color: var(--muted); }
+  .btn.link:hover { color: var(--ink); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="rail pywebview-drag-region">
+    <canvas id="matrix" aria-hidden="true"></canvas>
+    <div class="brand"><img src="logo.svg" alt="">CantoWork<small id="tb-ver"></small></div>
+    <ul class="steps" id="steps"></ul>
+    <div class="crew" aria-hidden="true">
+      <div class="mascot" id="rail-mascot" data-mascot="echo" data-pose="wave"></div>
+    </div>
+    <div class="foot" id="rail-foot">Setup</div>
+  </aside>
+
+  <main class="main">
+    <div class="titlebar pywebview-drag-region">
+      <button class="winbtn" title="Minimize" onclick="api('minimize')">&#8212;</button>
+      <button class="winbtn x" title="Close" onclick="requestClose()">&#10005;</button>
+    </div>
+
+    <div class="content">
+      <!-- WELCOME -->
+      <section class="page" data-page="welcome">
+        <span class="eyebrow">Welcome</span>
+        <h1 id="w-title">Let's get CantoWork<br>onto your <em>desktop</em></h1>
+        <p class="lead" id="w-lead">Setup downloads the app, installs it for your Windows account and adds a shortcut. No admin rights needed.</p>
+        <div class="features">
+          <div class="feat"><span><svg viewBox="0 0 20 20"><path d="M10 3v14M6 6v8M14 6v8M2.5 9v2M17.5 9v2"/></svg></span><div><b>Voice &amp; vision</b><small>Talk to it, show it your screen</small></div></div>
+          <div class="feat"><span><svg viewBox="0 0 20 20"><path d="M4 3l11 6-5 1.2L8 16z"/></svg></span><div><b>Computer control</b><small>Apps, files and browser</small></div></div>
+          <div class="feat"><span><svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="2"/><circle cx="7.5" cy="8.5" r="1.5"/><path d="M17.5 13l-4-4-7 7"/></svg></span><div><b>Creative studio</b><small>Images, video and more</small></div></div>
+          <div class="feat"><span><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/></svg></span><div><b>Routines</b><small>Work that runs on a schedule</small></div></div>
+        </div>
+        <div class="banner wait" id="w-status">Contacting the release server…</div>
+        <div class="actions">
+          <span class="spacer"></span>
+          <button class="btn hidden" id="w-retry" onclick="loadManifest()">Retry</button>
+          <button class="btn primary" id="w-next" disabled onclick="go('license')">Get started</button>
+        </div>
+      </section>
+
+      <!-- LICENSE -->
+      <section class="page" data-page="license">
+        <span class="eyebrow">Step 2 of 5</span>
+        <h2>License agreement</h2>
+        <p class="muted">Please read the terms before installing.</p>
+        <div class="eula" id="eula"></div>
+        <label class="check"><input type="checkbox" id="accept" onchange="$('#l-next').disabled=!this.checked"><span class="box"></span>I accept the license agreement</label>
+        <div class="actions">
+          <button class="btn" onclick="go('welcome')">Back</button><span class="spacer"></span>
+          <button class="btn primary" id="l-next" disabled onclick="go('destination')">Continue</button>
+        </div>
+      </section>
+
+      <!-- DESTINATION -->
+      <section class="page" data-page="destination">
+        <span class="eyebrow">Step 3 of 5</span>
+        <h2>Choose where to install</h2>
+        <p class="muted">CantoWork installs for your account only. Your accounts, memory and keys live separately, so updates never touch them.</p>
+        <label class="field">Install folder</label>
+        <div class="row">
+          <input type="text" id="dir" spellcheck="false" oninput="checkDirSoon()">
+          <button class="btn" onclick="browse('dir')">Browse…</button>
+        </div>
+        <div class="space" id="space"><span id="space-need"></span><span id="space-free"></span></div>
+        <div class="meter"><i id="space-bar" style="width:0"></i></div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="opt-desktop" checked><span class="box"></span>Create a desktop shortcut</label>
+          <label class="check"><input type="checkbox" id="opt-start" checked><span class="box"></span>Add to the Start menu</label>
+          <label class="check"><input type="checkbox" id="opt-auto"><span class="box"></span><span>Open CantoWork when I sign in<small>Keeps your assistant ready the moment Windows starts.</small></span></label>
+        </div>
+        <details>
+          <summary>Advanced: data folder</summary>
+          <div class="row" style="margin-top:6px">
+            <input type="text" id="data-root" spellcheck="false">
+            <button class="btn" onclick="browse('data-root')">Browse…</button>
+          </div>
+        </details>
+        <div class="actions">
+          <button class="btn" onclick="go('license')">Back</button><span class="spacer"></span>
+          <button class="btn primary" id="d-next" onclick="go('keys')">Continue</button>
+        </div>
+      </section>
+
+      <!-- KEYS -->
+      <section class="page" data-page="keys">
+        <span class="eyebrow">Step 4 of 5 · optional</span>
+        <h2>Connect an AI brain</h2>
+        <p class="muted" id="k-lead">Paste keys for the providers you use, or skip and add them later from the Providers page.</p>
+        <div class="keys" id="keys"></div>
+        <p class="note"><svg viewBox="0 0 20 20"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6a3 3 0 0 1 6 0v3"/></svg>Keys are stored only on this PC, in your CantoWork data folder.</p>
+        <div class="actions">
+          <button class="btn" onclick="go('destination')">Back</button><span class="spacer"></span>
+          <button class="btn link" onclick="clearKeys(); startInstall()">Skip for now</button>
+          <button class="btn primary" id="install-btn" onclick="startInstall()">Install</button>
+        </div>
+      </section>
+
+      <!-- INSTALLING -->
+      <section class="page" data-page="install">
+        <span class="eyebrow" id="i-kicker">Step 5 of 5</span>
+        <div class="progress-wrap">
+          <div class="dial">
+            <svg class="ring" viewBox="0 0 200 200">
+              <defs><linearGradient id="sig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b5cff"/><stop offset=".5" stop-color="#4f8bff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+              <circle class="track" cx="100" cy="100" r="86" fill="none" stroke-width="10"/>
+              <circle class="bar" id="dial-bar" cx="100" cy="100" r="86" fill="none" stroke-width="10" stroke-dasharray="540.4" stroke-dashoffset="540.4"/>
+            </svg>
+            <div class="pct"><b id="pct">0<small>%</small></b><span>COMPLETE</span></div>
+          </div>
+          <div>
+            <div class="phase" id="phase">Preparing</div>
+            <div class="detail" id="detail">Getting things ready…</div>
+            <div class="log" id="log"></div>
+          </div>
+        </div>
+        <div class="actions">
+          <span class="spacer"></span>
+          <button class="btn" id="cancel-btn" onclick="cancelInstall()">Cancel</button>
+        </div>
+      </section>
+
+      <!-- DONE -->
+      <section class="page" data-page="done">
+        <div class="done-mark"><svg viewBox="0 0 40 30" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l10 10L36 4"/></svg></div>
+        <span class="eyebrow" id="done-kicker">All set</span>
+        <h1 id="done-title">CantoWork is <em>ready</em>.</h1>
+        <p class="lead" id="done-lead">Open it any time from your desktop or Start menu.</p>
+        <label class="check" id="launch-row" style="margin-top:22px"><input type="checkbox" id="launch-now" checked><span class="box"></span>Launch CantoWork now</label>
+        <div class="actions">
+          <span class="spacer"></span>
+          <button class="btn primary" onclick="finish()">Finish</button>
+        </div>
+      </section>
+
+      <!-- ERROR -->
+      <section class="page fail" data-page="error">
+        <div class="done-mark"><svg viewBox="0 0 40 40" fill="none" stroke-width="4" stroke-linecap="round" style="stroke:#fff"><path d="M12 12l16 16M28 12L12 28"/></svg></div>
+        <span class="eyebrow">Setup interrupted</span>
+        <h2 id="err-title">Something went wrong</h2>
+        <div class="banner err" id="err-msg"></div>
+        <p class="muted" style="margin-top:14px;font-size:14px">Your PC wasn't left half-installed — you can safely try again. <a onclick="api('open_log')">Open the setup log</a></p>
+        <div class="actions">
+          <button class="btn" onclick="api('close')">Close</button><span class="spacer"></span>
+          <button class="btn primary" onclick="retry()">Try again</button>
+        </div>
+      </section>
+
+      <!-- UNINSTALL -->
+      <section class="page" data-page="uninstall">
+        <span class="eyebrow">Uninstall</span>
+        <h1>Remove CantoWork?</h1>
+        <p class="lead" id="u-lead">This removes the CantoWork app, its shortcuts and its Apps &amp; features entry.</p>
+        <label class="check" style="margin-top:22px"><input type="checkbox" id="u-data"><span class="box"></span><span>Also delete my CantoWork data<small id="u-data-path">Accounts, memory, API keys and generated files. This can't be undone.</small></span></label>
+        <div class="actions">
+          <button class="btn" onclick="api('close')">Keep CantoWork</button><span class="spacer"></span>
+          <button class="btn danger" onclick="startUninstall()">Uninstall</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const KEYS = [
+  { id: "GOOGLE_GEMINI_API_KEY", name: "Google Gemini", why: "Voice, vision and memory", url: "https://aistudio.google.com/apikey" },
+  { id: "OPENROUTER_API_KEY",    name: "OpenRouter",    why: "Main reasoning models",    url: "https://openrouter.ai/keys" },
+  { id: "NVIDIA_NIM_API_KEY",    name: "NVIDIA NIM",    why: "Free fallback models",     url: "https://build.nvidia.com" },
+  { id: "TAVILY_API_KEY",        name: "Tavily",        why: "Live web research",        url: "https://app.tavily.com" },
+];
+const INSTALL_STEPS = [["welcome","Welcome"],["license","License"],["destination","Location"],["keys","AI providers"],["install","Install"],["done","Ready"]];
+const UNINSTALL_STEPS = [["uninstall","Confirm"],["install","Remove"],["done","Done"]];
+const MASCOT_FOR = { welcome: ["echo","wave"], license: ["pixel","think"], destination: ["pixel","idle"], keys: ["echo","think"],
+                     install: ["echo","type"], done: ["tempo","idle"], error: ["pixel","think"], uninstall: ["echo","idle"] };
+const PHASES = {  // engine phase → [label, start, span] of the overall dial
+  download: ["Downloading CantoWork", .02, .68], verify: ["Verifying the download", .70, .06],
+  install: ["Installing", .76, .20], configure: ["Saving your settings", .96, .03], done: ["Finishing up", 1, 0],
+};
+let S = { state: null, manifest: null, page: null, installDir: null, mode: "install", busy: false };
+
+// ── bridge (pywebview in the real app; ?mock for browser previews) ──
+const MOCK = new URLSearchParams(location.search).has("mock");
+function api(name, ...args) {
+  if (MOCK) return Mock[name] ? Promise.resolve(Mock[name](...args)) : Promise.resolve(null);
+  return window.pywebview.api[name](...args);
+}
+
+window.Setup = {
+  onProgress(phase, frac, detail) {
+    const p = PHASES[phase] || [phase, 0, 0];
+    setDial(p[1] + p[2] * frac);
+    $("#phase").textContent = p[0];
+    if (detail) $("#detail").textContent = detail;
+    if (phase !== "download") $("#cancel-btn").disabled = true;
+  },
+  onLog(line) {
+    const el = document.createElement("div"); el.textContent = line;
+    $("#log").appendChild(el); $("#log").scrollTop = 1e9;
+  },
+  onDone(info) {
+    S.busy = false;
+    S.installDir = info.dir; setDial(1);
+    setTimeout(() => go("done"), 450);
+  },
+  onError(msg, cancelled) {
+    S.busy = false;
+    if (cancelled) { go(S.mode === "install" ? "keys" : "uninstall"); return; }
+    $("#err-msg").textContent = msg; go("error");
+  },
+};
+
+function setDial(f) {
+  f = Math.max(0, Math.min(1, f));
+  $("#dial-bar").style.strokeDashoffset = 540.4 * (1 - f);
+  $("#pct").innerHTML = Math.floor(f * 100) + "<small>%</small>";
+}
+
+function setMascot(page) {
+  const m = MASCOT_FOR[page]; const el = $("#rail-mascot");
+  if (!m || !window.CantoCrew || (el.dataset.mascot === m[0] && el.dataset.pose === m[1])) return;
+  el.dataset.mascot = m[0]; el.dataset.pose = m[1]; CantoCrew.render(el);
+}
+
+function go(page) {
+  S.page = page;
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("show", p.dataset.page === page));
+  const steps = S.mode === "install" ? INSTALL_STEPS : UNINSTALL_STEPS;
+  const idx = steps.findIndex(s => s[0] === page);
+  document.querySelectorAll("#steps li").forEach((li, i) => {
+    li.classList.toggle("active", i === idx);
+    li.classList.toggle("done", idx >= 0 && i < idx);
+  });
+  setMascot(page);
+  if (page === "destination") checkDir();
+}
+
+function renderSteps() {
+  const steps = S.mode === "install" ? INSTALL_STEPS : UNINSTALL_STEPS;
+  $("#steps").innerHTML = steps.map((s, i) => `<li><i>${i + 1}</i>${s[1]}</li>`).join("");
+}
+
+const fmt = (n) => !n ? "—" : n >= 1073741824 ? (n / 1073741824).toFixed(1) + " GB" : (n / 1048576).toFixed(0) + " MB";
+
+async function loadManifest() {
+  $("#w-status").className = "banner wait"; $("#w-status").textContent = "Contacting the release server…";
+  $("#w-retry").classList.add("hidden"); $("#w-next").disabled = true;
+  const m = await api("fetch_manifest");
+  if (!m.ok) {
+    $("#w-status").className = "banner err";
+    $("#w-status").textContent = m.error + "\nCheck your internet connection and try again.";
+    $("#w-retry").classList.remove("hidden");
+    return;
+  }
+  S.manifest = m;
+  const ex = S.state.existing;
+  let msg = `CantoWork ${m.version} · ${fmt(m.size)} download · ${fmt(m.installed_size)} on disk`;
+  if (m.offline) msg += " · offline package";
+  if (ex && ex.version) msg = (ex.version === m.version ? `CantoWork ${ex.version} is already installed — setup will repair it. ` : `CantoWork ${ex.version} is installed — setup will update it to ${m.version}. `) + "Your data and keys are kept.";
+  $("#w-status").className = "banner"; $("#w-status").textContent = msg;
+  $("#w-next").disabled = false;
+  $("#rail-foot").textContent = `Release ${m.version} · ${S.state.platform}`;
+}
+
+let dirTimer;
+function checkDirSoon() { clearTimeout(dirTimer); dirTimer = setTimeout(checkDir, 300); }
+async function checkDir() {
+  const r = await api("check_dir", $("#dir").value);
+  const sp = $("#space");
+  if (!r.ok) { sp.className = "space bad"; $("#space-need").innerHTML = `<b>${r.error}</b>`; $("#space-free").textContent = ""; $("#d-next").disabled = true; return; }
+  sp.className = "space" + (r.enough ? "" : " bad");
+  $("#space-need").innerHTML = `Installs to <b>${r.dir}</b>`;
+  $("#space-free").innerHTML = `Needs <b>${fmt(r.need)}</b> · ${fmt(r.free)} free`;
+  $("#space-bar").style.width = r.free ? Math.max(2, Math.min(100, (r.need / r.free) * 100)) + "%" : "0";
+  $("#space-bar").style.background = r.enough ? "" : "var(--red)";
+  $("#d-next").disabled = !r.enough;
+}
+
+async function browse(id) {
+  const p = await api("browse_folder", $("#" + id).value);
+  if (p) { $("#" + id).value = p; if (id === "dir") checkDir(); }
+}
+
+function renderKeys() {
+  $("#keys").innerHTML = KEYS.map(k => `
+    <div class="key">
+      <label class="field">${k.name} <a onclick="api('open_url','${k.url}')">Get a key ↗</a></label>
+      <input type="password" id="key-${k.id}" placeholder="Paste key" spellcheck="false" autocomplete="off">
+      <div class="why">${k.why}</div>
+    </div>`).join("");
+}
+function clearKeys() { KEYS.forEach(k => $("#key-" + k.id).value = ""); }
+
+async function startInstall() {
+  const keys = {}; KEYS.forEach(k => { const v = $("#key-" + k.id).value.trim(); if (v) keys[k.id] = v; });
+  $("#log").innerHTML = ""; setDial(0); $("#cancel-btn").disabled = false;
+  $("#phase").textContent = "Preparing"; $("#detail").textContent = "Getting things ready…";
+  go("install"); S.busy = true;
+  const r = await api("start_install", {
+    dir: $("#dir").value, data_root: $("#data-root").value,
+    desktop: $("#opt-desktop").checked, start_menu: $("#opt-start").checked, autostart: $("#opt-auto").checked, keys,
+  });
+  if (!r.ok) Setup.onError(r.error, false);
+}
+
+function cancelInstall() { $("#detail").textContent = "Cancelling…"; api("cancel_install"); }
+
+async function startUninstall() {
+  $("#i-kicker").textContent = "Uninstalling"; $("#cancel-btn").classList.add("hidden");
+  $("#log").innerHTML = ""; setDial(.15); $("#phase").textContent = "Removing CantoWork"; $("#detail").textContent = "Closing the app and removing files…";
+  go("install"); S.busy = true;
+  await api("start_uninstall", $("#u-data").checked);
+}
+
+function retry() { go(S.mode === "install" ? (S.manifest ? "destination" : "welcome") : "uninstall"); if (!S.manifest && S.mode === "install") loadManifest(); }
+
+async function finish() {
+  if (S.mode === "install" && $("#launch-now").checked) await api("launch", S.installDir);
+  api("close");
+}
+
+function requestClose() {
+  if (S.busy && !confirm("Setup is still running. Cancel and close?")) return;
+  api("close");
+}
+
+// subtle dot matrix in the rail
+(function matrix() {
+  const c = $("#matrix"), ctx = c.getContext("2d"); let t0 = performance.now();
+  function size() { c.width = c.offsetWidth * 2; c.height = c.offsetHeight * 2; ctx.setTransform(2, 0, 0, 2, 0, 0); }
+  function frame(now) {
+    const t = (now - t0) / 1000, w = c.offsetWidth, h = c.offsetHeight, g = 20;
+    ctx.clearRect(0, 0, w, h);
+    for (let y = 10; y < h; y += g) for (let x = 10; x < w; x += g) {
+      const wave = Math.sin(x * .02 + y * .015 - t * .8) * .5 + .5;
+      const fade = Math.max(0, 1 - y / (h * .75));
+      ctx.fillStyle = `rgba(255,255,255,${(.04 + wave * .07) * fade})`;
+      ctx.beginPath(); ctx.arc(x, y, .9 + wave * .7, 0, 6.283); ctx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  size(); addEventListener("resize", size); requestAnimationFrame(frame);
+})();
+
+async function boot() {
+  S.state = await api("get_state");
+  S.mode = S.state.mode;
+  $("#tb-ver").textContent = "v" + S.state.installer_version;
+  renderSteps();
+  if (S.mode === "uninstall") {
+    document.title = "Uninstall CantoWork";
+    $("#u-data-path").textContent = `Accounts, memory, API keys and generated files in ${S.state.data_root}. This can't be undone.`;
+    $("#done-kicker").textContent = "Uninstalled"; $("#done-title").innerHTML = "CantoWork has been <em>removed</em>.";
+    $("#done-lead").textContent = "Thanks for trying CantoWork. You can reinstall any time from the website.";
+    $("#launch-row").classList.add("hidden");
+    go("uninstall"); return;
+  }
+  $("#eula").textContent = S.state.eula || "License text unavailable.";
+  $("#dir").value = S.state.default_dir; $("#data-root").value = S.state.data_root;
+  if (String(S.state.platform || "").startsWith("mac")) {
+    // macOS: the app goes into Applications; there is no Start menu or desktop shortcut,
+    // and the app always keeps its data in ~/Library/Application Support/CantoWork.
+    $("#w-lead").textContent = "Setup downloads CantoWork and puts it in your Applications folder. No password needed.";
+    ["#opt-desktop", "#opt-start", "#opt-auto"].forEach((id) => { const el = $(id); el.checked = false; el.closest("label").style.display = "none"; });
+    const adv = $("#data-root").closest("details"); if (adv) adv.style.display = "none";
+    const dl = document.querySelector('[data-page="destination"] .field'); if (dl) dl.textContent = "Install into";
+    $("#done-lead").textContent = "Open it any time from Applications, Launchpad or Spotlight.";
+  }
+  if (S.state.existing) { $("#w-title").innerHTML = "Update <em>CantoWork</em>"; $("#install-btn").textContent = "Update"; $("#k-lead").textContent += " Keys you already saved are kept."; }
+  renderKeys();
+  go("welcome");
+  loadManifest();
+}
+
+// Browser preview stand-in for the Python bridge (open setup.html?mock).
+const Mock = {
+  get_state: () => ({ mode: new URLSearchParams(location.search).get("mode") || "install", installer_version: "1.0.0", platform: "win-x64",
+    default_dir: "C:\\Users\\you\\AppData\\Local\\Programs\\CantoWork", data_root: "C:\\Users\\you\\AppData\\Roaming\\CantoWork", existing: null,
+    eula: "CANTOWORK END USER LICENSE AGREEMENT\n\n(preview)" }),
+  fetch_manifest: () => ({ ok: true, version: "1.0.0", size: 348e6, installed_size: 891e6 }),
+  check_dir: (d) => ({ ok: true, dir: d, free: 87e9, need: 1.5e9, enough: true }),
+  start_install: () => { let f = 0; const t = setInterval(() => { f += .02; Setup.onProgress("download", f, `${(f*332).toFixed(0)} MB of 332 MB · 18.4 MB/s`); if (f > .4) { clearInterval(t); Setup.onLog("Downloading CantoWork-app-win-x64-1.0.0.zip"); } }, 60); return { ok: true }; },
+};
+
+if (MOCK) addEventListener("DOMContentLoaded", boot); else window.addEventListener("pywebviewready", boot);
+</script>
+</body>
+</html>

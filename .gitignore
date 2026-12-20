@@ -1,0 +1,57 @@
+# Secrets and local account data
+.env
+.env.*
+!.env.example
+credentials*.json
+*token*.json
+*.pem
+*.key
+.aws/
+data/
+users/
+logs/
+_reminders/
+reminders.json
+
+# Python environments and caches
+__pycache__/
+*.py[cod]
+.venv*/
+venv/
+env/
+/Lib/
+/Include/
+/Scripts/
+/pyvenv.cfg
+*.egg-info/
+.pytest_cache/
+
+# Dependencies and generated builds
+node_modules/
+build/
+dist/
+out/
+.next/
+*.log
+*.tmp
+_edgeprof/
+scratch/
+CantoWork_trash/
+Archives/
+generated_images/
+Audio/
+Documents/
+Images/
+Presentations/
+Spreadsheets/
+Videos/
+Others/
+website-previews/
+
+# Local editor state
+.vscode/
+.idea/
+.kilo/
+.freebuff/
+.DS_Store
+Thumbs.db

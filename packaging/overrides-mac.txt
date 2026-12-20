@@ -1,0 +1,10 @@
+# Version overrides for the macOS build (uv pip install --override).
+# Mirrors the Windows release environment, which runs these newer versions even
+# though browser-use / litellm pin older ones (pip would refuse to resolve).
+click==8.5.0
+posthog==7.39.2
+openai==2.16.0
+# neonize 0.12 (current whatsmeow; older ones get a 405) is generated for protobuf 7.
+# mem0ai caps protobuf <7 and browser-use pins google-api-core 2.29, neither needs it.
+protobuf==7.36.2
+google-api-core==2.44.0

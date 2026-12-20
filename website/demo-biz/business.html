@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business Builder — live demo</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<script>
+  /* website demo: theme comes from the page that embeds it */
+  (function () { var m = /[?&]theme=(dark|light)/.exec(location.search); if (m) try { localStorage.setItem("cw:biz:theme", m[1] === "dark" ? "night" : "paper"); } catch (e) {} })();
+</script>
+<script>
+  (function () {
+    var t = "night", dark = { night: 1, aurora: 1, dusk: 1 };
+    try { t = localStorage.getItem("cw:biz:theme") || "night"; } catch (e) {}
+    document.documentElement.setAttribute("data-theme", dark[t] ? "dark" : "light");
+    document.documentElement.dataset.bizTheme = t;
+  })();
+</script>
+<link rel="stylesheet" href="canto-ui.css?v=2">
+<link rel="stylesheet" href="canto-glass.css?v=4">
+<link rel="stylesheet" href="biz/biz.css?v=49">
+<script src="canto-md.js?v=2"></script>
+<script src="crew.js?v=2"></script>
+<script src="pixel-crew.js?v=1"></script><!-- pixel-preview -->
+</head>
+<body>
+<canvas id="bz-bg" aria-hidden="true"></canvas>
+<div class="bz" id="bz">
+
+  <!-- ═══ TOP BAR ═══ -->
+  <header class="bz-top">
+    <nav class="products" aria-label="Switch product">
+      <a class="product" href="app.html#/" title="CantoWork — Your AI coworker" aria-label="CantoWork"><img src="logo.svg" alt=""></a>
+      <a class="product" href="cantocode.html" title="CantoCode — Build, debug and ship with a coding agent" aria-label="CantoCode"><img src="cantocode-mark.svg" alt=""></a>
+      <a class="product on" href="business.html" title="Business Builder — Canto, your AI employee" aria-label="Business Builder" aria-current="page"><span class="glyph" data-i="briefcase"></span><span class="name">Business</span></a>
+    </nav>
+    <span class="top-sep"></span>
+    <button class="biz-switch" id="biz-switch" aria-haspopup="menu" title="Switch business">
+      <span class="biz-logo" id="biz-logo">B</span>
+      <b id="biz-name">Business Builder</b>
+      <span data-i="chevDown" class="sm"></span>
+    </button>
+    <nav class="bz-tabs hidden" id="bz-tabs" role="tablist">
+      <button class="on" data-tab="home" role="tab"><span data-i="home"></span><span class="lbl">Home</span></button>
+      <button data-tab="build" role="tab"><span data-i="box"></span><span class="lbl">Build</span></button>
+    </nav>
+    <a class="site-pill hidden" id="site-pill" target="_blank" rel="noopener"><span class="dot"></span><span id="site-pill-txt"></span><span data-i="arrowUpRight" class="sm"></span></a>
+    <span class="flex"></span>
+    <div class="top-actions">
+      <button class="model-btn hidden" id="btn-model" title="Choose the AI model Canto uses" aria-haspopup="dialog"><span data-i="cpu" class="sm"></span><span id="model-name">Auto</span><span data-i="chevDown" class="sm"></span></button>
+      <button class="ib" id="btn-theme" title="Workspace theme" aria-haspopup="dialog"><span data-i="palette"></span></button>
+      <span class="hidden" id="biz-actions">
+        <button class="ib" id="btn-bell" title="Notifications"><span data-i="bell"></span><i class="badge hidden" id="bell-badge"></i></button>
+        <span class="top-sep"></span>
+        <button class="top-link" id="btn-approvals" title="Things waiting for your OK"><span data-i="inbox"></span><span class="lbl">Approvals</span><i class="count hidden" id="appr-count"></i></button>
+      </span>
+    </div>
+  </header>
+
+  <!-- ═══ ONBOARDING ═══ -->
+  <main class="view" id="view-onboard"></main>
+
+  <!-- ═══ HOME ═══ -->
+  <main class="view" id="view-home">
+    <div class="preview-note hidden" id="preview-note"></div>
+    <section class="stage">
+      <div class="screen" id="screen" aria-label="Canto's screen">
+        <div class="screen-bar">
+          <button class="sb-help" id="sb-help"><span class="av-mini" data-canto></span>Ask Canto</button>
+          <span class="sb-note hidden" id="sb-note"></span>
+          <span class="sb-now" id="sb-now"></span>
+          <span class="flex"></span>
+          <span class="sb-clock" id="sb-clock"></span>
+        </div>
+        <div class="desk" id="desk">
+          <div class="desk-idle" id="desk-idle"></div>
+          <div class="desk-widget hidden" id="desk-widget"></div>
+          <div class="desk-sugg hidden" id="desk-sugg"></div>
+        </div>
+        <div class="dock-wrap"><div class="dock" id="dock" role="toolbar" aria-label="Canto's apps"></div></div>
+        <div class="cursors" id="cursors" aria-hidden="true"></div>
+      </div>
+      <aside class="rail" id="rail" aria-label="Canto"></aside>
+    </section>
+    <section class="cards" id="cards"></section>
+  </main>
+
+  <!-- ═══ BUILD (the website board, full size) ═══ -->
+  <main class="view" id="view-build"></main>
+
+  <button class="msg-canto hidden" id="btn-chat" title="Message Canto"><span class="av" data-canto></span><span>Message Canto</span></button>
+  <aside class="drawer" id="chat" aria-label="Chat with Canto" aria-hidden="true"></aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</div>
+
+<script src="biz/themes.js?v=48"></script>
+<script src="biz/icons.js?v=48"></script>
+<script src="biz/core.js?v=48"></script>
+<script src="biz/workspace.js?v=49"></script>
+<script src="biz/apps/base.js?v=48"></script>
+<script src="biz/apps/research.js?v=48"></script>
+<script src="biz/apps/browser.js?v=48"></script>
+<script src="biz/apps/leads.js?v=48"></script>
+<script src="biz/apps/calls.js?v=48"></script>
+<script src="biz/apps/mail.js?v=48"></script>
+<script src="biz/apps/social.js?v=48"></script>
+<script src="biz/apps/build.js?v=48"></script>
+<script src="biz/apps/ads.js?v=48"></script>
+<script src="biz/apps/messages.js?v=48"></script>
+<script src="biz/apps/media.js?v=48"></script>
+<script src="biz/apps/docs.js?v=48"></script>
+<script src="biz/apps/schedule.js?v=48"></script>
+<script src="biz/apps/library.js?v=48"></script>
+<script src="biz/apps/settings.js?v=49"></script>
+<script src="biz/apps/approvals.js?v=48"></script>
+<script src="biz/rail.js?v=48"></script>
+<script src="biz/cards.js?v=48"></script>
+<script src="biz/chat.js?v=48"></script>
+<script src="biz/onboarding.js?v=48"></script>
+<script src="biz/main.js?v=48"></script>
+</body>
+</html>

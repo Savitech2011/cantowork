@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CantoWork — Connectors</title>
+<link rel="stylesheet" href="canto-ui.css?v=2">
+<style>
+  /* ═══ Connectors — integrations page ═══ */
+  .cn-wrap { width: min(1040px, 100%); margin: 0 auto; flex: 1; min-height: 0; overflow-y: auto; padding: 2px 4px 24px; }
+  .cn-hero { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 22px; }
+  .cn-hero h2 { font-size: 24px; font-weight: 600; letter-spacing: -0.03em; }
+  .cn-hero p { color: var(--muted); margin-top: 2px; max-width: 600px; }
+  .cn-hero .hud-btn { margin-left: auto; }
+  .sec-label { display: flex; align-items: baseline; gap: 10px; margin: 6px 2px 12px; }
+  .sec-label b { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .sec-label span { font-size: 13px; color: var(--muted); }
+  .sec-label:not(:first-child) { margin-top: 28px; }
+  .cards { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-items: start; }
+  .card { display: flex; flex-direction: column; padding: 18px; transition: box-shadow 0.2s, transform 0.2s var(--ease); }
+  .card:hover { transform: translateY(-1px); }
+  .card.on { box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35), var(--shadow-card); }
+  .c-head { display: flex; align-items: center; gap: 12px; }
+  .c-logo { width: 42px; height: 42px; border-radius: 12px; flex: none; display: grid; place-items: center; font-size: 20px;
+    background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); }
+  .c-logo img { width: 24px; height: 24px; display: block; }
+  .c-logo svg { width: 20px; height: 20px; color: var(--muted); }
+  .c-title { flex: 1; min-width: 0; }
+  .c-title h3 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .c-acct { display: block; font-size: 12.5px; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .c-status { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; flex: none;
+    font-size: 12px; font-weight: 500; background: var(--paper-2); color: var(--muted); }
+  .card.on .c-status { background: var(--mint-soft); color: #0b8a63; }
+  .card.pend .c-status { background: var(--amber-soft); color: #9a6200; }
+  .card.err .c-status { background: var(--danger-soft); color: var(--danger); }
+  [data-theme="dark"] .card.on .c-status { color: #34d399; } [data-theme="dark"] .card.pend .c-status { color: #f5c46a; }
+  .c-detail { margin-top: 12px; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+  .c-err { margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-size: 12.5px; line-height: 1.5; color: var(--danger); background: var(--danger-soft); }
+  .c-hint { margin-top: 8px; font-size: 12px; color: var(--faint); line-height: 1.5; }
+  .c-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .c-actions .hud-btn { height: 32px; padding: 0 14px; font-size: 13px; }
+  .tok-row { display: flex; gap: 8px; margin-top: 12px; }
+  .tok-row .hud-input { flex: 1; min-width: 0; height: 34px; font-size: 13px; }
+  .tok-row .hud-btn { height: 34px; background: var(--card); color: var(--ink); box-shadow: var(--shadow-hair); }
+  .qr-wrap { margin-top: 14px; padding: 16px; border-radius: 14px; background: var(--paper-2); text-align: center; }
+  .qr-wrap img { display: block; width: 168px; height: 168px; margin: 0 auto; image-rendering: pixelated; border-radius: 12px; background: #fff; padding: 8px; box-shadow: var(--shadow-hair); }
+  .qr-cap { margin-top: 12px; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .qr-steps { display: inline-block; margin-top: 6px; text-align: left; font-size: 12.5px; line-height: 1.7; color: var(--muted); padding-left: 18px; }
+  .who { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--paper-2); }
+  .who-h { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+  .who-sub { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+  .who-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; }
+  .who-row span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .who-row .hud-btn { height: 28px; padding: 0 12px; font-size: 12.5px; }
+  .who-row.ask span { color: var(--ink); }
+  .tok-row + .tok-row { margin-top: 8px; }
+  .setup { margin-top: 14px; border-radius: 12px; background: var(--paper-2); }
+  .setup > summary { cursor: pointer; list-style: none; padding: 11px 14px; font-size: 13px; font-weight: 600; color: var(--ink);
+    display: flex; align-items: center; gap: 8px; }
+  .setup > summary::-webkit-details-marker { display: none; }
+  .setup > summary::after { content: ""; margin-left: auto; width: 7px; height: 7px; border-right: 1.5px solid var(--muted);
+    border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); transition: transform 0.2s var(--ease); }
+  .setup[open] > summary::after { transform: rotate(-135deg); }
+  .setup ol { margin: 0; padding: 0 14px 4px 32px; font-size: 12.5px; line-height: 1.65; color: var(--muted); }
+  .setup ol li { margin-bottom: 4px; } .setup ol b { color: var(--ink); font-weight: 600; }
+  .setup a { color: var(--accent, #4f6bff); }
+  .mf { position: relative; margin: 6px 14px 14px; }
+  .mf pre { margin: 0; max-height: 150px; overflow: auto; padding: 10px 12px; border-radius: 10px; background: var(--card);
+    box-shadow: var(--shadow-hair); font: 11.5px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--ink); }
+  .mf .hud-btn { position: absolute; top: 6px; right: 6px; height: 26px; padding: 0 10px; font-size: 12px; }
+  .opt-row { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; font-size: 13px; color: var(--ink); cursor: pointer; }
+  .opt-row input { flex: none; appearance: none; -webkit-appearance: none; position: relative; width: 34px; height: 20px; margin: 1px 0 0;
+    border-radius: 999px; background: var(--line-2, #d6d3cc); cursor: pointer; transition: background 0.2s; }
+  .opt-row input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.2); transition: transform 0.2s var(--ease); }
+  .opt-row input:checked { background: #10b981; }
+  .opt-row input:checked::after { transform: translateX(14px); }
+  .opt-row input:focus-visible { outline: 2px solid var(--accent, #4f6bff); outline-offset: 2px; }
+  .opt-row small { display: block; color: var(--muted); font-size: 12px; line-height: 1.5; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(8px); z-index: 99; max-width: 78vw;
+    padding: 11px 18px; border-radius: 14px; background: var(--ink); color: var(--on-ink); font-size: 13.5px; box-shadow: var(--shadow-float);
+    opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s var(--ease); }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+  .toast.bad { background: var(--danger); color: #fff; }
+</style>
+<script src="embed.js?v=5"></script>
+<link rel="stylesheet" href="canto-glass.css?v=4">
+</head>
+<body class="sub">
+  <header class="sub-head">
+    <span class="sh-ico" data-ico="plug"></span>
+    <h1>Connectors</h1>
+    <span class="sh-status" id="status">Scanning…</span>
+  </header>
+
+  <main class="cn-wrap">
+    <div class="cn-hero">
+      <div>
+        <h2>Connect your apps</h2>
+        <p>Chat with CantoWork from the messaging apps you already use. To let CantoWork work inside apps like Gmail, GitHub or Notion, use <a href="#" id="to-plugins">Plugins</a>.</p>
+      </div>
+      <button id="refresh" class="hud-btn secondary">↻ Refresh</button>
+    </div>
+    <div id="body"></div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const API = `${location.protocol}//${location.hostname}:${location.port || 5000}`;
+const WS  = `${location.protocol === "https:" ? "wss" : "ws"}://${location.hostname}:${location.port || 5000}/ws/connectors`;
+const $ = (id) => document.getElementById(id);
+
+const LABEL = {
+  connected:    "Channel active",
+  connecting:   "Connecting…",
+  awaiting_qr:  "Waiting for scan",
+  disconnected: "Disconnected",
+  error:        "Needs attention",
+};
+// Linked accounts aren't a live channel — they read better as "linked".
+const LINK_LABEL = { connected: "Account linked", disconnected: "Not linked" };
+const DOT = {
+  connected: "dot-on", connecting: "dot-pend", awaiting_qr: "dot-pend",
+  disconnected: "dot-off", error: "dot-err",
+};
+const CLS = {
+  connected: "on", connecting: "pend", awaiting_qr: "pend",
+  disconnected: "off", error: "err",
+};
+
+// Official brand marks (Simple Icons), served locally so they work offline.
+const LOGO = {
+  whatsapp: "logos/whatsapp.svg",
+  discord:  "logos/discord.svg",
+  telegram: "logos/telegram.svg",
+  slack:    "logos/slack.svg",
+};
+let slackManifest = "";
+
+let busy = new Set();
+let lastQrById = {};
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g,
+  c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function toast(msg, bad) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "toast show" + (bad ? " bad" : "");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.className = "toast"; }, 4200);
+}
+
+// ── rendering ────────────────────────────────────────────────────────────
+function cardHTML(c) {
+  const state = c.state || "disconnected";
+  const working = busy.has(c.id);
+  const shown = working ? "connecting" : state;
+
+  let html = `<div class="card ${CLS[shown] || "off"}" data-id="${esc(c.id)}">
+    <div class="c-head">
+      <span class="c-logo">${LOGO[c.id]
+        ? `<img src="${LOGO[c.id]}" alt="${esc(c.name || c.id)} logo">`
+        : CantoIcon("link")}</span>
+      <div class="c-title"><h3>${esc(c.name || c.id)}</h3>
+        ${c.account ? `<span class="c-acct">${esc(c.account)}</span>` : ""}</div>
+      <span class="c-status">
+        ${working ? "Working…"
+          : (c.kind === "link" && LINK_LABEL[shown]) || LABEL[shown] || shown}
+      </span>
+    </div>
+    <div class="c-detail">${esc(c.detail || c.desc || "")}</div>`;
+
+  if (c.error) html += `<div class="c-err">${esc(c.error)}</div>`;
+
+  // WhatsApp pairing QR
+  if (c.id === "whatsapp" && c.qr) {
+    html += `<div class="qr-wrap">
+      <img src="${c.qr}" alt="WhatsApp pairing QR code">
+      <div class="qr-cap">Scan to link this device</div>
+      <ol class="qr-steps">
+        <li>Open WhatsApp on your phone</li>
+        <li>Settings → Linked devices → Link a device</li>
+        <li>Point the camera at this code</li>
+      </ol>
+    </div>`;
+  } else if (c.id === "whatsapp" && shown === "awaiting_qr") {
+    html += `<div class="qr-wrap"><div class="qr-cap">Generating code…</div></div>`;
+  }
+
+  // Slack: guided setup with a ready-made app manifest
+  if (c.setup === "slack") {
+    const ready = c.has_token && c.has_token2;
+    html += `<details class="setup"${ready ? "" : " open"}><summary>Set up in about 3 minutes</summary><ol>
+      <li>Open <a href="https://api.slack.com/apps?new_app=1" target="_blank" rel="noopener">api.slack.com/apps</a> → <b>Create New App</b> → <b>From a manifest</b>, and pick your workspace.</li>
+      <li>Paste the manifest below and press <b>Create</b>.</li>
+      <li><b>Basic Information</b> → <b>App-Level Tokens</b> → <b>Generate</b>, add the <b>connections:write</b> scope, and copy the <b>xapp-</b> token.</li>
+      <li><b>Install App</b> → <b>Install to Workspace</b>, then copy the <b>Bot User OAuth Token</b> (xoxb-).</li>
+      <li>Paste both tokens here and press <b>Connect</b>. Then DM the bot once and allow yourself below.</li>
+    </ol>
+    <div class="mf"><pre data-manifest>${esc(slackManifest || "Loading…")}</pre>
+      <button class="hud-btn secondary" data-act="copy-manifest" data-id="slack">Copy</button></div></details>`;
+  }
+
+  // Token entry for Slack / Discord / Telegram
+  if (c.auth === "token") {
+    const placeholder = c.has_token ? "Token saved — paste a new one to replace"
+                                    : (c.token_label || "Token");
+    html += `<div class="tok-row">
+      <input class="hud-input" type="password" data-token="${esc(c.id)}"
+             placeholder="${esc(placeholder)}" autocomplete="off" spellcheck="false">
+      <button class="hud-btn" data-act="token" data-id="${esc(c.id)}">Save</button>
+    </div>`;
+    if (c.token2_label) {
+      const ph2 = c.has_token2 ? "App token saved — paste a new one to replace" : c.token2_label;
+      html += `<div class="tok-row">
+        <input class="hud-input" type="password" data-token2="${esc(c.id)}"
+               placeholder="${esc(ph2)}" autocomplete="off" spellcheck="false">
+        <button class="hud-btn" data-act="token" data-id="${esc(c.id)}">Save</button>
+      </div>`;
+    }
+    if (c.token_help && !c.setup) html += `<div class="c-hint">${esc(c.token_help)}</div>`;
+  }
+
+  if (c.setup === "slack") {
+    html += `<label class="opt-row"><input type="checkbox" data-act="slack-cards" data-id="slack"${c.cards !== false ? " checked" : ""}>
+      <span>Answer approval cards in Slack<small>Allow / Deny buttons appear in the Slack thread. Only the person who asked CantoWork can press them. Off: answer in the CantoWork app.</small></span></label>`;
+  }
+
+  // Bots: only people on the allowed list reach CantoWork
+  if (c.auth === "token") {
+    const allowed = c.allowed || [], pending = (c.pending || []).slice().reverse();
+    html += `<div class="who"><div class="who-h">Who can use this bot</div>`;
+    html += allowed.length
+      ? allowed.map(p => `<div class="who-row"><span>${esc(p.label)}</span><button class="hud-btn secondary" data-act="sender-remove" data-id="${esc(c.id)}" data-sid="${esc(p.id)}">Remove</button></div>`).join("")
+      : `<div class="who-sub">Nobody yet. Message the bot once, then allow yourself below. Messages from anyone else are ignored.</div>`;
+    for (const p of pending) {
+      html += `<div class="who-row ask"><span>${esc(p.label)} tried to message it</span>
+        <button class="hud-btn secondary" data-act="sender-remove" data-id="${esc(c.id)}" data-sid="${esc(p.id)}">Ignore</button>
+        <button class="hud-btn" data-act="sender-allow" data-id="${esc(c.id)}" data-sid="${esc(p.id)}">Allow</button></div>`;
+    }
+    html += `</div>`;
+  }
+
+  // Actions
+  const dis = working ? " disabled" : "";
+  html += `<div class="c-actions">`;
+  if (state === "connected") {
+    const verb = c.kind === "link" ? "Unlink" : "Disconnect";
+    html += `<button class="hud-btn danger"${dis} data-act="disconnect" data-id="${esc(c.id)}">${verb}</button>`;
+  } else if (state === "awaiting_qr" || state === "connecting") {
+    html += `<button class="hud-btn danger"${dis} data-act="disconnect" data-id="${esc(c.id)}">Cancel</button>`;
+  } else if (c.configured === false) {
+    html += `<button class="hud-btn" disabled>Unavailable</button>`;
+  } else {
+    const verb = c.kind === "link" ? "Link account"
+               : (state === "error" ? "Reconnect" : "Connect");
+    html += `<button class="hud-btn"${dis} data-act="connect" data-id="${esc(c.id)}">${verb}</button>`;
+  }
+  if (c.id === "whatsapp") {
+    html += `<button class="hud-btn danger"${dis} data-act="reset" data-id="${esc(c.id)}">Reset session</button>`;
+  }
+  html += `</div></div>`;
+  return html;
+}
+
+function render(connectors) {
+  if (!connectors || !connectors.length) {
+    $("body").innerHTML = '<div class="empty-note"><b style="display:block;color:var(--ink);font-weight:500;margin-bottom:4px">Connectors are still loading</b>They appear once CantoWork has finished starting up.</div>';
+    return;
+  }
+
+  // Preserve whatever the user has typed into a token box across re-renders.
+  const typed = {};
+  document.querySelectorAll("[data-token]").forEach(el => {
+    if (el.value) typed[el.dataset.token] = el.value;
+  });
+  const typed2 = {};
+  document.querySelectorAll("[data-token2]").forEach(el => {
+    if (el.value) typed2[el.dataset.token2] = el.value;
+  });
+  const openSetup = {};
+  document.querySelectorAll(".card details.setup").forEach(d => { openSetup[d.closest(".card").dataset.id] = d.open; });
+
+  const live = connectors.filter(c => c.kind === "live");
+  const links = connectors.filter(c => c.kind !== "live");
+
+  let html = "";
+  if (live.length) {
+    html += `<div class="sec-label"><b>Messaging channels</b><span>Chat with CantoWork from your phone</span></div><div class="cards">`;
+    html += live.map(cardHTML).join("") + `</div>`;
+  }
+  if (links.length) {
+    html += `<div class="sec-label"><b>Linked accounts</b><span>Services CantoWork can use for you</span></div><div class="cards">`;
+    html += links.map(cardHTML).join("") + `</div>`;
+  }
+  const tp = document.getElementById("to-plugins");
+  if (tp && !tp._wired) {
+    tp._wired = true;
+    tp.onclick = (e) => {
+      e.preventDefault();
+      if (window.top !== window) window.top.postMessage({ type: "cw:open", page: "plugins" }, "*");
+      else location.href = "plugins.html";
+    };
+  }
+  $("body").innerHTML = html;
+
+  Object.entries(typed).forEach(([id, val]) => {
+    const el = document.querySelector(`[data-token="${id}"]`);
+    if (el) el.value = val;
+  });
+  Object.entries(typed2).forEach(([id, val]) => {
+    const el = document.querySelector(`[data-token2="${id}"]`);
+    if (el) el.value = val;
+  });
+  Object.entries(openSetup).forEach(([id, open]) => {
+    const d = document.querySelector(`.card[data-id="${id}"] details.setup`);
+    if (d) d.open = open;
+  });
+  if (!slackManifest && document.querySelector("[data-manifest]")) loadManifest();
+
+  const on = connectors.filter(c => c.state === "connected").length;
+  $("status").textContent = `${on} of ${connectors.length} connected`;
+
+  // A fresh QR is worth calling out — it's easy to miss on a busy panel.
+  connectors.forEach(c => {
+    if (c.id === "whatsapp" && c.qr && c.qr !== lastQrById.whatsapp) {
+      lastQrById.whatsapp = c.qr;
+      toast("WhatsApp QR ready — scan it with your phone");
+    }
+    if (c.id === "whatsapp" && !c.qr) lastQrById.whatsapp = "";
+  });
+}
+
+// ── data ─────────────────────────────────────────────────────────────────
+async function loadManifest() {
+  try {
+    const d = await (await fetch(`${API}/api/connectors/slack/manifest`)).json();
+    slackManifest = d.manifest || "";
+    document.querySelectorAll("[data-manifest]").forEach(el => { el.textContent = slackManifest; });
+  } catch {}
+}
+
+function tokensFor(id) {
+  const a = document.querySelector(`[data-token="${id}"]`), b = document.querySelector(`[data-token2="${id}"]`);
+  const out = {};
+  if (a && a.value.trim()) out.token = a.value.trim();
+  if (b && b.value.trim()) out.token2 = b.value.trim();
+  if (a) a.value = ""; if (b) b.value = "";
+  return out;
+}
+
+async function load() {
+  try {
+    const r = await fetch(`${API}/api/connectors`);
+    const data = await r.json();
+    if (data.success) {
+      render(data.connectors);
+    } else {
+      $("status").textContent = "Starting up…";
+      $("body").innerHTML =
+        `<div class="empty-note"><b style="display:block;color:var(--ink);font-weight:500;margin-bottom:4px">CantoWork is still starting</b>${esc(data.error || "Connectors appear once it's ready.")}</div>`;
+    }
+  } catch {
+    $("status").textContent = "Offline";
+    $("body").innerHTML =
+      '<div class="empty-note"><b style="display:block;color:var(--ink);font-weight:500;margin-bottom:4px">Can’t reach CantoWork</b>Restart the app and this page will reconnect.</div>';
+  }
+}
+
+async function post(cid, action, payload) {
+  busy.add(cid);
+  load();
+  try {
+    const r = await fetch(`${API}/api/connectors/${cid}/${action}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload || {}),
+    });
+    const data = await r.json();
+    toast(data.message || (data.success ? "Done." : "Failed."), !data.success);
+    if (data.connectors) { busy.delete(cid); render(data.connectors); return; }
+  } catch (e) {
+    toast("Could not reach the CantoWork core.", true);
+  } finally {
+    busy.delete(cid);
+  }
+  load();
+}
+
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-act]");
+  if (!btn) return;
+  const { act, id } = btn.dataset;
+
+  if (act === "slack-cards") return;          // handled on change
+  if (act === "copy-manifest") {
+    navigator.clipboard.writeText(slackManifest).then(
+      () => toast("Manifest copied. Paste it into Slack's 'From a manifest' box."),
+      () => toast("Couldn't copy. Select the text and copy it by hand.", true));
+    return;
+  }
+  if (act === "token") {
+    const toks = tokensFor(id);
+    if (!toks.token && !toks.token2) { toast("Paste a token first.", true); return; }
+    post(id, "token", toks);
+    return;
+  }
+  if (act === "connect") {
+    post(id, "connect", tokensFor(id));
+    return;
+  }
+  if (act === "sender-allow" || act === "sender-remove") {
+    post(id, "senders", { op: act === "sender-allow" ? "allow" : "remove", id: btn.dataset.sid });
+    return;
+  }
+  if (act === "reset") {
+    post(id, "reset", {});
+    return;
+  }
+  post(id, act, {});
+});
+
+document.addEventListener("change", (e) => {
+  const box = e.target.closest('[data-act="slack-cards"]');
+  if (box) post("slack", "cards", { on: box.checked });
+});
+
+$("refresh").addEventListener("click", load);
+
+// ── live updates ─────────────────────────────────────────────────────────
+let sock = null;
+function connectSocket() {
+  try { sock = new WebSocket(WS); } catch { return; }
+  sock.onmessage = (ev) => {
+    try {
+      const msg = JSON.parse(ev.data);
+      if (msg.type === "connectors") render(msg.connectors);
+    } catch {}
+  };
+  sock.onclose = () => { sock = null; setTimeout(connectSocket, 3000); };
+  sock.onerror = () => { try { sock.close(); } catch {} };
+}
+
+load();
+connectSocket();
+// Poll as a safety net (and to expire a stale QR) — the socket does the rest.
+setInterval(() => { if (!sock || sock.readyState !== 1) load(); }, 8000);
+setInterval(load, 20000);
+</script>
+</body>
+</html>

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CantoWork — Memory</title>
+<link rel="stylesheet" href="canto-ui.css?v=3">
+<script src="embed.js?v=5"></script>
+<style>
+  body.sub { overflow: auto; }
+  .wrap { width: min(920px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 16px; padding-bottom: 40px; }
+  body.in-settings .sub-head { display: none; }
+  body.in-settings { padding-top: 0; }
+  body.in-settings .wrap { width: 100%; padding: 0 2px 30px; }
+  .panel { background: var(--card); border-radius: 16px; box-shadow: var(--shadow-card); padding: 18px; }
+  .p-head { display: flex; align-items: center; gap: 12px; }
+  .p-head h3 { font-size: 15px; font-weight: 600; margin-right: auto; }
+  .lead { font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+  .note { margin-top: 10px; font-size: 12.5px; color: var(--faint); line-height: 1.5; }
+  .err { margin-top: 10px; padding: 9px 12px; border-radius: 11px; font-size: 13px; color: var(--danger); background: var(--danger-soft); }
+  .ib-btn { height: 32px; padding: 0 14px; border-radius: 999px; border: 0; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 7px; background: var(--paper-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); transition: background .15s; }
+  .ib-btn:hover:not(:disabled) { background: var(--active); }
+  .ib-btn.pri { background: #6b5cff; color: #fff; box-shadow: 0 8px 20px -10px rgba(107, 92, 255, .8); }
+  .ib-btn.pri:hover:not(:disabled) { background: #5546e8; }
+  .ib-btn.ghost { background: transparent; box-shadow: none; color: var(--muted); }
+  .ib-btn.ghost:hover:not(:disabled) { color: var(--danger); background: var(--danger-soft); }
+  .ib-btn.danger { color: var(--danger); }
+  .ib-btn:disabled { opacity: .6; cursor: default; }
+  .feeds { margin-top: 12px; display: flex; flex-direction: column; }
+  .feed { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); }
+  .feed:first-child { border-top: 0; }
+  .feed .ft { flex: 1; min-width: 0; }
+  .feed b { display: block; font-size: 13.5px; font-weight: 500; color: var(--ink); }
+  .feed small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 1px; line-height: 1.45; }
+  .feed small.bad { color: var(--danger); }
+  .count { font-size: 12.5px; color: var(--faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sw { position: relative; width: 38px; height: 22px; border-radius: 999px; border: 0; cursor: pointer; flex: none; background: var(--line-2); transition: background .15s; }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s; }
+  .sw.on { background: #6b5cff; }
+  .sw.on::after { transform: translateX(16px); }
+  .folders { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .folder { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; background: var(--paper-2); font-size: 13px; color: var(--ink-2); }
+  .folder span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .folder .ib-btn { height: 26px; padding: 0 10px; font-size: 12px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .row input[type=text], .row input[type=number], .row select { height: 32px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--paper); padding: 0 10px;
+    font: inherit; font-size: 13px; color: var(--ink); outline: none; }
+  .row input[type=text] { flex: 1; min-width: 200px; }
+  .row input:focus, .row select:focus { border-color: var(--iris); box-shadow: 0 0 0 3px var(--iris-soft); }
+  .items { margin-top: 10px; border-radius: 12px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+  .it { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-top: 1px solid var(--line); }
+  .it:first-child { border-top: 0; }
+  .it .tt { flex: 1; min-width: 0; }
+  .it b { display: block; font-size: 13px; font-weight: 500; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .it small { display: block; font-size: 12px; color: var(--faint); margin-top: 1px; }
+  .it p { margin: 4px 0 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .it .ib-btn { height: 26px; padding: 0 10px; font-size: 12px; }
+  .empty { text-align: center; padding: 26px 16px; color: var(--muted); font-size: 13px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .tab { height: 28px; padding: 0 11px; border-radius: 999px; border: 0; font: inherit; font-size: 12.5px; cursor: pointer; background: var(--paper-2); color: var(--ink-2); }
+  .tab.on { background: var(--ink); color: var(--card); }
+  details summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body class="sub">
+  <header class="sub-head">
+    <span class="sh-ico" data-ico="memory"></span>
+    <h1>Memory</h1>
+    <span class="sh-status" id="status">Loading…</span>
+  </header>
+  <main class="wrap">
+    <section class="panel">
+      <div class="p-head"><h3>One memory across everything</h3>
+        <button class="sw" id="sw-paused" title="Pause or resume"></button></div>
+      <p class="lead" style="margin-top:8px">CantoWork keeps a private search index of your meetings, emails, leads, notebooks and the folders you
+        pick, so you can ask things like <i>“what did the supplier promise last week?”</i> and get an answer with where it came from.
+        The index stays on this PC. Only the few passages that answer a question are sent to the AI model.</p>
+      <div class="note" id="sync-line"></div>
+      <div class="row">
+        <button class="ib-btn" id="sync">Update now</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="p-head"><h3>What goes in</h3></div>
+      <div class="feeds" id="feeds"></div>
+    </section>
+
+    <section class="panel" id="folders-panel">
+      <div class="p-head"><h3>Folders</h3></div>
+      <p class="lead" style="margin-top:6px;font-size:13px">Documents (PDF, Word, PowerPoint, Excel, text) in these folders and up to 3 levels
+        of subfolders. Files whose names look like passwords, keys, wallets, passports or bank statements are always skipped.</p>
+      <div class="folders" id="folders"></div>
+      <div class="row">
+        <button class="ib-btn" id="add-folder">Add a folder…</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="p-head"><h3>See what's in it</h3></div>
+      <div class="row">
+        <input type="text" id="q" placeholder="Search your memory, e.g. supplier delivery date" spellcheck="false">
+        <button class="ib-btn" id="q-go">Search</button>
+      </div>
+      <div class="tabs" id="tabs"></div>
+      <div class="items" id="items"></div>
+      <div class="row" id="more-row" style="display:none"><button class="ib-btn" id="more">Show more</button></div>
+      <details style="margin-top:12px" id="excl-wrap"><summary id="excl-sum">Forgotten items</summary><div class="items" id="excl"></div></details>
+    </section>
+
+    <section class="panel">
+      <div class="p-head"><h3>Standing reminders</h3></div>
+      <p class="lead" style="margin-top:6px;font-size:13px">Reminders tied to a topic or a person instead of a time. Ask Canto,
+        for example "when Priya messages, remind me about her invoice". Canto brings it up when that comes up.</p>
+      <div class="items" id="intents"></div>
+    </section>
+
+    <section class="panel">
+      <div class="p-head"><h3>What Canto learned</h3></div>
+      <p class="lead" style="margin-top:6px;font-size:13px">After longer tasks, or when you correct it, Canto saves what it
+        learned: facts about you and improved skills. Each one shows the chat it came from. Forget any of them here.</p>
+      <div class="items" id="learned"></div>
+    </section>
+
+    <section class="panel">
+      <div class="p-head"><h3>Wipe it</h3></div>
+      <p class="lead" style="margin-top:6px;font-size:13px">Deletes the whole index. Your meetings, emails, notebooks and files themselves are
+        not touched. Sources that are switched on are indexed again at the next update.</p>
+      <div class="row"><button class="ib-btn danger" id="wipe">Delete everything in memory</button></div>
+    </section>
+  </main>
+
+<script>
+"use strict";
+const API = `${location.protocol}//${location.hostname}:${location.port || 5000}`;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const FEEDS = [
+  ["meetings", "Meetings", "Transcripts, summaries, decisions and action items from Canto Meetings.", ["meeting"]],
+  ["notebooks", "Notebooks", "Sources and notes in your Canto Notebooks.", ["notebook", "note"]],
+  ["leads", "Prospector leads", "Companies you shortlisted or contacted: contacts, what you sent, their replies.", ["lead"]],
+  ["email_me", "Your Gmail", "Emails from the last few weeks (promotions, social and spam left out). Off until you turn it on.", ["email"]],
+  ["email_canto", "Canto's inbox", "Emails in Canto's own address.", ["canto_email"]],
+  ["business", "Business Builder", "Each business's plan, marketing results, research reports, revenue and website.", ["business"]],
+  ["files", "Folders", "Documents in the folders below.", ["file"]],
+];
+let V = null, KIND = "", OFFSET = 0, SEARCHING = false;
+
+function toast(t, err) { const d = document.createElement("div"); d.className = "toast" + (err ? " err" : ""); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), err ? 6000 : 3000); }
+async function api(path, opts = {}) {
+  const r = await fetch(API + path, { headers: { "Content-Type": "application/json" }, ...opts });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || j.detail || `Request failed (${r.status})`);
+  return j;
+}
+const ago = (t) => {
+  if (!t) return "never";
+  const s = Math.max(0, Date.now() / 1000 - t);
+  if (s < 90) return "just now";
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  return new Date(t * 1000).toLocaleDateString();
+};
+
+async function load() {
+  try { V = await api("/api/library"); } catch (e) { $("status").textContent = "Offline"; return; }
+  render();
+  if (SEARCHING) search();          // keep the search, minus anything just forgotten
+  else loadItems(true);
+}
+
+function render() {
+  const s = V.settings, st = V.status || {};
+  $("status").textContent = s.paused ? "Paused" : "On";
+  $("sw-paused").classList.toggle("on", !s.paused);
+  $("sw-paused").title = s.paused ? "Turn memory back on" : "Pause: nothing new goes in";
+  const total = Object.values(V.counts).reduce((a, c) => a + c.items, 0);
+  $("sync-line").textContent = s.paused ? "Paused. Nothing new is added, and searches still use what's already there."
+    : `${total} item${total === 1 ? "" : "s"} · ${st.running ? "Updating now…" : "Last updated " + ago(st.last_sync)}`
+      + (V.embeddings ? "" : " · keyword search only (the local meaning model couldn't load)");
+  const box = $("feeds");
+  box.innerHTML = "";
+  for (const [key, title, desc, kinds] of FEEDS) {
+    const n = kinds.reduce((a, k) => a + ((V.counts[k] || {}).items || 0), 0);
+    const fst = (st.feeds || {})[key] || {};
+    const row = document.createElement("div");
+    row.className = "feed";
+    row.innerHTML = `<div class="ft"><b>${esc(title)}</b><small>${esc(desc)}</small>${fst.error ? `<small class="bad">${esc(fst.error)}</small>` : ""}</div>
+      <span class="count">${n ? n + " in memory" : ""}</span><button class="sw${s.feeds[key] ? " on" : ""}"></button>`;
+    row.querySelector(".sw").onclick = async () => {
+      const on = !s.feeds[key];
+      if (!on && n && !confirm(`Turn off ${title}? The ${n} item${n === 1 ? "" : "s"} it put in memory will be deleted from the index.`)) return;
+      try { await api("/api/library/settings", { method: "PATCH", body: JSON.stringify({ feeds: { [key]: on } }) }); }
+      catch (e) { return toast(e.message, true); }
+      load();
+    };
+    box.appendChild(row);
+  }
+  const fl = $("folders");
+  fl.innerHTML = s.folders.length ? "" : '<div class="note" style="margin:0">No folders yet.</div>';
+  s.folders.forEach((p) => {
+    const d = document.createElement("div");
+    d.className = "folder";
+    d.innerHTML = `<span></span><button class="ib-btn ghost">Remove</button>`;
+    d.querySelector("span").textContent = p;
+    d.querySelector("button").onclick = () => saveFolders(s.folders.filter((x) => x !== p));
+    fl.appendChild(d);
+  });
+  const tabs = $("tabs");
+  tabs.innerHTML = "";
+  [["", "All"], ...Object.entries(V.kinds)].forEach(([k, label]) => {
+    if (k && !(V.counts[k] || {}).items) return;
+    const b = document.createElement("button");
+    b.className = "tab" + (KIND === k ? " on" : "");
+    b.textContent = label;
+    b.onclick = () => { KIND = k; $("q").value = ""; SEARCHING = false; render(); loadItems(true); };
+    tabs.appendChild(b);
+  });
+  $("excl-sum").textContent = `Forgotten items (${V.excluded})`;
+  $("excl-wrap").style.display = V.excluded ? "" : "none";
+}
+
+async function saveFolders(list) {
+  try { await api("/api/library/settings", { method: "PATCH", body: JSON.stringify({ folders: list }) }); }
+  catch (e) { return toast(e.message, true); }
+  load();
+}
+
+function itemRow(it, opts = {}) {
+  const d = document.createElement("div");
+  d.className = "it";
+  d.innerHTML = `<div class="tt"><b></b><small></small>${it.text ? "<p></p>" : ""}</div><button class="ib-btn ghost">${opts.restore ? "Allow again" : "Forget"}</button>`;
+  d.querySelector("b").textContent = it.title;
+  d.querySelector("small").textContent = opts.restore ? "Kept out of memory" : [it.label, it.when].filter(Boolean).join(" · ");
+  if (it.text) d.querySelector("p").textContent = it.text;
+  d.querySelector("button").onclick = async () => {
+    try {
+      await api(opts.restore ? "/api/library/unforget" : "/api/library/forget", { method: "POST", body: JSON.stringify({ key: it.key }) });
+      if (!opts.restore) toast("Forgotten. It won't be added again.");
+      load();
+    } catch (e) { toast(e.message, true); }
+  };
+  return d;
+}
+
+async function loadItems(reset) {
+  if (SEARCHING) return;
+  if (reset) OFFSET = 0;
+  const data = await api(`/api/library/items?kind=${encodeURIComponent(KIND)}&offset=${OFFSET}`).catch(() => ({ items: [], excluded: [] }));
+  const box = $("items");
+  if (reset) box.innerHTML = "";
+  data.items.forEach((it) => box.appendChild(itemRow(it)));
+  if (reset && !data.items.length) box.innerHTML = '<div class="empty">Nothing here yet. Items show up after the next update.</div>';
+  $("more-row").style.display = data.items.length >= 50 ? "" : "none";
+  renderExcluded(data.excluded);
+}
+
+function renderExcluded(list) {
+  const ex = $("excl");
+  ex.innerHTML = "";
+  (list || []).forEach((it) => ex.appendChild(itemRow(it, { restore: true })));
+}
+
+async function search() {
+  const q = $("q").value.trim();
+  if (!q) { SEARCHING = false; return loadItems(true); }
+  SEARCHING = true;
+  const box = $("items");
+  box.innerHTML = '<div class="empty">Searching…</div>';
+  const data = await api(`/api/library/search?q=${encodeURIComponent(q)}`).catch((e) => ({ results: [], error: e.message }));
+  box.innerHTML = "";
+  if (!data.results.length) box.innerHTML = `<div class="empty">${esc(data.error || "Nothing in memory matches that.")}</div>`;
+  data.results.forEach((h) => box.appendChild(itemRow(h)));
+  $("more-row").style.display = "none";
+  api("/api/library/items?offset=0").then((d) => renderExcluded(d.excluded)).catch(() => {});
+}
+
+$("q-go").onclick = search;
+$("q").onkeydown = (e) => { if (e.key === "Enter") search(); };
+$("more").onclick = () => { OFFSET += 50; loadItems(false); };
+$("sync").onclick = async () => {
+  $("sync").disabled = true;
+  try { await api("/api/library/sync", { method: "POST" }); toast("Updating your memory…"); } catch (e) { toast(e.message, true); }
+  setTimeout(() => { $("sync").disabled = false; load(); }, 4000);
+};
+$("sw-paused").onclick = async () => {
+  try { await api("/api/library/settings", { method: "PATCH", body: JSON.stringify({ paused: !V.settings.paused }) }); }
+  catch (e) { return toast(e.message, true); }
+  load();
+};
+$("add-folder").onclick = async () => {
+  const r = await api("/api/library/pick-folder", { method: "POST" }).catch(() => ({ path: "" }));
+  let path = r.path;
+  if (!path) path = (prompt("Folder path to add to memory:") || "").trim();
+  if (path && !V.settings.folders.includes(path)) saveFolders([...V.settings.folders, path]);
+};
+$("wipe").onclick = async () => {
+  if (!confirm("Delete everything in CantoWork's memory index? Your files, emails and meetings themselves stay. This can't be undone.")) return;
+  try { await api("/api/library/forget-all", { method: "POST" }); toast("Memory index deleted."); } catch (e) { toast(e.message, true); }
+  load();
+};
+
+async function loadIntents() {
+  const box = $("intents");
+  const data = await api("/api/intents").catch(() => ({ intents: [] }));
+  box.innerHTML = data.intents.length ? "" : '<div class="empty">None yet.</div>';
+  data.intents.forEach((it) => {
+    const d = document.createElement("div");
+    d.className = "it";
+    d.innerHTML = '<div class="tt"><b></b><small></small><p></p></div><button class="ib-btn ghost">Remove</button>';
+    d.querySelector("b").textContent = `When “${it.trigger}” comes up`;
+    d.querySelector("small").textContent = it.repeat ? "Every time" : "Once";
+    d.querySelector("p").textContent = it.reminder;
+    d.querySelector("button").onclick = async () => {
+      try { await api(`/api/intents/${encodeURIComponent(it.id)}`, { method: "DELETE" }); loadIntents(); }
+      catch (e) { toast(e.message, true); }
+    };
+    box.appendChild(d);
+  });
+}
+
+async function loadLearned() {
+  const box = $("learned");
+  const data = await api("/api/learned").catch(() => ({ items: [] }));
+  box.innerHTML = data.items.length ? "" : '<div class="empty">Nothing learned yet.</div>';
+  data.items.forEach((it) => {
+    const d = document.createElement("div");
+    d.className = "it";
+    d.innerHTML = '<div class="tt"><b></b><small></small></div><button class="ib-btn ghost">Forget</button>';
+    d.querySelector("b").textContent = it.title;
+    d.querySelector("small").textContent = [it.kind === "skill" ? "Skill" : "Fact", it.chat_title ? `from “${it.chat_title}”` : "",
+      new Date(it.ts * 1000).toLocaleDateString()].filter(Boolean).join(" · ");
+    d.querySelector("button").onclick = async () => {
+      try { await api(`/api/learned/${encodeURIComponent(it.id)}/forget`, { method: "POST" }); loadLearned(); }
+      catch (e) { toast(e.message, true); }
+    };
+    box.appendChild(d);
+  });
+}
+loadIntents(); loadLearned();
+
+if (new URLSearchParams(location.search).get("in") === "settings") document.body.classList.add("in-settings");
+addEventListener("message", (e) => { if (e.data && e.data.type === "cw:refresh") load(); });
+load();
+</script>
+</body>
+</html>

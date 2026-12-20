@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CantoWork — Automated tasks</title>
+<link rel="stylesheet" href="canto-ui.css?v=2">
+<style>
+/* ═══ Automations — workspace page (CantoWork design system) ═══ */
+.at-wrap { width: min(980px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 18px; flex: 1; min-height: 0; }
+.at-hero { display: flex; align-items: flex-end; gap: 16px; }
+.at-hero h2 { font-size: 24px; font-weight: 600; letter-spacing: -0.03em; }
+.at-hero p { color: var(--muted); margin-top: 2px; max-width: 560px; }
+.at-hero .at-create { margin-left: auto; }
+.at-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.at-stat { padding: 14px 16px; }
+.at-stat span { display: block; font-size: 12.5px; color: var(--muted); }
+.at-stat b { display: block; font-size: 26px; font-weight: 600; letter-spacing: -0.03em; margin-top: 2px; }
+.at-stat.warn b { color: var(--danger); }
+.at-toolbar { display: flex; align-items: center; gap: 12px; }
+.at-toolbar .at-count { margin-right: auto; }
+
+.at-create { position: relative; }
+.at-create-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: 340px; padding: 6px;
+  background: var(--card); border-radius: 16px; box-shadow: var(--shadow-float); animation: pop 0.16s var(--ease); }
+.at-create-menu.hidden { display: none; }
+.at-opt { display: flex; gap: 12px; padding: 12px; border-radius: 11px; cursor: pointer; transition: background 0.15s; }
+.at-opt:hover { background: var(--hover); }
+.at-opt .oi { width: 34px; height: 34px; border-radius: 10px; flex: none; display: grid; place-items: center; }
+.at-opt .oi svg { width: 17px; height: 17px; }
+.at-opt b { display: block; font-size: 14px; font-weight: 500; }
+.at-opt small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+#rows { gap: 10px; }
+.at-row { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; background: var(--card); border-radius: 16px; box-shadow: var(--shadow-card); animation: msgIn 0.3s var(--ease); }
+/* row tile: neutral glass with a line icon (same family as canto-kit.js) */
+.at-row { --at-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b2b33' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 2.5 4.5 13.5H12l-1 8 8.5-11H12z'/%3E%3C/svg%3E"); --at-ico-paused: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236d6d78' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6.5' y='5' width='3.5' height='14' rx='1'/%3E%3Crect x='14' y='5' width='3.5' height='14' rx='1'/%3E%3C/svg%3E"); }
+[data-theme="dark"] .at-row { --at-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e4e4ea' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 2.5 4.5 13.5H12l-1 8 8.5-11H12z'/%3E%3C/svg%3E"); --at-ico-paused: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8f9b' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6.5' y='5' width='3.5' height='14' rx='1'/%3E%3Crect x='14' y='5' width='3.5' height='14' rx='1'/%3E%3C/svg%3E"); }
+.at-row::before { content: ""; width: 38px; height: 38px; border-radius: 11px; flex: none; display: grid; place-items: center;
+  background: var(--at-ico) center / 18px no-repeat, var(--tile-bg, var(--paper-2)); box-shadow: inset 0 1px 0 var(--g-hi, transparent), inset 0 0 0 1px var(--tile-ring, var(--line)); }
+.at-row.paused { opacity: 0.72; }
+.at-row.paused::before { background: var(--at-ico-paused) center / 18px no-repeat, var(--tile-bg, var(--paper-2)); }
+.at-row.running::before { content: ""; box-sizing: border-box; width: 22px; height: 22px; margin: 8px; border-radius: 50%; border: 2px solid var(--iris-line); border-top-color: var(--iris); background: none; animation: spin 0.8s linear infinite; }
+.at-row.failed::before { content: "!"; font-weight: 700; color: var(--danger); background: var(--danger-soft); box-shadow: none; }
+.at-meta span svg { width: 13px; height: 13px; flex: none; color: var(--faint); }
+.pill.auto svg { width: 12px; height: 12px; }
+.at-x { display: grid; place-items: center; }
+.at-x svg, .at-actions .hud-btn.danger svg { width: 15px; height: 15px; }
+.at-main { flex: 1; min-width: 0; }
+.at-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.at-desc { margin-top: 3px; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.at-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.at-meta span { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 999px; background: var(--paper-2); font-size: 12px; color: var(--muted); }
+.at-meta b { font-weight: 500; color: var(--ink-2); }
+.at-meta .cloud-on { background: var(--iris-soft); color: var(--iris-ink); }
+.at-meta .cloud-on b { color: var(--iris-ink); }
+.at-cloud-note { margin-top: 8px; padding: 8px 11px; border-radius: 10px; background: var(--paper-2); font-size: 12.5px; color: var(--ink-2); line-height: 1.45; }
+.at-cloud-note.hidden { display: none; }
+.pill.warn { background: var(--amber-soft); color: #9a6200; }
+[data-theme="dark"] .pill.warn { color: #fbbf24; }
+.gm-banner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; padding: 12px 14px;
+  border-radius: 14px; background: var(--amber-soft); color: var(--ink-2); font-size: 13.5px; line-height: 1.45; }
+.gm-banner.hidden { display: none; }
+.gm-banner .gm-ico { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 9px; background: var(--card); }
+.gm-banner .gm-msg { flex: 1; min-width: 220px; }
+.gm-banner .hud-btn { height: 30px; padding: 0 12px; font-size: 12.5px; }
+.gm-banner #gm-banner-remove { background: var(--card); color: var(--ink-2); box-shadow: none; }
+#gm-later { background: var(--paper-2); color: var(--ink-2); box-shadow: none; }
+.gm-banner .gm-ico svg { width: 18px; height: auto; }
+.at-dialog-head .sh-ico.gmail-ico { background: #fff; box-shadow: inset 0 0 0 1px var(--line, rgba(0,0,0,0.08)); }
+.at-dialog-head .sh-ico.gmail-ico svg { width: 22px; height: auto; }
+.gm-text { margin: 0 0 10px; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.at-actions { display: flex; gap: 2px; flex-shrink: 0; align-items: center; }
+.at-actions .hud-btn { height: 30px; padding: 0 11px; font-size: 12.5px; background: transparent; color: var(--ink-2); box-shadow: none; }
+.at-actions .hud-btn:hover:not(:disabled) { background: var(--hover); transform: none; box-shadow: none; }
+.at-actions .hud-btn[data-act="run"] { background: var(--ink); color: var(--on-ink); margin-right: 4px; }
+.at-actions .hud-btn[data-act="run"]:hover:not(:disabled) { background: var(--ink); box-shadow: 0 0 0 1.5px var(--iris); }
+.at-actions .hud-btn.danger { color: var(--danger); width: 30px; padding: 0; }
+.at-actions .hud-btn.danger:hover { background: var(--danger-soft); }
+
+.pill { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 11.5px; font-weight: 500; background: var(--paper-2); color: var(--muted); }
+.pill.ok { background: var(--mint-soft); color: #0b8a63; }
+.pill.error { background: var(--danger-soft); color: var(--danger); }
+.pill.running { background: var(--iris-soft); color: var(--iris-ink); }
+.pill.running::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: blink 1s infinite; }
+.pill.auto { box-shadow: inset 0 0 0 1px var(--iris-line); background: transparent; color: var(--iris-ink); }
+[data-theme="dark"] .pill.ok { color: #34d399; }
+
+.at-output { margin-top: 12px; padding: 12px 14px; max-height: 220px; overflow-y: auto; border-radius: 12px; background: var(--paper-2);
+   font-size: 12px; line-height: 1.6; color: var(--ink-2); word-break: break-word; user-select: text; }
+.at-output.plain { white-space: pre-wrap; }
+.at-output.hidden { display: none; }
+
+.at-overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 28px;
+  background: rgba(15, 15, 20, 0.3); backdrop-filter: blur(6px); animation: atFade 0.18s; }
+[data-theme="dark"] .at-overlay { background: rgba(0, 0, 0, 0.55); }
+.at-overlay.hidden { display: none; }
+@keyframes atFade { from { opacity: 0; } }
+.at-dialog { width: min(620px, 100%); max-height: 100%; overflow-y: auto; background: var(--card); border-radius: 22px; box-shadow: var(--shadow-float); animation: pop 0.22s var(--ease); }
+.at-dialog-head { display: flex; align-items: center; gap: 12px; padding: 22px 24px 6px; }
+.at-dialog-head .sh-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; }
+.at-dialog-head h2 { flex: 1; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+.at-x { width: 32px; height: 32px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 15px; }
+.at-x:hover { background: var(--hover); color: var(--ink); }
+.at-dialog-body { padding: 14px 24px 6px; }
+.fld { margin-bottom: 14px; }
+.fld > label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.fld > label .req { color: var(--danger); margin-left: 2px; }
+.fld input[type=text], .fld input[type=number], .fld select, .fld textarea {
+  width: 100%; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--field); color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-2); outline: none; font-size: 14px; transition: box-shadow 0.15s; }
+.fld select { appearance: none; padding-right: 32px; cursor: pointer;
+  background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236d6d78' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 10px center / 15px no-repeat; }
+.fld textarea { height: auto; padding: 11px 12px; line-height: 1.55; resize: vertical; }
+.fld input:focus, .fld select:focus, .fld textarea:focus { box-shadow: inset 0 0 0 1.5px var(--iris), 0 0 0 4px var(--iris-soft); }
+
+.prompt-block { border-radius: 12px; background: var(--field); box-shadow: inset 0 0 0 1px var(--line-2); transition: box-shadow 0.15s; }
+.prompt-block:focus-within { box-shadow: inset 0 0 0 1.5px var(--iris), 0 0 0 4px var(--iris-soft); }
+.prompt-block textarea { box-shadow: none !important; background: transparent !important; }
+.chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px; border-top: 1px solid var(--line); }
+.chip { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 4px 0 10px; border-radius: 999px; background: var(--paper-2); }
+.chip .ci { display: grid; place-items: center; color: var(--muted); }
+.chip .ci svg { width: 14px; height: 14px; }
+.chip select { height: 28px; border: 0; outline: 0; background: transparent; font-size: 12.5px; color: var(--ink-2); cursor: pointer; max-width: 200px; }
+.fld .chip select { width: auto; height: 28px; padding: 0 22px 0 2px; box-shadow: none !important; border-radius: 0;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236d6d78' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 4px center / 13px no-repeat; }
+.chips .spacer { margin-left: auto; }
+
+.sched-row { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.sched-row .fld { flex: 1; min-width: 150px; margin-bottom: 0; }
+.at-dialog-foot { display: flex; align-items: center; gap: 8px; padding: 18px 24px 22px; }
+.at-dialog-foot .err { flex: 1; font-size: 13px; color: var(--danger); }
+.at-dialog-foot .hud-btn[data-close] { background: transparent; color: var(--ink-2); box-shadow: none; }
+.at-dialog-foot .hud-btn[data-close]:hover { background: var(--hover); transform: none; box-shadow: none; }
+.hud-btn[disabled] { opacity: 0.45; pointer-events: none; }
+
+.auto-hint { padding: 14px 16px; margin-bottom: 16px; border-radius: 14px; background: var(--iris-soft); font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+.auto-hint b { color: var(--iris-ink); font-weight: 600; }
+.auto-examples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.auto-ex { padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 12.5px; color: var(--ink-2); background: var(--card); box-shadow: var(--shadow-hair); transition: box-shadow 0.15s, color 0.15s; }
+.auto-ex:hover { color: var(--iris-ink); box-shadow: inset 0 0 0 1.5px var(--iris); }
+.auto-status { display: none; align-items: center; gap: 10px; padding: 12px 14px; margin-top: 4px; border-radius: 12px; background: var(--paper-2); font-size: 13.5px; color: var(--ink-2); }
+.auto-status.on { display: flex; }
+.spinner { width: 15px; height: 15px; flex-shrink: 0; border-radius: 50%; border: 2px solid var(--iris-line); border-top-color: var(--iris); animation: spin 0.8s linear infinite; }
+@media (max-width: 720px) { .at-row { flex-wrap: wrap; } .at-actions { width: 100%; justify-content: flex-end; } }
+/* event triggers */
+#w-trigger { display: none; padding: 14px; margin-top: 4px; border-radius: 14px; background: var(--paper-2); }
+#w-trigger.on { display: block; }
+#w-trigger .tg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+#w-trigger .tg-hint { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: -6px 0 12px; }
+.tg-events { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.tg-events label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+.tg-box { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--paper-2); font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+.tg-box.err { color: var(--danger); }
+.tg-url { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.tg-url code, .tg-box pre { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; padding: 6px 9px; border-radius: 8px;
+  background: var(--card); font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--ink); }
+.tg-box pre { white-space: pre; margin: 6px 0 0; max-height: 160px; }
+.tg-box ol { margin: 6px 0 0 18px; padding: 0; }
+.tg-box .hud-btn { height: 28px; padding: 0 10px; font-size: 12.5px; }
+</style>
+<link rel="stylesheet" href="canto-blocks.css?v=5"><script src="canto-blocks.js?v=4"></script><script src="canto-md.js?v=2"></script>
+<script src="embed.js?v=5"></script>
+<link rel="stylesheet" href="canto-glass.css?v=4">
+</head>
+<body class="sub">
+  <header class="sub-head">
+    <span class="sh-ico" data-ico="zap"></span>
+    <h1>Automations</h1>
+    <span class="sh-status" id="status">Loading…</span>
+  </header>
+
+  <div class="at-wrap">
+    <div class="at-hero">
+      <div>
+        <h2>Put routine work on autopilot</h2>
+        <p>CantoWork runs these on a schedule — briefings, clean-ups, checks — and delivers the result where you choose.</p>
+      </div>
+      <div class="at-create">
+        <button class="hud-btn primary" id="create-btn">＋ New automation</button>
+        <div class="at-create-menu hidden" id="create-menu">
+          <div class="at-opt" data-mode="automatic">
+            <span class="oi" data-ico="sparkle"></span>
+            <div><b>Describe it</b><small>Say what you want handled. CantoWork writes the task and picks the schedule.</small></div>
+          </div>
+          <div class="at-opt" data-mode="manual">
+            <span class="oi" data-ico="pencil"></span>
+            <div><b>Set it up yourself</b><small>Choose the name, instruction, folder, model and frequency.</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="at-stats">
+      <div class="cw-card at-stat"><span>Automations</span><b id="st-total">0</b></div>
+      <div class="cw-card at-stat"><span>Active schedules</span><b id="st-active">0</b></div>
+      <div class="cw-card at-stat" id="st-fail-card"><span>Need attention</span><b id="st-fail">0</b></div>
+    </div>
+
+    <div class="at-toolbar"><span class="cw-eyebrow at-count" id="count"></span></div>
+    <div class="gm-banner hidden" id="gm-banner">
+      <span class="gm-ico"><svg viewBox="52 42 88 66" role="img" aria-label="Gmail"><path fill="#4285f4" d="M58 108h14V74L52 59v43c0 3.32 2.69 6 6 6"/><path fill="#34a853" d="M120 108h14c3.32 0 6-2.69 6-6V59l-20 15"/><path fill="#fbbc04" d="M120 48v26l20-15v-8c0-7.42-8.47-11.65-14.4-7.2"/><path fill="#ea4335" d="M72 74V48l24 18 24-18v26L96 92"/><path fill="#c5221f" d="M52 51v8l20 15V48l-5.6-4.2c-5.94-4.45-14.4-.22-14.4 7.2"/></svg></span>
+      <span class="gm-msg" id="gm-banner-text"></span>
+      <button class="hud-btn primary" id="gm-banner-connect">Connect Gmail</button>
+      <button class="hud-btn" id="gm-banner-remove">Remove them</button>
+    </div>
+    <div id="rows" class="rows"></div>
+  </div>
+
+  <!-- ══════════ MANUAL DIALOG ══════════ -->
+  <div class="at-overlay hidden" id="manual-overlay">
+    <div class="at-dialog">
+      <div class="at-dialog-head">
+        <span class="sh-ico" data-ico="pencil"></span>
+        <h2 id="manual-title">Create scheduled task</h2>
+        <button class="at-x" data-close="manual-overlay" data-ico="x" aria-label="Close"></button>
+      </div>
+      <div class="at-dialog-body">
+        <div class="fld">
+          <label>Name<span class="req">*</span></label>
+          <input type="text" id="f-name" placeholder="Morning briefing" spellcheck="false">
+        </div>
+        <div class="fld">
+          <label>Description<span class="req">*</span></label>
+          <input type="text" id="f-desc" placeholder="Summarize my calendar and inbox for the day">
+        </div>
+
+        <div class="fld">
+          <label>Instruction<span class="req">*</span></label>
+          <div class="prompt-block">
+            <textarea id="f-prompt" rows="5" spellcheck="false"
+              placeholder="Check my Google Calendar for today's meetings and summarize my unread emails. Highlight anything urgent."></textarea>
+            <div class="chips">
+              <span class="chip"><span class="ci" data-ico="folder"></span>
+                <select id="f-folder" title="Working folder for any files this task creates"></select></span>
+              <span class="chip"><span class="ci" data-ico="send"></span>
+                <select id="f-connector" title="Where the result is delivered"></select></span>
+              <span class="chip spacer"><span class="ci" data-ico="cpu"></span>
+                <select id="f-model" title="Model used for this task"></select></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sched-row">
+          <div class="fld">
+            <label>Frequency</label>
+            <select id="f-freq">
+              <option value="manual">Manual</option>
+              <option value="hourly">Hourly</option>
+              <option value="daily" selected>Daily</option>
+              <option value="weekdays">Weekdays</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+              <option value="interval">Custom interval</option>
+              <option value="event">When something happens</option>
+            </select>
+          </div>
+          <div class="fld" id="w-time">
+            <label>Time</label>
+            <input type="text" id="f-at" value="09:00" placeholder="Hh:mm" spellcheck="false">
+          </div>
+          <div class="fld" id="w-weekday" style="display:none">
+            <label>Day</label>
+            <select id="f-weekday">
+              <option value="0">Monday</option><option value="1">Tuesday</option>
+              <option value="2">Wednesday</option><option value="3">Thursday</option>
+              <option value="4">Friday</option><option value="5">Saturday</option>
+              <option value="6">Sunday</option>
+            </select>
+          </div>
+          <div class="fld" id="w-dom" style="display:none">
+            <label>Day of month</label>
+            <input type="number" id="f-dom" min="1" max="31" value="1">
+          </div>
+          <div class="fld" id="w-interval" style="display:none">
+            <label>Every (minutes)</label>
+            <input type="number" id="f-interval" min="5" max="10080" value="60">
+          </div>
+        </div>
+
+        <div id="w-trigger">
+          <div class="fld">
+            <label>What starts it</label>
+            <select id="t-type">
+              <option value="email">A new email arrives</option>
+              <option value="stripe">A Stripe payment or event</option>
+              <option value="form">Someone fills in a form on my website</option>
+              <option value="webhook">Another app calls a link (Zapier, Make, Typeform…)</option>
+              <option value="folder">A new file appears in a folder on this PC</option>
+              <option value="shopify">Something happens in my Shopify store</option>
+            </select>
+          </div>
+          <div data-t="email">
+            <div class="tg-grid">
+              <div class="fld"><label>Inbox</label>
+                <select id="t-inbox"><option value="me">My Gmail</option><option value="canto">Canto's inbox</option></select></div>
+              <div class="fld"><label>From (optional)</label>
+                <input type="text" id="t-from" placeholder="Anyone, or a name or address" spellcheck="false"></div>
+            </div>
+            <div class="fld"><label>Subject contains (optional)</label>
+              <input type="text" id="t-subject" placeholder="e.g. invoice" spellcheck="false"></div>
+          </div>
+          <div data-t="stripe">
+            <div class="fld"><label>When</label><div class="tg-events" id="t-events"></div></div>
+            <div class="fld"><label>Stripe signing secret (optional, recommended)</label>
+              <input type="text" id="t-secret" placeholder="whsec_… from the Stripe webhook you add" spellcheck="false" autocomplete="off"></div>
+            <p class="tg-hint">Save first to get the link to paste into Stripe (Developers › Webhooks › Add endpoint). Then copy
+              its signing secret back here, so only real Stripe events start the automation. The secret is kept by
+              CantoWork's event service, not on this PC.</p>
+          </div>
+          <div data-t="form">
+            <div class="fld"><label>Only when it mentions (optional)</label>
+              <input type="text" id="t-fmatch" placeholder="Any submission" spellcheck="false"></div>
+            <div class="fld"><label>Send people to this page after (optional)</label>
+              <input type="text" id="t-redirect" placeholder="https://yoursite.com/thanks" spellcheck="false"></div>
+          </div>
+          <div data-t="webhook">
+            <div class="fld"><label>Only when it contains (optional)</label>
+              <input type="text" id="t-wmatch" placeholder="Any call" spellcheck="false"></div>
+          </div>
+          <div data-t="folder">
+            <div class="tg-grid">
+              <div class="fld"><label>Folder</label>
+                <input type="text" id="t-path" placeholder="C:\Users\you\Downloads" spellcheck="false"></div>
+              <div class="fld"><label>Files</label>
+                <input type="text" id="t-pattern" placeholder="* or *.pdf" spellcheck="false"></div>
+            </div>
+          </div>
+          <div data-t="shopify">
+            <div class="fld"><label>When</label><div class="tg-events" id="t-sevents"></div></div>
+            <div class="tg-grid">
+              <div class="fld"><label>Only orders of at least (optional)</label>
+                <input type="text" inputmode="decimal" id="t-mintotal" placeholder="Any amount" spellcheck="false"></div>
+              <div class="fld"><label>Only when stock falls to (optional)</label>
+                <input type="text" inputmode="numeric" id="t-stockbelow" placeholder="Any change" spellcheck="false"></div>
+            </div>
+            <p class="tg-hint" id="t-shopnote">Uses the store connected in Business Builder › Settings › Shopify store.
+              Events show up within about a minute while CantoWork is open, or run in the cloud with the PC off.</p>
+          </div>
+          <p class="tg-hint" style="margin:0">Each event runs the automation once, with what happened passed in. At most 20 runs an hour.</p>
+        </div>
+      </div>
+      <div class="at-dialog-foot">
+        <span class="err" id="manual-err"></span>
+        <button class="hud-btn" data-close="manual-overlay">Cancel</button>
+        <button class="hud-btn primary" id="manual-save">Save automation</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ GMAIL GATE ══════════ -->
+  <div class="at-overlay hidden" id="gmail-overlay">
+    <div class="at-dialog" style="width:min(480px,100%)">
+      <div class="at-dialog-head">
+        <span class="sh-ico gmail-ico"><svg viewBox="52 42 88 66" role="img" aria-label="Gmail"><path fill="#4285f4" d="M58 108h14V74L52 59v43c0 3.32 2.69 6 6 6"/><path fill="#34a853" d="M120 108h14c3.32 0 6-2.69 6-6V59l-20 15"/><path fill="#fbbc04" d="M120 48v26l20-15v-8c0-7.42-8.47-11.65-14.4-7.2"/><path fill="#ea4335" d="M72 74V48l24 18 24-18v26L96 92"/><path fill="#c5221f" d="M52 51v8l20 15V48l-5.6-4.2c-5.94-4.45-14.4-.22-14.4 7.2"/></svg></span>
+        <h2>Connect your Gmail first</h2>
+        <button class="at-x" id="gm-x" data-ico="x" aria-label="Close"></button>
+      </div>
+      <div class="at-dialog-body">
+        <p class="gm-text">This automation emails its results. They're sent <b>from your own Gmail account to
+          your own inbox</b>, so CantoWork needs you to connect Gmail once.</p>
+        <p class="gm-text">Until you do, the automation is saved <b>paused</b>. It starts by itself as soon as Gmail
+          is connected, and CantoWork reminds you once a day while it waits.</p>
+        <div class="auto-status" id="gm-status">
+          <span class="spinner"></span><span id="gm-status-text">Finish signing in to Google in your browser…</span>
+        </div>
+      </div>
+      <div class="at-dialog-foot">
+        <span class="err" id="gm-err"></span>
+        <button class="hud-btn" id="gm-later">Save paused</button>
+        <button class="hud-btn primary" id="gm-connect">Connect Gmail</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ AUTOMATIC DIALOG ══════════ -->
+  <div class="at-overlay hidden" id="auto-overlay">
+    <div class="at-dialog" style="width:min(560px,100%)">
+      <div class="at-dialog-head">
+        <span class="sh-ico" data-ico="sparkle"></span>
+        <h2>Describe your automation</h2>
+        <button class="at-x" data-close="auto-overlay" data-ico="x" aria-label="Close"></button>
+      </div>
+      <div class="at-dialog-body">
+        <div class="auto-hint">
+          Describe the outcome you want on a repeating basis. <b>CantoWork works out</b> the
+          schedule, folder, delivery channel and exact instruction — you can edit anything afterwards.
+          <div class="auto-examples">
+            <span class="auto-ex">Every weekday at 8am, brief me on my inbox and calendar</span>
+            <span class="auto-ex">Every Monday, clean up my Downloads folder</span>
+            <span class="auto-ex">Every 30 minutes, check if my site is up</span>
+          </div>
+        </div>
+        <div class="fld">
+          <label>What should CantoWork handle?<span class="req">*</span></label>
+          <textarea id="a-request" rows="4" spellcheck="false"
+            placeholder="Every Friday evening, collect this week's rendered videos into a report and email it to me."></textarea>
+        </div>
+        <div class="auto-status" id="auto-status">
+          <span class="spinner"></span><span id="auto-status-text">Working out the schedule…</span>
+        </div>
+      </div>
+      <div class="at-dialog-foot">
+        <span class="err" id="auto-err"></span>
+        <button class="hud-btn" data-close="auto-overlay">Cancel</button>
+        <button class="hud-btn primary" id="auto-go">Create task</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+"use strict";
+// This page is always served by the CantoWork backend itself, so its own origin
+// is the API base (falls back to the default port only if opened from disk).
+const API = location.protocol.startsWith("http") ? location.origin : "http://127.0.0.1:5000";
+const $ = (id) => document.getElementById(id);
+
+let OPTIONS = { folders: [], models: [], connectors: ["HUD"], default_model: "" };
+let TASKS = [];
+let editingId = null;          // set while the manual dialog edits an existing task
+const openOutputs = new Set(); // task ids whose last result is expanded
+
+/* ══════════ helpers ══════════ */
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g,
+  (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function whenText(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (isNaN(d)) return "—";
+  const now = new Date();
+  const mins = Math.round((d - now) / 60000);
+  const clock = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const sameDay = d.toDateString() === now.toDateString();
+  const stamp = sameDay ? clock : `${d.toLocaleDateString([], { month: "short", day: "numeric" })} ${clock}`;
+  if (mins > 0 && mins < 60) return `${stamp} · in ${mins}m`;
+  if (mins < 0 && mins > -60) return `${stamp} · ${-mins}m ago`;
+  return stamp;
+}
+
+async function api(path, options) {
+  const r = await fetch(`${API}${path}`, options);
+  return r.json();
+}
+
+/* ══════════ list ══════════ */
+async function load() {
+  try {
+    const data = await api("/api/automations");
+    TASKS = data.tasks || [];
+    render();
+    $("status").textContent = data.success ? "Scheduler running" : "Scheduler offline";
+  } catch {
+    $("status").textContent = "Offline";
+  }
+}
+
+function render() {
+  const rows = $("rows");
+  rows.innerHTML = "";
+  const active = TASKS.filter((t) => !t.paused && t.frequency !== "manual").length;
+  const failing = TASKS.filter((t) => !t.running && t.last_status === "error").length;
+  $("count").textContent = TASKS.length ? "Your automations" : "";
+  $("st-total").textContent = TASKS.length;
+  $("st-active").textContent = active;
+  $("st-fail").textContent = failing;
+  $("st-fail-card").classList.toggle("warn", failing > 0);
+
+  const waiting = TASKS.filter((t) => t.blocked === "gmail");
+  $("gm-banner").classList.toggle("hidden", !waiting.length);
+  if (waiting.length) {
+    $("gm-banner-text").innerHTML = waiting.length === 1
+      ? `<b>${esc(waiting[0].name)}</b> is paused until you connect Gmail. It emails its results from your own Gmail.`
+      : `<b>${waiting.length} automations</b> are paused until you connect Gmail. They email their results from your own Gmail.`;
+    $("gm-banner-remove").textContent = waiting.length === 1 ? "Remove it" : "Remove them";
+  }
+
+  if (!TASKS.length) {
+    rows.innerHTML = '<div class="empty-note"><b style="display:block;color:var(--ink);font-weight:500;margin-bottom:4px">No automations yet</b>Click “New automation” and describe something you want done regularly.</div>';
+    return;
+  }
+
+  TASKS.forEach((t) => {
+    const div = document.createElement("div");
+    div.className = "at-row" +
+      (t.running ? " running" : "") +
+      (t.paused ? " paused" : "") +
+      (!t.running && t.last_status === "error" ? " failed" : "");
+
+    const statusPill = t.running
+      ? '<span class="pill running">Running</span>'
+      : t.blocked === "gmail" ? '<span class="pill warn">Needs Gmail</span>'
+      : t.paused ? '<span class="pill">Paused</span>'
+      : t.last_status === "ok" ? '<span class="pill ok">Healthy</span>'
+      : t.last_status === "error" ? '<span class="pill error">Last run failed</span>'
+      : '<span class="pill">Never run</span>';
+
+    div.innerHTML = `
+      <div class="at-main">
+        <div class="at-name">
+          <span class="n"></span>
+          ${statusPill}
+          ${t.source && t.source !== "manual" ? `<span class="pill auto">${CantoIcon("sparkle")}Built by CantoWork</span>` : ""}
+        </div>
+        <div class="at-desc d"></div>
+        <div class="at-meta">
+          <span>${CantoIcon("calendar")}<b>${esc(t.cadence)}</b></span>
+          ${t.frequency === "event" ? "" : `<span>Next: <b>${t.paused ? "Paused" : esc(whenText(t.next_run))}</b></span>`}
+          <span>Last: <b>${esc(whenText(t.last_run))}</b></span>
+          <span><b>${t.run_count || 0}</b> runs</span>
+          ${t.folder ? `<span>Folder: <b>${esc(t.folder)}</b></span>` : ""}
+          <span>Delivers to <b>${esc(viaLabel(t.connector))}</b></span>
+          ${t.model ? `<span>Model: <b>${esc(t.model)}</b></span>` : ""}
+          ${t.cloud ? `<span class="cloud-on">${CantoIcon("cloud")}<b>Runs in the cloud</b> · even with your PC off</span>` : ""}
+        </div>
+        <div class="at-cloud-note hidden c"></div>
+        <div class="at-output hidden o"></div>
+      </div>
+      <div class="at-actions">
+        <button class="hud-btn" data-act="run" ${t.frequency === "event" ? 'title="Runs once with a made-up sample event"' : ""}>${t.running ? "Running" : t.frequency === "event" ? "Try it" : "Run now"}</button>
+        <button class="hud-btn ghost" data-act="log">Output</button>
+        <button class="hud-btn ghost" data-act="toggle">${t.blocked === "gmail" ? "Connect Gmail" : t.paused ? "Resume" : "Pause"}</button>
+        <button class="hud-btn ghost" data-act="cloud" title="${t.cloud ? "Run this on your PC again" : "Run it in the CantoWork cloud on your own keys, so it works with your PC off"}">${t.cloud ? "Run on this PC" : "Run in the cloud"}</button>
+        <button class="hud-btn ghost" data-act="edit">Edit</button>
+        <button class="hud-btn danger" data-act="del" title="Delete automation" aria-label="Delete automation">${CantoIcon("x")}</button>
+      </div>`;
+
+    div.querySelector(".n").textContent = t.name;
+    div.querySelector(".d").textContent = t.description || t.prompt;
+    const tbox = triggerBox(t);
+    if (tbox) div.querySelector(".at-meta").after(tbox);
+
+    const out = div.querySelector(".o");
+    if (t.last_result && window.CantoMd) { out.classList.add("cw-md"); out.innerHTML = CantoMd.render(t.last_result); }
+    else { out.classList.add("plain"); out.textContent = t.last_result || "No output recorded yet."; }
+    if (openOutputs.has(t.id)) out.classList.remove("hidden");
+
+    const btn = (act) => div.querySelector(`[data-act="${act}"]`);
+    if (t.running) btn("run").setAttribute("disabled", "");
+    btn("run").onclick = async () => {
+      btn("run").setAttribute("disabled", "");
+      btn("run").textContent = "Running";
+      await api(`/api/automations/${t.id}/run`, { method: "POST" });
+      openOutputs.add(t.id);
+      setTimeout(load, 600);
+    };
+    btn("log").onclick = () => {
+      out.classList.toggle("hidden");
+      out.classList.contains("hidden") ? openOutputs.delete(t.id) : openOutputs.add(t.id);
+    };
+    btn("toggle").onclick = async () => {
+      if (t.blocked === "gmail") {
+        if (await askGmail("Not now") === "connected") await api(`/api/automations/${t.id}/toggle`, { method: "POST" });
+        return load();
+      }
+      await api(`/api/automations/${t.id}/toggle`, { method: "POST" });
+      load();
+    };
+    const note = div.querySelector(".c");
+    btn("cloud").onclick = async () => {
+      if (!t.cloud && t.cloud_blocker) {
+        note.textContent = t.cloud_blocker;
+        note.classList.remove("hidden");
+        return;
+      }
+      // the cloud runs on the person's own keys: set those up first (cloud-runner.js)
+      if (!t.cloud && window.CloudRunner && !(await window.CloudRunner.ensure())) return;
+      btn("cloud").setAttribute("disabled", "");
+      btn("cloud").textContent = t.cloud ? "Moving…" : "Sending to the cloud…";
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+      const res = await api(`/api/automations/${t.id}/cloud`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ on: !t.cloud, tz }),
+      }).catch(() => ({ success: false, error: "CantoWork isn't responding." }));
+      if (!res.success && res.needs_setup && window.CloudRunner) {
+        btn("cloud").removeAttribute("disabled");
+        btn("cloud").textContent = "Run in the cloud";
+        if (await window.CloudRunner.open()) btn("cloud").click();
+        return;
+      }
+      if (!res.success) {
+        note.textContent = res.error || "That didn't work.";
+        note.classList.remove("hidden");
+        btn("cloud").removeAttribute("disabled");
+        btn("cloud").textContent = t.cloud ? "Run on this PC" : "Run in the cloud";
+        return;
+      }
+      load();
+    };
+    btn("edit").onclick = () => openManual(t);
+    btn("del").onclick = async () => {
+      await api(`/api/automations/${t.id}`, { method: "DELETE" });
+      openOutputs.delete(t.id);
+      load();
+    };
+    rows.appendChild(div);
+  });
+}
+
+/* ══════════ Gmail gate ══════════ */
+// Gmail automations send from the user's own Gmail, so it must be connected.
+// askGmail() resolves "connected", "later" (save it paused) or "cancel".
+let gmailDone = null;
+async function gmailConnected() {
+  const s = await api("/api/automations/gmail").catch(() => ({}));
+  return s.connected;           // true / false / null (couldn't tell)
+}
+function askGmail(laterLabel = "Save paused") {
+  $("gm-later").textContent = laterLabel;
+  $("gm-err").textContent = "";
+  $("gm-status").classList.remove("on");
+  $("gm-connect").removeAttribute("disabled");
+  $("gmail-overlay").classList.remove("hidden");
+  return new Promise((resolve) => {
+    gmailDone = (choice) => {
+      gmailDone = null;
+      $("gmail-overlay").classList.add("hidden");
+      resolve(choice);
+    };
+  });
+}
+async function connectGmail(onStatus) {
+  const res = await api("/api/plugins/gmail/connect", { method: "POST" }).catch(() => ({ error: "CantoWork isn't responding." }));
+  if (res.status === "connected") return true;
+  if (res.status !== "pending") throw new Error(res.error || res.message || "Couldn't start the Gmail sign-in.");
+  onStatus && onStatus();
+  for (let i = 0; i < 100; i++) {           // ~5 minutes to finish in the browser
+    await new Promise((r) => setTimeout(r, 3000));
+    if (await gmailConnected()) return true;
+  }
+  throw new Error("Gmail wasn't connected in time. Try again when you're ready.");
+}
+$("gm-connect").onclick = async () => {
+  $("gm-connect").setAttribute("disabled", "");
+  $("gm-err").textContent = "";
+  try {
+    await connectGmail(() => $("gm-status").classList.add("on"));
+    if (gmailDone) gmailDone("connected");
+  } catch (e) {
+    $("gm-status").classList.remove("on");
+    $("gm-err").textContent = e.message;
+    $("gm-connect").removeAttribute("disabled");
+  }
+};
+$("gm-later").onclick = () => gmailDone && gmailDone("later");
+$("gm-x").onclick = () => gmailDone && gmailDone("cancel");
+
+$("gm-banner-connect").onclick = async () => {
+  if (await askGmail("Not now") === "connected") setTimeout(load, 800);
+};
+$("gm-banner-remove").onclick = async () => {
+  const waiting = TASKS.filter((t) => t.blocked === "gmail");
+  if (!confirm(`Delete ${waiting.length} automation${waiting.length > 1 ? "s" : ""} waiting for Gmail?`)) return;
+  for (const t of waiting) await api(`/api/automations/${t.id}`, { method: "DELETE" });
+  load();
+};
+
+/* ══════════ create menu ══════════ */
+$("create-btn").onclick = (e) => {
+  e.stopPropagation();
+  $("create-menu").classList.toggle("hidden");
+};
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".at-create")) $("create-menu").classList.add("hidden");
+});
+document.querySelectorAll(".at-opt").forEach((opt) => {
+  opt.onclick = () => {
+    $("create-menu").classList.add("hidden");
+    opt.dataset.mode === "manual" ? openManual(null) : openAuto();
+  };
+});
+document.querySelectorAll("[data-close]").forEach((btn) => {
+  btn.onclick = () => $(btn.dataset.close).classList.add("hidden");
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if (gmailDone) gmailDone("cancel");
+    document.querySelectorAll(".at-overlay").forEach((o) => o.classList.add("hidden"));
+  }
+});
+
+/* ══════════ manual dialog ══════════ */
+/* friendlier names for delivery channels (values stay as the backend expects) */
+const VIA = { HUD: "CantoWork app", hud: "CantoWork app" };
+const viaLabel = (v) => VIA[v] || v;
+function fillSelect(sel, values, { blank = "", metadata = {}, labels = {} } = {}) {
+  sel.innerHTML = "";
+  if (blank) sel.appendChild(new Option(blank, ""));
+  values.forEach((v) => {
+    // Use metadata label if available (for models), otherwise use value
+    const label = metadata[v]?.label || labels[v] || v;
+    sel.appendChild(new Option(label, v));
+  });
+}
+
+async function loadOptions() {
+  try {
+    const data = await api("/api/automations/options");
+    if (data.success) OPTIONS = data;
+  } catch { /* keep defaults */ }
+  fillSelect($("f-folder"), OPTIONS.folders || [], { blank: "No folder" });
+  fillSelect($("f-connector"), OPTIONS.connectors || ["HUD"], { labels: VIA });
+  fillSelect($("f-model"), OPTIONS.models || [], { 
+    blank: "Default model",
+    metadata: OPTIONS.metadata || {}
+  });
+}
+
+function syncTrigger() {
+  const typ = $("t-type").value;
+  document.querySelectorAll("#w-trigger [data-t]").forEach((el) => { el.style.display = el.dataset.t === typ ? "" : "none"; });
+}
+$("t-type").onchange = syncTrigger;
+
+function fillTrigger(t) {
+  t = t || {};
+  const ev = OPTIONS.stripe_events || { "payment_intent.succeeded": "a payment succeeds", "checkout.session.completed": "a checkout is completed" };
+  const want = t.events || ["payment_intent.succeeded", "checkout.session.completed"];
+  $("t-events").innerHTML = "";
+  Object.entries(ev).forEach(([k, label]) => {
+    const l = document.createElement("label");
+    l.innerHTML = `<input type="checkbox" value="${esc(k)}"${want.includes(k) ? " checked" : ""}> `;
+    l.append(label.replace(/^./, (c) => c.toUpperCase()));
+    $("t-events").appendChild(l);
+  });
+  const sev = OPTIONS.shopify_events || { "orders/create": "a new order comes in" };
+  const swant = t.type === "shopify" ? (t.events || ["orders/create"]) : ["orders/create"];
+  $("t-sevents").innerHTML = "";
+  Object.entries(sev).forEach(([k, label]) => {
+    const l = document.createElement("label");
+    l.innerHTML = `<input type="checkbox" value="${esc(k)}"${swant.includes(k) ? " checked" : ""}> `;
+    l.append(label.replace(/^./, (c) => c.toUpperCase()));
+    $("t-sevents").appendChild(l);
+  });
+  $("t-mintotal").value = t.type === "shopify" && t.min_total != null ? t.min_total : "";
+  $("t-stockbelow").value = t.type === "shopify" && t.stock_below != null ? t.stock_below : "";
+  const stores = OPTIONS.shopify_stores || [];
+  $("t-shopnote").textContent = stores.length
+    ? `Uses ${stores[0].shop}. Events show up within about a minute while CantoWork is open, or run in the cloud with the PC off.`
+    : "Connect your store first: Business Builder › Settings › Shopify store.";
+  $("t-type").value = t.type || "email";
+  $("t-inbox").value = t.inbox || "me";
+  $("t-from").value = t.from || "";
+  $("t-subject").value = t.subject || "";
+  $("t-secret").value = "";
+  $("t-secret").placeholder = t.has_secret ? "Saved. Paste a new one to replace it" : "whsec_… from the Stripe webhook you add";
+  $("t-fmatch").value = t.type === "form" ? (t.match || "") : "";
+  $("t-wmatch").value = t.type === "webhook" ? (t.match || "") : "";
+  $("t-redirect").value = t.redirect_url || "";
+  $("t-path").value = t.path || "";
+  $("t-pattern").value = t.pattern || "*";
+  syncTrigger();
+}
+
+function readTrigger() {
+  const typ = $("t-type").value;
+  const t = { type: typ };
+  if (typ === "email") Object.assign(t, { inbox: $("t-inbox").value, from: $("t-from").value.trim(), subject: $("t-subject").value.trim() });
+  if (typ === "stripe") {
+    t.events = [...$("t-events").querySelectorAll("input:checked")].map((i) => i.value);
+    if ($("t-secret").value.trim()) t.secret = $("t-secret").value.trim();
+  }
+  if (typ === "form") Object.assign(t, { match: $("t-fmatch").value.trim(), redirect_url: $("t-redirect").value.trim() });
+  if (typ === "webhook") t.match = $("t-wmatch").value.trim();
+  if (typ === "folder") Object.assign(t, { path: $("t-path").value.trim(), pattern: $("t-pattern").value.trim() || "*" });
+  if (typ === "shopify") {
+    t.events = [...$("t-sevents").querySelectorAll("input:checked")].map((i) => i.value);
+    const mt = $("t-mintotal").value.trim(), sb = $("t-stockbelow").value.trim();
+    if (mt) t.min_total = mt;
+    if (sb) t.stock_below = sb;
+  }
+  return t;
+}
+
+/* what a row shows about its trigger: setting up, the link to copy, the form code, an error */
+function triggerBox(t) {
+  const tr = t.trigger;
+  if (!tr) return null;
+  const box = document.createElement("div");
+  box.className = "tg-box";
+  const copyRow = (label, value) => {
+    const row = document.createElement("div");
+    row.innerHTML = `<div>${label}</div><div class="tg-url"><code></code><button class="hud-btn ghost">Copy</button></div>`;
+    row.querySelector("code").textContent = value;
+    const b = row.querySelector("button");
+    b.onclick = async () => { try { await navigator.clipboard.writeText(value); b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1400); } catch {} };
+    return row;
+  };
+  if (tr.error && !tr.ready) {
+    if (tr.error === "Setting up…") { box.textContent = "Setting up the trigger…"; return box; }
+    box.classList.add("err");
+    box.textContent = tr.error + " ";
+    const b = document.createElement("button");
+    b.className = "hud-btn ghost"; b.textContent = "Try again";
+    b.onclick = async () => { b.setAttribute("disabled", ""); await api(`/api/automations/${t.id}/trigger/retry`, { method: "POST" }); setTimeout(load, 1500); };
+    box.appendChild(b);
+    return box;
+  }
+  if (tr.type === "email") {
+    box.textContent = (tr.inbox === "canto" ? "Watching Canto's inbox." : "Watching your Gmail.") +
+      " New emails can take a minute or two to show up.";
+  } else if (tr.type === "folder") {
+    box.textContent = `Watching ${tr.path} while CantoWork is open. Files already there are ignored.`;
+  } else if (tr.type === "shopify") {
+    box.textContent = `Watching ${tr.shop || "your Shopify store"}.` + (tr.error ? " " + tr.error : "");
+  } else if (tr.hook_url) {
+    if (tr.type === "stripe") {
+      box.appendChild(copyRow("In Stripe: Developers › Webhooks › Add endpoint, paste this link and pick the same events:", tr.hook_url));
+      if (!tr.has_secret) {
+        const w = document.createElement("div");
+        w.style.marginTop = "6px";
+        w.textContent = "Then click Edit here and paste the endpoint's signing secret, so fake calls are refused.";
+        box.appendChild(w);
+      }
+    } else if (tr.type === "form") {
+      box.appendChild(copyRow("Your form's link (use it as the form's action):", tr.hook_url));
+      if (t.form_snippet) {
+        const d = document.createElement("details");
+        d.style.marginTop = "6px";
+        d.innerHTML = "<summary>Or paste this ready-made form into your website</summary><pre></pre>";
+        d.querySelector("pre").textContent = t.form_snippet;
+        const b = document.createElement("button");
+        b.className = "hud-btn ghost"; b.textContent = "Copy form"; b.style.marginTop = "6px";
+        b.onclick = async () => { try { await navigator.clipboard.writeText(t.form_snippet); b.textContent = "Copied"; } catch {} };
+        d.appendChild(b);
+        box.appendChild(d);
+      }
+    } else {
+      box.appendChild(copyRow("Have the other app send a POST request (JSON or form data) to:", tr.hook_url));
+      const w = document.createElement("div");
+      w.style.marginTop = "6px";
+      w.textContent = "Keep this link private: anyone who has it can start the automation.";
+      box.appendChild(w);
+    }
+  } else {
+    box.textContent = "Setting up the trigger…";
+  }
+  if (t.trigger_queued) {
+    const q = document.createElement("div");
+    q.style.marginTop = "6px";
+    q.textContent = `${t.trigger_queued} event${t.trigger_queued === 1 ? "" : "s"} waiting to run.`;
+    box.appendChild(q);
+  }
+  return box;
+}
+
+function syncFreqFields() {
+  const f = $("f-freq").value;
+  $("w-trigger").classList.toggle("on", f === "event");
+  $("w-time").style.display     = ["daily", "weekdays", "weekly", "monthly", "hourly"].includes(f) ? "" : "none";
+  $("w-weekday").style.display  = f === "weekly" ? "" : "none";
+  $("w-dom").style.display      = f === "monthly" ? "" : "none";
+  $("w-interval").style.display = f === "interval" ? "" : "none";
+  $("w-time").querySelector("label").textContent = f === "hourly" ? "Minute past the hour" : "Time";
+}
+$("f-freq").onchange = syncFreqFields;
+
+function openManual(task) {
+  editingId = task ? task.id : null;
+  $("manual-title").textContent = task ? "Edit scheduled task" : "Create scheduled task";
+  $("manual-err").textContent = "";
+  $("f-name").value      = task ? task.name : "";
+  $("f-desc").value      = task ? task.description : "";
+  $("f-prompt").value    = task ? task.prompt : "";
+  $("f-freq").value      = task ? task.frequency : "daily";
+  $("f-at").value        = task ? task.at : "09:00";
+  $("f-weekday").value   = task ? String(task.weekday ?? 0) : "0";
+  $("f-dom").value       = task ? (task.day_of_month || 1) : 1;
+  $("f-interval").value  = task ? (task.interval_minutes || 60) : 60;
+  $("f-folder").value    = task ? (task.folder || "") : "";
+  $("f-connector").value = task ? task.connector : "HUD";
+  $("f-model").value     = task ? (task.model || "") : "";
+  fillTrigger(task && task.trigger);
+  syncFreqFields();
+  $("manual-overlay").classList.remove("hidden");
+  $("f-name").focus();
+}
+
+$("manual-save").onclick = async () => {
+  const payload = {
+    name: $("f-name").value.trim(),
+    description: $("f-desc").value.trim(),
+    prompt: $("f-prompt").value.trim(),
+    frequency: $("f-freq").value,
+    at: $("f-at").value.trim() || "09:00",
+    weekday: parseInt($("f-weekday").value, 10) || 0,
+    day_of_month: parseInt($("f-dom").value, 10) || 1,
+    interval_minutes: parseInt($("f-interval").value, 10) || 60,
+    folder: $("f-folder").value,
+    connector: $("f-connector").value,
+    model: $("f-model").value,
+  };
+  if (payload.frequency === "event") {
+    payload.trigger = readTrigger();
+    if (payload.trigger.type === "folder" && !payload.trigger.path) return ($("manual-err").textContent = "Which folder should CantoWork watch?");
+    if (payload.trigger.type === "stripe" && !payload.trigger.events.length) return ($("manual-err").textContent = "Pick at least one Stripe event");
+    if (payload.trigger.type === "shopify" && !payload.trigger.events.length) return ($("manual-err").textContent = "Pick at least one store event");
+  }
+  if (!payload.name)        return ($("manual-err").textContent = "A name is required");
+  if (!payload.description) return ($("manual-err").textContent = "A description is required");
+  if (!payload.prompt)      return ($("manual-err").textContent = "An instruction is required");
+
+  $("manual-save").setAttribute("disabled", "");
+  if (payload.connector === "Gmail" && await gmailConnected() === false) {
+    $("manual-overlay").classList.add("hidden");
+    const choice = await askGmail("Save paused");
+    $("manual-save").removeAttribute("disabled");
+    $("manual-overlay").classList.remove("hidden");     // so a failed save still shows its error
+    if (choice === "cancel") return;
+    $("manual-save").setAttribute("disabled", "");
+  }
+  const data = await api(
+    editingId ? `/api/automations/${editingId}` : "/api/automations",
+    { method: editingId ? "PATCH" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload) });
+  $("manual-save").removeAttribute("disabled");
+
+  if (!data.success) return ($("manual-err").textContent = (data.error || "Couldn't save the automation"));
+  $("manual-overlay").classList.add("hidden");
+  load();
+};
+
+/* ══════════ automatic dialog ══════════ */
+function openAuto() {
+  $("a-request").value = "";
+  $("auto-err").textContent = "";
+  $("auto-status").classList.remove("on");
+  $("auto-overlay").classList.remove("hidden");
+  $("a-request").focus();
+}
+document.querySelectorAll(".auto-ex").forEach((ex) => {
+  ex.onclick = () => { $("a-request").value = ex.textContent.trim(); $("a-request").focus(); };
+});
+
+$("auto-go").onclick = async () => {
+  const request = $("a-request").value.trim();
+  if (!request) return ($("auto-err").textContent = "Describe what you want automated");
+  $("auto-err").textContent = "";
+  let asked = false;
+  if (/\b(g-?mail|e-?mail|inbox|mail (it|me|them))\b/i.test(request) && await gmailConnected() === false) {
+    $("auto-overlay").classList.add("hidden");
+    const choice = await askGmail("Create paused");
+    if (choice === "cancel") return $("auto-overlay").classList.remove("hidden");
+    $("auto-overlay").classList.remove("hidden");
+    asked = true;
+  }
+  $("auto-go").setAttribute("disabled", "");
+  $("auto-status").classList.add("on");
+  $("auto-status-text").textContent = "Working out the schedule…";
+
+  let data;
+  try {
+    data = await api("/api/automations/auto", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ request }),
+    });
+  } catch (e) {
+    data = { success: false, error: String(e) };
+  }
+  $("auto-go").removeAttribute("disabled");
+
+  if (!data.success) {
+    $("auto-status").classList.remove("on");
+    $("auto-err").textContent = (data.error || "CantoWork couldn't turn that into an automation");
+    return;
+  }
+  const t = data.task;
+  if (t.blocked === "gmail" && !asked) {
+    // CantoWork chose Gmail delivery: same gate, the task is already saved paused.
+    $("auto-overlay").classList.add("hidden");
+    $("auto-status").classList.remove("on");
+    if (await askGmail("Keep it paused") === "connected") await api(`/api/automations/${t.id}/toggle`, { method: "POST" });
+    await load();
+    return openManual(TASKS.find((x) => x.id === t.id) || t);
+  }
+  $("auto-status").querySelector(".spinner").style.display = "none";
+  $("auto-status-text").textContent = `Scheduled · ${t.name} · ${t.cadence}`;
+  await load();
+  setTimeout(() => {
+    $("auto-overlay").classList.add("hidden");
+    $("auto-status").querySelector(".spinner").style.display = "";
+    // Show it in edit mode so the user can immediately adjust CantoWork's choices.
+    openManual(TASKS.find((x) => x.id === t.id) || t);
+  }, 1400);
+};
+
+/* ══════════ boot ══════════ */
+loadOptions().then(load);
+setInterval(load, 5000);
+</script>
+<script src="cloud-runner.js?v=1"></script>
+</body>
+</html>

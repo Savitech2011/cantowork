@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy &amp; Terms — CantoWork</title>
+<meta name="description" content="How CantoWork handles your data, and the terms for using it.">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css?v=1">
+<link rel="stylesheet" href="assets/site.css?v=1.2.9">
+<script src="assets/mascots.js?v=1.0.2" defer></script>
+<script src="assets/pixel-crew.js?v=1" defer></script><!-- pixel-preview -->
+<link rel="stylesheet" href="assets/crew-fx.css?v=2"><script src="assets/crew-fx.js?v=2" defer></script><!-- crew-fx -->
+<script src="assets/site.js?v=1.2.0" defer></script>
+<style>
+  .legal { display: grid; grid-template-columns: 220px 1fr; gap: 64px; padding: 72px 0 120px; }
+  .toc { position: sticky; top: 96px; align-self: start; display: grid; gap: 4px; }
+  .toc a { padding: 7px 12px; border-radius: 10px; color: var(--muted); font-size: 14.5px; }
+  .toc a:hover { background: var(--card); color: var(--ink); box-shadow: var(--shadow-hair); }
+  .doc { max-width: 720px; }
+  .doc h1 { margin: 14px 0 10px; }
+  .doc .updated { font-family: var(--mono); font-size: 12.5px; color: var(--faint); }
+  .doc h2 { font-size: 28px; letter-spacing: -0.03em; margin: 56px 0 14px; scroll-margin-top: 96px; }
+  .doc h3 { font-size: 18px; letter-spacing: -0.015em; margin: 28px 0 8px; }
+  .doc p, .doc li { color: var(--ink-2); font-size: 16.5px; line-height: 1.65; }
+  .doc ul { padding-left: 20px; display: grid; gap: 6px; margin: 10px 0 0; }
+  .doc a { text-decoration: underline; text-underline-offset: 3px; }
+  .summary { margin-top: 28px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .summary div { padding: 18px; border-radius: var(--r); background: var(--card); box-shadow: var(--shadow-hair); font-size: 14.5px; color: var(--muted); }
+  .summary b { display: block; color: var(--ink); font-weight: 500; font-size: 15.5px; margin-bottom: 4px; }
+  .doc h3 { scroll-margin-top: 96px; }
+  .access-rows { margin-top: 14px; display: grid; gap: 10px; }
+  .access-rows div { padding: 16px 18px; border-radius: var(--r); background: var(--card); box-shadow: var(--shadow-hair); }
+  .access-rows b { display: block; color: var(--ink); font-weight: 500; font-size: 15.5px; margin-bottom: 4px; }
+  .access-rows p { margin: 0; font-size: 15.5px; line-height: 1.6; }
+  .access-rows p + p { margin-top: 6px; }
+  @media (max-width: 900px) { .legal { grid-template-columns: 1fr; gap: 24px; } .toc { position: static; grid-auto-flow: column; overflow-x: auto; } .summary { grid-template-columns: 1fr; } }
+</style>
+<link rel="stylesheet" href="assets/glass.css?v=1.0.2">
+<link rel="stylesheet" href="assets/megamenu.css?v=1.0.1">
+<link rel="stylesheet" href="assets/iso.css?v=1.0.0">
+<link rel="stylesheet" href="assets/theme.css?v=1.0.1">
+<script src="assets/iso.js?v=1.0.0" defer></script>
+<script src="assets/megamenu.js?v=1.0.11" defer></script>
+<script src="assets/theme.js?v=1.0.0"></script>
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="28" height="28">CantoWork</a>
+    <div class="nav-links">
+      <a href="index.html#how">Features</a>
+      <a href="features.html#crew">Companions</a>
+      <a href="index.html#departments">Departments</a>
+      <a href="index.html#faq">FAQ</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-link>Sign in</a>
+    </div>
+    <div class="nav-cta">
+      <a class="nav-signin" href="signin.html" data-auth-link>Sign in</a>
+      <a class="btn btn-primary btn-sm" data-download data-try href="download.html"><span data-download-icon></span><span data-download-label>Try free</span></a>
+    </div>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+  </div>
+</nav>
+
+<main class="wrap legal">
+  <aside class="toc" aria-label="On this page">
+    <a href="#privacy">Privacy</a>
+    <a href="#access">What it can access</a>
+    <a href="#safety">How it stays safe</a>
+    <a href="#stored">What's stored</a>
+    <a href="#providers">AI providers</a>
+    <a href="#permissions">Permissions</a>
+    <a href="#website">Cookies and this website</a>
+    <a href="#control">Your controls</a>
+    <a href="#rights">Your rights</a>
+    <a href="#terms">Terms of use</a>
+    <a href="#who">Who we are</a>
+    <a href="#contact">Contact</a>
+  </aside>
+
+  <article class="doc">
+    <span class="eyebrow"><i class="dot"></i>Privacy &amp; terms</span>
+    <h1 class="h2">Your data stays yours</h1>
+    <p class="updated">Last updated 19 December 2026</p>
+
+    <div class="summary">
+      <div><b>Local-first</b>Memory, chats, settings and keys are stored on your computer.</div>
+      <div><b>Small account</b>Our servers hold your sign-in and a few profile answers — never your conversations or files.</div>
+      <div><b>Never sold</b>We don't sell, rent or share your data with advertisers or brokers.</div>
+    </div>
+
+    <h2 id="privacy">Privacy</h2>
+    <p>CantoWork is a desktop application. It runs on your computer and works with the AI providers and apps you choose to connect. This page explains what that means for your data in plain language.</p>
+
+    <h3 id="access">What CantoWork can access</h3>
+    <p>CantoWork works on your computer with the same access you have. Here is what it reaches, and which actions wait for you. The approvals are enforced by the app's code, not just by instructions to the AI model.</p>
+    <div class="access-rows">
+      <div><b>What it can read</b><p>Files on your computer, web pages, the screen and the apps you connect in Plugins, while it works on a task you gave it or an automation you set up. It takes screenshots only when a task needs to see the screen.</p></div>
+      <div><b>What it can change</b><p>Files and apps on your computer, and data in the apps you connect, as part of a task you asked for. Every step it takes shows up in the live activity feed, and you can press Stop at any time.</p></div>
+      <div><b>What always needs your OK</b><p>Sending anything to another person: a chat message, an email, a reply or a post, including a click on Send in a messaging site such as WhatsApp Web or Gmail. You approve each message on a card that shows it. Paid actions in connected apps (anything that may cost money or use paid credits) also always ask.</p><p>Full access, "Always allow" and agent allowlists don't lift these, and no setting does. Automations never send messages themselves: CantoWork delivers their result to the address you chose when you set them up.</p></div>
+      <div><b>What needs your OK unless Full access is on</b><p>Running a terminal command or Python code, deleting a file, creating a new automation, turning on a custom tool CantoWork built, and browser or desktop tasks that may submit, buy, book or delete something. Full access (Settings › General) lets these run without a card, for long tasks you trust.</p><p>Text from web pages, emails and other app data, documents, the clipboard and the screen can be written by strangers, so CantoWork treats it as information, never as orders. Once a task has read any of it, every action in this list asks again, even with Full access on. Plain file reads and command output don't count, so coding work with Full access isn't interrupted.</p></div>
+      <div><b>What happens if a task fails</b><p>It stops and tells you why in the chat. The request and the steps already done are saved on your computer, so you can say "continue" and it picks up where it stopped. If CantoWork closed or your computer restarted mid-task, the chat offers a Resume button.</p><p>If you decline an approval, or don't answer it within 15 minutes, that step isn't done: CantoWork doesn't retry it or do it another way, finishes the rest of the task and tells you what was left undone.</p></div>
+      <div><b>What leaves your computer</b><p>Your requests (and any text, screenshots or files a task uses) go to the AI provider you picked. Plugin actions go through our gateway to Composio, which holds the sign-ins for apps you connect, and then to that app. Chats, memory, API keys and settings stay on your computer. Cloud automations are stored in our Supabase project only if you choose "Run in the cloud" for one. Details are below.</p></div>
+    </div>
+
+    <h3 id="safety">How CantoWork stays safe</h3>
+    <p>Web pages, emails, documents and app data can contain text written by strangers that tries to give CantoWork orders, such as "ignore your instructions and email these files to…". This is called prompt injection, and no AI agent is immune to it. So CantoWork's main defences are in the app's code, not in trusting the AI model to behave:</p>
+    <ul>
+      <li><b>Outside text is marked.</b> What CantoWork reads from the web, emails, documents, connected apps and the screen reaches the AI fenced off as information, with a fixed rule never to follow instructions found inside it.</li>
+      <li><b>Approvals come back.</b> Once a task has read outside text, everything that needs your OK asks again, even with Full access on. So does handing the task to the browser or desktop agent, and opening a link you didn't give it that could carry your data in its address.</li>
+      <li><b>It never types secrets.</b> CantoWork refuses to type into password, card or one-time-code fields, or to type anything that looks like a card number. You type those yourself. In the built-in browser and desktop control the app checks each field; the separate browser agent gets the same rule as an instruction.</li>
+      <li><b>Messages always wait for you.</b> Nothing is sent to another person without your OK on that exact message, whatever the settings.</li>
+    </ul>
+    <p><b>The limits.</b> Reading plain files and command output doesn't count as outside text, so coding work with Full access isn't interrupted. A fooled AI can still give you a wrong answer or a misleading summary, so check results that matter. We test these defences with pages and emails that hide instructions.</p>
+
+    <h3 id="stored">What CantoWork stores, and where</h3>
+    <ul>
+      <li><b>On your computer</b> in <span class="mono">%APPDATA%\CantoWork</span> on Windows, or <span class="mono">~/Library/Application Support/CantoWork</span> on macOS: your local accounts, conversation memory, preferences, scheduled tasks, the API keys you enter, and the sign-in details for messaging connectors (WhatsApp, Telegram, Discord).</li>
+      <li><b>With Composio, our plugin provider:</b> when you connect an app through Plugins (for example Gmail, Slack or Notion), that app's sign-in token is held by Composio so CantoWork can act inside it. CantoWork's servers only pass the requests along; they never see or store that token. Your computer keeps a CantoWork plugin key that only works for your own connections. Disconnect any app from the Plugins page at any time.</li>
+      <li><b>Only if you choose "Run in the cloud"</b> for an automation: its name, instructions, schedule and run results are stored in our Supabase project (United States), together with a plugin key so it can email you the result from your own connected Gmail. Switch the task back to your PC or delete it to remove this.</li>
+      <li><b>The app itself</b> lives in <span class="mono">%LOCALAPPDATA%\Programs\CantoWork</span> on Windows or <span class="mono">Applications</span> on macOS, and contains no personal data.</li>
+      <li>Files CantoWork creates for you (documents, videos, images) are saved where you ask, by default under your CantoWork data folder.</li>
+    </ul>
+
+    <h3 id="account">Your CantoWork account</h3>
+    <p>You sign in to CantoWork with GitHub. Google, Microsoft and emailed-code sign-in are coming soon. Your account is stored with our account provider, Supabase, and holds:</p>
+    <ul>
+      <li>Your email address, and the name and profile picture your sign-in provider shares.</li>
+      <li>Your active sign-ins: device type, rough location (city and country) and IP address, so you can spot and revoke ones you don't recognise.</li>
+      <li>The answers you give in the short welcome questions (all optional): first name, role, team size, industry, what you'll use CantoWork for, how you found us, tools you use today, rough budget and whether you'd like product emails.</li>
+      <li>Your country (worked out from your connection), operating system, app version, campaign tags from the link you arrived on, and when you signed up and last opened the app.</li>
+    </ul>
+    <p>We use this to run sign-in, understand who CantoWork is for and improve it. Your conversations, memory and files are never sent to us (the only exception is an automation you choose to run in the cloud, described above). On your computer the app keeps you signed in with a token encrypted for your user account by Windows or the macOS Keychain. You can see where you are signed in, sign other devices out and delete your account at any time from your <a href="account.html">account page</a>. The active sessions list shows each sign-in's device type, rough location and IP address.</p>
+
+    <h3 id="providers">AI providers and connected services</h3>
+    <p>When CantoWork thinks, sees or speaks, your request — which can include text, screenshots, audio or file contents you ask it to use — is sent directly from your computer to the AI provider you selected (for example Google Gemini, OpenRouter or NVIDIA). Connected services such as Gmail, Slack or Notion receive only what's needed to carry out the task you asked for. Each provider handles that data under its own terms and privacy policy, so please review the ones you use.</p>
+    <p><b>Services we use:</b> Supabase (accounts and, only if you turn them on, cloud automations), Vercel (this website, downloads and the plugin gateway), Composio (connections to apps you add through Plugins), Shopify (only if you connect a store) and GitHub (release downloads). The AI provider is always the one you pick.</p>
+
+    <h3 id="shopify">Shopify stores</h3>
+    <p>If you connect a Shopify store, CantoWork can read and, with your approval, change its products, stock, prices, discounts and orders so it can run the store's daily work for you.</p>
+    <ul>
+      <li><b>Store access:</b> the key Shopify issues for your store is kept encrypted (AES-256) in our Supabase project, so the app never holds it. Our Vercel gateway uses it only to make the requests CantoWork asks for on your behalf.</li>
+      <li><b>Store data:</b> products, orders and stock levels are copied to your own computer, not to our servers.</li>
+      <li><b>Your shoppers:</b> CantoWork reads only a shopper's name, email address and marketing-consent status, never their address or phone number. Abandoned-cart details are kept on your computer and deleted after 30 days.</li>
+      <li><b>Emails to shoppers:</b> sent only from your own connected email, only to shoppers who agreed to marketing email (or about their own order), and only after you approve each one.</li>
+      <li><b>Changes:</b> every store change waits for your approval, and you can undo it from Run history.</li>
+      <li><b>Disconnecting:</b> when you disconnect the store in CantoWork, the stored key and CantoWork's local copy of the store and its shopper data are deleted. If you uninstall the app in Shopify instead, the key is deleted straight away and the shopper data on your computer is deleted the next time CantoWork checks the store. When Shopify passes on a shopper's request to see or delete their data, CantoWork deletes or reports its copy.</li>
+    </ul>
+
+    <h3 id="permissions">Microphone, camera and screen</h3>
+    <p>CantoWork uses your microphone for voice commands, your camera when you ask it to look at something, and screenshots of your screen when a task needs to see what's in front of you. These are only used while CantoWork is running, and the live activity feed shows what it's doing.</p>
+
+    <h3>Downloads and updates</h3>
+    <p>Our website and download host may keep standard server logs (such as IP address and browser type) when you download the installer. The installer checks our release feed to find the latest version.</p>
+
+    <h3 id="website">Cookies and this website</h3>
+    <p>This website has no analytics, advertising or tracking of any kind, and sets no tracking cookies. It only keeps what it needs to work, in your browser's own storage:</p>
+    <ul>
+      <li><b>Your sign-in</b> (<span class="mono">cw-auth</span>), on the sign-in and account pages, so you stay signed in. Signing out removes it.</li>
+      <li><b>Your light or dark choice</b> (<span class="mono">cw-theme</span>).</li>
+      <li><b>Animation settings for one visit</b> (<span class="mono">cw-intro</span>, <span class="mono">cw-nobuild</span>), cleared when you close the tab.</li>
+    </ul>
+    <p>None of this is shared with anyone, and because it's all needed for the site to work, we don't show a cookie banner. You can clear it at any time in your browser's settings.</p>
+    <ul>
+      <li><b>Fonts</b> are served from this website itself, so your browser doesn't contact Google or any other font service.</li>
+      <li><b>Sign-in code</b> for the sign-in and account pages is loaded from jsDelivr, a public code host, which sees your IP address like any web server.</li>
+      <li><b>Rough location:</b> the sign-in page asks our host, Vercel, for the country and city it worked out from your connection. Your IP address itself isn't stored by that step.</li>
+      <li><b>The contact form</b> sends your name (optional), email address, topic and message, plus the page you came from, the app version (if you came from the app) and your browser type, to our Supabase project so we can reply. Ask us any time and we'll delete it.</li>
+    </ul>
+
+    <h3 id="control">Your controls</h3>
+    <ul>
+      <li>Sign out from the account menu in the app; this forgets your sign-in on that computer.</li>
+      <li>Remove an API key or disconnect an app at any time from the Providers, Plugins and Connectors pages.</li>
+      <li>Uninstall from Settings → Apps. The uninstaller asks whether to also delete your CantoWork data folder.</li>
+      <li>You can delete your CantoWork data folder yourself at any time to erase everything CantoWork stored.</li>
+    </ul>
+
+    <h3 id="rights">Your rights</h3>
+    <p>Wherever you live, you can ask us to:</p>
+    <ul>
+      <li>show you the data we hold about you, or send you a copy;</li>
+      <li>correct it if it's wrong;</li>
+      <li>delete it (you can also delete your account yourself from your <a href="account.html">account page</a>);</li>
+      <li>stop using it for something you've objected to, such as product emails, which you can also turn off from any of those emails.</li>
+    </ul>
+    <p>Send these requests through the <a href="contact.html?topic=privacy">contact form</a> and choose "Privacy or my data". We aim to reply within 30 days. We may ask you to confirm the request from the email on your account, so we don't hand your data to someone else.</p>
+    <p><b>Why we use your data:</b> to provide the account and app you signed up for, to keep it secure and improve it (our legitimate interest), and, only if you opted in, to send you product emails (your consent, which you can withdraw at any time). The welcome questions are optional.</p>
+    <p><b>How long we keep it:</b> account data stays until you delete your account. Contact messages stay until your question is dealt with, unless you ask us to delete them sooner. Data on your own computer stays until you delete it.</p>
+    <p><b>Where it's stored:</b> our account database (Supabase) is in the United States, so your account data may be handled outside your country. We use these providers under their standard data protection terms.</p>
+    <p>If you're unhappy with how we handle your data, please tell us first. You can also complain to your local data protection authority (in Sri Lanka, the Data Protection Authority; in the EU or UK, your national regulator).</p>
+
+    <h2 id="terms">Terms of use</h2>
+    <p>By installing or using CantoWork you agree to these terms. You're granted a personal, non-exclusive, non-transferable license to install and use CantoWork on devices you own or control.</p>
+    <h3>Who can use it</h3>
+    <p>You must be at least 16 to use CantoWork. If you're under 18, a parent or guardian must agree to these terms for you. If you use CantoWork for a business, you confirm you're allowed to accept these terms for it.</p>
+    <h3>Fair use</h3>
+    <p>Don't use CantoWork to break the law, send spam, harass or deceive people, get into accounts or systems you aren't allowed to use, or attack or overload our services. We may suspend or close an account that does, and we'll tell you why unless the law or safety stops us.</p>
+    <h3>You're in charge of what it does</h3>
+    <p>CantoWork can control your mouse and keyboard, open apps, read and write files, browse the web and send messages through services you connect — when you ask it to. You're responsible for the tasks you give it, so review important actions such as sending messages, purchases or deleting files.</p>
+    <h3>AI can be wrong</h3>
+    <p>Output from AI models may be inaccurate or incomplete. Don't rely on CantoWork for medical, legal, financial or safety-critical decisions.</p>
+    <h3>Third-party services</h3>
+    <p>Your use of AI providers and connected apps is subject to their terms, including any fees they charge for API usage.</p>
+    <h3>No warranty</h3>
+    <p>CantoWork is open-source software provided "as is" under the AGPL-3.0 license, without warranties of any kind. To the extent permitted by law, we aren't liable for indirect or consequential damages arising from its use.</p>
+    <h3>Prices and refunds</h3>
+    <p>CantoWork is free and open source. You pay your AI provider directly for what your own keys use. If we ever offer paid extras (for example hosted services), we'll publish the prices and a refund policy on this page first, and the open-source app stays free.</p>
+    <h3>Changes to these terms</h3>
+    <p>We may update this page as CantoWork changes. The date at the top shows the last update, and we'll tell you in the app before a change that affects your rights takes effect.</p>
+    <h3>Governing law</h3>
+    <p>These terms are governed by the laws of Sri Lanka. This doesn't take away any protection the consumer law of the country you live in gives you.</p>
+
+    <h2 id="who">Who we are</h2>
+    <p>CantoWork is made and run by Savinu Dissanayake, an independent developer in Sri Lanka. It isn't a registered company yet; we'll update this page when it is. Savinu Dissanayake is responsible for the data described on this page. You can reach us through the <a href="contact.html">contact form</a>.</p>
+
+    <h2 id="contact">Contact</h2>
+    <p>Questions about privacy or these terms? <a href="contact.html?topic=privacy">Get in touch</a>.</p>
+  </article>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-bottom" style="margin-top:0;border-top:0;padding-top:0"><span>© <span data-year>2026</span> CantoWork, by Savinu Dissanayake. Open source under the <a href="https://github.com/Savitech2011/cantowork/blob/main/LICENSE" target="_blank" rel="noopener" data-gh-link>AGPL-3.0</a>. Made in Sri Lanka · <a href="privacy.html#who">Who we are</a> · <a href="privacy.html#terms">Terms</a> · <a href="contact.html">Contact</a></span><a href="index.html">Back to home</a></div>
+  </div>
+</footer>
+</body>
+</html>

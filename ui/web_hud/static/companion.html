@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CantoWork Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* The pet's screen companion card: a small rounded window beside the pet (or the
+     voice orb when the pet is hidden). This page also draws the orb and the
+     on-screen ink (arrows, boxes, circles) on hidden canvases and streams them
+     into see-through desktop windows. */
+  :root {
+    --ink: #1d1d22; --muted: #6b6c76; --panel: #ffffff; --line: #ececf0; --hover: #f2f2f5;
+    --iris: #6d5dfc; --blue: #2f6bff; --mint: #10a37f; --red: #d93f3f;
+    --sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--panel); overflow: hidden; font: 13.5px/1.5 var(--sans); color: var(--ink);
+    -webkit-font-smoothing: antialiased; user-select: none; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  svg.i { width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.9; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  canvas.off { position: fixed; left: -9000px; top: 0; }
+
+  #card { position: fixed; left: 0; top: 0; width: max-content; display: flex; flex-direction: column; }
+  #card > section { display: none; }
+  body[data-view="status"] #status, body[data-view="bubble"] #bubble, body[data-view="guide"] #guide,
+  body[data-view="dict"] #dict, body[data-view="agent"] #agent { display: flex; }
+
+  /* listening / thinking */
+  #status { align-items: center; gap: 10px; padding: 10px 14px; max-width: 320px; min-width: 190px; }
+  #status .lbl { font-size: 13px; color: var(--ink); font-weight: 500; white-space: nowrap; }
+  #status .sub { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; }
+  #status .txt { display: flex; flex-direction: column; min-width: 0; }
+  .wave { display: flex; align-items: center; gap: 2.5px; height: 22px; flex: none; }
+  .wave i { display: block; width: 3px; height: 4px; border-radius: 3px; background: linear-gradient(180deg, #6aa2ff, #2f6bf3); transition: height .07s linear; }
+  .dots i { display: inline-block; width: 4px; height: 4px; margin: 0 1.5px; border-radius: 50%; background: var(--muted); animation: d 1.1s infinite; vertical-align: middle; }
+  .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes d { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
+  .think-orb { width: 18px; height: 18px; border-radius: 50%; flex: none; background: radial-gradient(circle at 50% 30%, #6aa2ff, #2f6bf3 60%, #1d4fd8);
+    box-shadow: 0 0 10px rgba(70,130,255,.55); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(.82); box-shadow: 0 0 4px rgba(70,130,255,.35); } }
+
+  /* answer */
+  #bubble { flex-direction: column; width: 330px; max-height: 380px; }
+  #bubble .bx { flex: 1; overflow-y: auto; padding: 12px 14px 4px; user-select: text; }
+  #bubble .you { color: var(--muted); font-size: 12.5px; margin-bottom: 6px; }
+  #bubble.err .bx { color: var(--ink); }
+  .md p { margin: 0 0 7px; } .md p:last-child { margin: 0; }
+  .md ul, .md ol { margin: 0 0 7px; padding-left: 18px; }
+  .md code { font: 12px Consolas, monospace; background: var(--hover); padding: 1px 5px; border-radius: 5px; }
+  .md pre { white-space: pre-wrap; background: var(--hover); padding: 8px; border-radius: 8px; font: 12px Consolas, monospace; }
+  .bf { display: flex; align-items: center; gap: 4px; padding: 4px 8px 8px; }
+  .bf .spacer { flex: 1; }
+  .lnk { border: 0; background: none; color: var(--iris); font-size: 12.5px; font-weight: 500; padding: 4px 7px; border-radius: 7px; }
+  .lnk:hover { background: var(--hover); }
+  .cb { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: none; color: var(--muted); flex: none; }
+  .cb:hover { background: var(--hover); color: var(--ink); }
+
+  /* guide step */
+  #guide { flex-direction: column; width: 300px; padding: 12px 14px 10px; }
+  #guide .top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  #guide .num { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: rgba(109,93,252,.1); color: var(--iris); font-size: 12px; font-weight: 600; }
+  #guide .goal { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  #guide .say { font-size: 14px; font-weight: 500; line-height: 1.45; user-select: text; }
+  #guide .row { display: flex; gap: 6px; margin-top: 10px; }
+  #guide .row button { height: 30px; padding: 0 12px; border: 0; border-radius: 9px; background: var(--hover); font-size: 12.5px; }
+  #guide .row button.go { background: var(--ink); color: #fff; }
+  #guide .row .spacer { flex: 1; }
+  #guide[data-wait="1"] .say { color: var(--muted); }
+
+  /* dictation pill */
+  #dict { align-items: center; gap: 9px; padding: 8px 14px 8px 11px; min-width: 170px; max-width: 300px; }
+  #dict .lbl { font-size: 13px; font-weight: 500; white-space: nowrap; }
+  #dict .pv { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+  #dict .txt { display: flex; flex-direction: column; min-width: 0; }
+  .ok { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(16,163,127,.12); color: var(--mint); flex: none; }
+  .bad { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(217,63,63,.1); color: var(--red); flex: none; }
+
+  /* agent task */
+  #agent { flex-direction: column; width: 320px; }
+  #agent .ah { display: flex; align-items: center; gap: 9px; padding: 11px 14px 6px; }
+  #agent .ah .lbl { font-weight: 500; font-size: 13px; }
+  #agent .prog { padding: 0 14px 8px 41px; font-size: 12.5px; color: var(--muted); }
+  #agent .res { padding: 0 14px 6px; max-height: 260px; overflow-y: auto; user-select: text; }
+  #agent .res:empty { display: none; }
+  .ask { display: flex; gap: 6px; padding: 4px 12px 10px; flex-wrap: wrap; }
+  .ask button { flex: 1 1 auto; height: 30px; border: 0; border-radius: 9px; background: var(--hover); font-size: 12.5px; padding: 0 10px; }
+  .ask button.go { background: var(--ink); color: #fff; }
+  .askq { margin: 0 12px 4px; padding: 10px 11px; border-radius: 12px; background: #f6f6f9; font-size: 12.5px; }
+  .askq .q { font-weight: 500; } .askq .d { color: var(--muted); overflow-wrap: anywhere; }
+</style>
+</head>
+<body data-view="none">
+<canvas id="orb" class="off"></canvas>
+<canvas id="ink" class="off"></canvas>
+<div id="card">
+  <section id="status"><div class="vis"></div><div class="txt"><div class="lbl"></div><div class="sub"></div></div></section>
+  <section id="bubble"><div class="bx"></div><div class="bf"></div></section>
+  <section id="guide">
+    <div class="top"><span class="num"></span><span class="goal"></span><button class="cb" data-a="stop" title="Stop guiding"></button></div>
+    <div class="say"></div>
+    <div class="row"><button data-a="back">Back</button><span class="spacer"></span><button data-a="skip">I did it</button></div>
+  </section>
+  <section id="dict"><div class="vis"></div><div class="txt"><div class="lbl"></div><div class="pv"></div></div></section>
+  <section id="agent"><div class="ah"><div class="vis"></div><div class="lbl"></div></div><div class="prog"></div><div class="res md"></div><div class="slot"></div><div class="bf"></div></section>
+</div>
+
+<script>
+const API = `${location.protocol}//${location.host}`;
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const api = () => window.pywebview?.api;
+const I = {
+  x: '<path d="M18 6 6 18M6 6l12 12"/>', check: '<path d="M20 6 9 17l-5-5"/>', copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+  alert: '<path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/>',
+};
+const icon = (n) => `<svg class="i" viewBox="0 0 24 24">${I[n]}</svg>`;
+$('#guide [data-a="stop"]').innerHTML = icon("x");
+
+/* ── markdown (small) ── */
+function md(src) {
+  src = String(src || "");
+  const blocks = [];
+  src = src.replace(/```[\w-]*\n?([\s\S]*?)```/g, (_, c) => { blocks.push(c); return `\u0000${blocks.length - 1}\u0000`; });
+  const inline = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, "$1");
+  const out = []; let list = null;
+  for (const line of src.split("\n")) {
+    const b = line.match(/^\u0000(\d+)\u0000$/);
+    if (b) { out.push(`<pre>${esc(blocks[+b[1]])}</pre>`); continue; }
+    const li = line.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/);
+    if (li) { (list = list || []).push(`<li>${inline(li[1])}</li>`); continue; }
+    if (list) { out.push(`<ul>${list.join("")}</ul>`); list = null; }
+    if (line.trim()) out.push(`<p>${inline(line.replace(/^#+\s*/, ""))}</p>`);
+  }
+  if (list) out.push(`<ul>${list.join("")}</ul>`);
+  return out.join("");
+}
+
+/* ── card layout: the window is sized to what's showing ── */
+let view = "none", lastKey = "";
+function setView(v) { view = v; document.body.dataset.view = v; relayout(); }
+async function layout() {
+  if (!api()) return;
+  if (view === "none") { if (lastKey !== "none") { lastKey = "none"; api().card(0, 0); } return; }
+  const r = $("#card").getBoundingClientRect();
+  const w = Math.ceil(r.width), h = Math.ceil(r.height);
+  const key = `${view}:${w}x${h}`;
+  if (key === lastKey) return;
+  lastKey = key;
+  await api().card(w, h);
+}
+const relayout = () => requestAnimationFrame(() => layout());
+new ResizeObserver(relayout).observe($("#card"));
+window.addEventListener("pywebviewready", () => { lastKey = ""; layout(); });
+
+/* ── the live level (mic while listening, voice while speaking) ── */
+const A = { level: 0, mood: "idle", micLevel: 0, polling: false };
+async function pollAvatar() {
+  if (A.polling) return; A.polling = true;
+  while (A.polling) {
+    try { const s = await (await fetch(API + "/api/companion/avatar")).json(); A.micLevel = s.level || 0; A.mood = s.mood; } catch {}
+    await new Promise((r) => setTimeout(r, 60));
+  }
+}
+function stopPoll() { A.polling = false; A.micLevel = 0; }
+
+function waveHTML(n = 9) { return `<div class="wave">${"<i></i>".repeat(n)}</div>`; }
+let waveRaf = 0;
+function animateWaves() {
+  cancelAnimationFrame(waveRaf);
+  const t0 = performance.now();
+  const tick = () => {
+    const waves = document.querySelectorAll(`body[data-view="${view}"] #${view} .wave`);
+    const lv = Math.max(A.micLevel, S.level);
+    const t = (performance.now() - t0) / 1000;
+    waves.forEach((w) => [...w.children].forEach((bar, i) => {
+      const k = Math.sin(t * 7 + i * 0.9) * 0.5 + 0.5;
+      const mid = 1 - Math.abs(i - (w.children.length - 1) / 2) / (w.children.length / 2);
+      bar.style.height = `${4 + (lv * 16 + 2) * (0.35 + 0.65 * mid) * (0.55 + 0.45 * k)}px`;
+    }));
+    waveRaf = requestAnimationFrame(tick);
+  };
+  waveRaf = requestAnimationFrame(tick);
+}
+
+/* ── speech: the app's voice pipeline, sentence by sentence ── */
+const S = { queue: [], playing: null, level: 0, an: null, ctx: null, raf: 0, voice: "", lastSend: 0 };
+const STRIP = (s) => String(s || "").replace(/```[\s\S]*?```/g, " ").replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+  .replace(/https?:\/\/\S+/g, "a link").replace(/[*_#>|~]+/g, "").replace(/^\s*[-•]\s+/gm, "").replace(/\s+/g, " ").trim();
+function say(text) {
+  const parts = STRIP(text).match(/[^.!?]+[.!?]+["')\]]?|[^.!?]+$/g) || [];
+  for (const p of parts) {
+    const t = p.trim(); if (!t || !/[a-z0-9]/i.test(t)) continue;
+    const a = new Audio(`${API}/api/voice/tts?text=${encodeURIComponent(t)}&voice=${encodeURIComponent(S.voice)}`);
+    a.preload = "auto"; a.crossOrigin = "anonymous";
+    S.queue.push({ text: t, audio: a });
+  }
+  if (!S.playing) next();
+}
+function next() {
+  const item = S.queue.shift();
+  S.an = null;
+  if (!item) { S.playing = null; S.level = 0; cancelAnimationFrame(S.raf); api()?.action("said"); return; }
+  S.playing = item;
+  api()?.action("speaking");
+  const a = item.audio;
+  let done = false;
+  const fallback = () => {
+    if (done || S.playing !== item) return; done = true;
+    const u = new SpeechSynthesisUtterance(item.text);
+    const vs = speechSynthesis.getVoices();
+    u.voice = vs.find((v) => /natural/i.test(v.name) && /en-US/i.test(v.lang)) || vs.find((v) => /en-US/i.test(v.lang)) || null;
+    u.onend = u.onerror = () => { if (S.playing === item) next(); };
+    speechSynthesis.speak(u);
+  };
+  a.onerror = fallback;
+  const start = () => {
+    if (done || S.playing !== item) return; done = true;
+    try {
+      S.ctx = S.ctx || new AudioContext(); S.ctx.resume();
+      const src = S.ctx.createMediaElementSource(a); S.an = S.ctx.createAnalyser(); S.an.fftSize = 512;
+      src.connect(S.an); S.an.connect(S.ctx.destination);
+    } catch { S.an = null; }
+    a.onended = () => { if (S.playing === item) next(); };
+    a.play().catch(() => { done = false; fallback(); });
+    meter();
+  };
+  if (a.readyState >= 2) start(); else { a.addEventListener("canplay", start, { once: true }); setTimeout(fallback, 25000); }
+}
+function meter() {
+  cancelAnimationFrame(S.raf);
+  const buf = new Uint8Array(256);
+  const tick = () => {
+    let lv = 0.15;
+    if (S.an) { S.an.getByteTimeDomainData(buf); let s = 0; for (const v of buf) s += ((v - 128) / 128) ** 2; lv = Math.min(1, Math.sqrt(s / buf.length) * 3.2); }
+    S.level += (lv - S.level) * 0.3;
+    const now = performance.now();
+    if (now - S.lastSend > 80) { S.lastSend = now; api()?.action("level", S.level.toFixed(3)); }
+    S.raf = requestAnimationFrame(tick);
+  };
+  S.raf = requestAnimationFrame(tick);
+}
+function hush() {
+  S.queue = []; const p = S.playing; S.playing = null; S.level = 0; cancelAnimationFrame(S.raf);
+  if (p?.audio) { try { p.audio.pause(); } catch {} }
+  try { speechSynthesis.cancel(); } catch {}
+}
+
+/* ── the orb: the app's voice-mode orb, drawn for a see-through window ── */
+const O = { hover: false, on: false, size: 150, scale: 1, raf: 0, sending: false, last: 0, smooth: 0, t0: performance.now(), rings: [] };
+function orbOn(on, size, scale) {
+  O.on = on;
+  if (!on) { cancelAnimationFrame(O.raf); return; }
+  O.size = size || O.size; O.scale = scale || 1;
+  const c = $("#orb"); c.width = c.height = O.size;
+  cancelAnimationFrame(O.raf); O.raf = requestAnimationFrame(drawOrb);
+}
+function drawOrb() {
+  if (!O.on) return;
+  O.raf = requestAnimationFrame(drawOrb);
+  const now = performance.now();
+  if (O.sending || now - O.last < 33) return;
+  O.last = now;
+  const c = $("#orb"), g = c.getContext("2d", { willReadFrequently: true });
+  const W = c.width, cx = W / 2, cy = W / 2, t = (now - O.t0) / 1000, k = O.scale;
+  let lv = 0;
+  if (A.mood === "talk" || S.playing) lv = S.level;
+  else if (A.mood === "listen") lv = A.micLevel * 0.85;
+  else if (A.mood === "think") lv = 0.08 + 0.06 * Math.sin(t * 3.1);
+  O.smooth += (Math.min(lv, 1) - O.smooth) * 0.25;
+  const L = O.smooth;
+  const R = 40 * k * (1 + L * 0.22);
+  g.clearRect(0, 0, W, W);
+  // sound-wave rings ripple out while someone is talking
+  if (L > 0.12 && (!O.rings.length || t - O.rings[O.rings.length - 1] > 0.28)) O.rings.push(t);
+  O.rings = O.rings.filter((r0) => t - r0 < 1.1);
+  for (const r0 of O.rings) {
+    const p = (t - r0) / 1.1;
+    g.beginPath(); g.arc(cx, cy, R + p * 30 * k, 0, Math.PI * 2);
+    g.strokeStyle = `rgba(110,160,255,${0.45 * (1 - p)})`; g.lineWidth = 2 * k * (1 - p) + 0.5; g.stroke();
+  }
+  // glow
+  const glowR = R + (30 + L * 60) * k * 0.5;
+  const gl = g.createRadialGradient(cx, cy, R * 0.8, cx, cy, glowR);
+  gl.addColorStop(0, `rgba(70,130,255,${0.25 + L * 0.5})`); gl.addColorStop(1, "rgba(70,130,255,0)");
+  g.fillStyle = gl; g.beginPath(); g.arc(cx, cy, glowR, 0, Math.PI * 2); g.fill();
+  // body
+  g.save(); g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.clip();
+  const body = g.createRadialGradient(cx, cy - R * 0.4, 0, cx, cy, R * 1.1);
+  body.addColorStop(0, "#6aa2ff"); body.addColorStop(0.55, "#2f6bf3"); body.addColorStop(1, "#1d4fd8");
+  g.fillStyle = body; g.fillRect(cx - R, cy - R, R * 2, R * 2);
+  // clouds drift (faster while thinking)
+  const sp = A.mood === "think" ? 3 : 1;
+  const cloud = (w, h, x, y, rot, alpha) => {
+    g.save(); g.translate(x, y); g.rotate(rot); g.scale(1, h / w);
+    const cg = g.createRadialGradient(0, 0, 0, 0, 0, w / 2);
+    cg.addColorStop(0, `rgba(255,255,255,${0.95 * alpha})`); cg.addColorStop(0.4, `rgba(220,232,255,${0.85 * alpha})`); cg.addColorStop(0.72, "rgba(255,255,255,0)");
+    g.fillStyle = cg; g.beginPath(); g.arc(0, 0, w / 2, 0, Math.PI * 2); g.fill(); g.restore();
+  };
+  g.filter = `blur(${8 * k}px)`;
+  const a1 = Math.sin(t * sp * Math.PI / 7), a2 = Math.sin(t * sp * Math.PI / 9);
+  cloud(R * 3, R * 1.5, cx + a1 * R * 0.16, cy + R * 0.48 + a1 * -R * 0.1, a1 * 0.08, 1);
+  cloud(R * 2.2, R * 1.2, cx - a2 * R * 0.2, cy + R * 0.14 - a2 * R * 0.06, 0, 0.7);
+  g.filter = "none";
+  // shine + soft inner light at the bottom
+  const sh = g.createRadialGradient(cx - R * 0.4, cy - R * 0.56, 0, cx - R * 0.4, cy - R * 0.56, R * 0.9);
+  sh.addColorStop(0, "rgba(255,255,255,.55)"); sh.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = sh; g.fillRect(cx - R, cy - R, R * 2, R * 2);
+  const inner = g.createRadialGradient(cx, cy + R * 1.1, R * 0.2, cx, cy + R * 1.1, R * 1.1);
+  inner.addColorStop(0, "rgba(255,255,255,.25)"); inner.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = inner; g.fillRect(cx - R, cy - R, R * 2, R * 2);
+  g.restore();
+  // close button on hover (hit-tested in manager._orb_close_hit — keep the geometry in step)
+  if (O.hover) {
+    const bx = cx + 40 * k * 0.8, by = cy - 40 * k * 0.8, br = 11 * k;
+    g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2);
+    g.fillStyle = "rgba(20,24,33,.92)"; g.fill();
+    g.lineWidth = 1.5 * k; g.strokeStyle = "rgba(255,255,255,.9)"; g.stroke();
+    const d = 4 * k; g.beginPath();
+    g.moveTo(bx - d, by - d); g.lineTo(bx + d, by + d); g.moveTo(bx + d, by - d); g.lineTo(bx - d, by + d);
+    g.lineWidth = 2 * k; g.lineCap = "round"; g.stroke();
+  }
+  post("orb", c);
+}
+function post(layer, c, gen = 0) {
+  const g = c.getContext("2d", { willReadFrequently: true });
+  const px = g.getImageData(0, 0, c.width, c.height).data;
+  if (layer === "orb") O.sending = true; else K.sending = true;
+  fetch(`${API}/api/companion/frame?layer=${layer}&w=${c.width}&h=${c.height}&gen=${gen}`,
+        { method: "POST", body: px, headers: { "Content-Type": "application/octet-stream" } })
+    .catch(() => {}).finally(() => { if (layer === "orb") O.sending = false; else K.sending = false; });
+}
+
+/* ── ink: targets, arrows, callouts, drag paths and Canto's cursor on the real screen ── */
+const K = { gen: 0, items: [], start: null, w: 0, h: 0, s: 1, t0: 0, raf: 0, sending: false, last: 0, trail: null };
+const IRIS = [242, 109, 33];                       // marker orange: stands out on light and dark apps
+const rgba = (a) => `rgba(${IRIS[0]},${IRIS[1]},${IRIS[2]},${a})`;
+const ease = (p) => 1 - Math.pow(1 - Math.min(Math.max(p, 0), 1), 3);
+const easeIO = (p) => { p = Math.min(Math.max(p, 0), 1); return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; };
+function jitter(seed) { let s = seed; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280 - 0.5; }; }
+function inkStart(m) {
+  K.gen = m.gen; K.items = m.items || []; K.start = m.start; K.w = m.w; K.h = m.h; K.s = m.scale || 1; K.trail = null;
+  const c = $("#ink"); c.width = Math.max(2, Math.round(m.w)); c.height = Math.max(2, Math.round(m.h));
+  K.t0 = performance.now(); cancelAnimationFrame(K.raf); K.raf = requestAnimationFrame(drawInk);
+}
+function inkClear() { K.items = []; K.trail = null; cancelAnimationFrame(K.raf); }
+function rrect(g, x, y, w, h, r, j) {
+  const o = () => j() * 2.2 * K.s;
+  g.beginPath();
+  g.moveTo(x + r + o(), y + o()); g.lineTo(x + w - r + o(), y + o()); g.quadraticCurveTo(x + w, y, x + w + o(), y + r + o());
+  g.lineTo(x + w + o(), y + h - r + o()); g.quadraticCurveTo(x + w, y + h, x + w - r + o(), y + h + o());
+  g.lineTo(x + r + o(), y + h + o()); g.quadraticCurveTo(x, y + h, x + o(), y + h - r + o());
+  g.lineTo(x + o(), y + r + o()); g.quadraticCurveTo(x, y, x + r + o(), y + o());
+}
+const qpt = (a, m, b, u) => [(1 - u) ** 2 * a[0] + 2 * (1 - u) * u * m[0] + u * u * b[0], (1 - u) ** 2 * a[1] + 2 * (1 - u) * u * m[1] + u * u * b[1]];
+function bend(a, b, k = 0.22, up = true) {        // control point of a gentle arc from a to b
+  const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+  let nx = -dy / L, ny = dx / L; if (up ? ny > 0 : ny < 0) { nx = -nx; ny = -ny; }
+  const off = Math.min(90 * K.s, L * k);
+  return [mx + nx * off, my + ny * off];
+}
+function edgePoint(x, y, w, h, from) {           // where a line from `from` meets the box edge
+  const cx = x + w / 2, cy = y + h / 2, dx = from[0] - cx, dy = from[1] - cy;
+  if (!dx && !dy) return [cx, cy];
+  const sx = (w / 2 + 6 * K.s) / Math.abs(dx || 1e-6), sy = (h / 2 + 6 * K.s) / Math.abs(dy || 1e-6), t = Math.min(sx, sy);
+  return [cx + dx * t, cy + dy * t];
+}
+/* dashed rounded box, drawn on, with marching dashes once it's there */
+function dashBox(g, x, y, w, h, p, el, seed) {
+  const s = K.s, j = jitter(seed);
+  g.save();
+  g.fillStyle = rgba(0.08 * p); rrect(g, x, y, w, h, 10 * s, () => 0); g.fill();
+  g.shadowColor = rgba(0.45); g.shadowBlur = 10 * s;
+  g.strokeStyle = rgba(0.98); g.lineWidth = 2.8 * s;
+  if (p < 1) { const per = 2 * (w + h) + 60 * s; g.setLineDash([per * p, per]); }
+  else { g.setLineDash([9 * s, 6 * s]); g.lineDashOffset = -el * 18 * s; }
+  rrect(g, x, y, w, h, 10 * s, j); g.stroke();
+  g.restore();
+}
+function dashEllipse(g, cx, cy, rx, ry, p, el, seed) {
+  const s = K.s;
+  g.save(); g.shadowColor = rgba(0.45); g.shadowBlur = 10 * s;
+  g.strokeStyle = rgba(0.98); g.lineWidth = 2.8 * s;
+  g.setLineDash(p < 1 ? [] : [9 * s, 6 * s]); g.lineDashOffset = -el * 18 * s;
+  g.beginPath();
+  const a0 = -2.3, sweep = Math.PI * 2.08 * p;
+  for (let a = 0; a <= sweep; a += 0.04) {
+    const wob = 1 + Math.sin(a * 3 + seed) * 0.02;
+    const px = cx + Math.cos(a0 + a) * rx * wob, py = cy + Math.sin(a0 + a) * ry * wob;
+    a === 0 ? g.moveTo(px, py) : g.lineTo(px, py);
+  }
+  g.stroke(); g.restore();
+}
+/* orange pill with white text; returns its box */
+function pill(g, text, x, y, p, align = "left") {
+  const s = K.s, c = g.canvas;
+  g.save(); g.globalAlpha = p;
+  g.font = `600 ${13.5 * s}px Inter, "Segoe UI", sans-serif`;
+  const tw = g.measureText(text).width, ph = 28 * s, pw = tw + 26 * s;
+  let lx = align === "center" ? x - pw / 2 : align === "right" ? x - pw : x;
+  lx = Math.min(Math.max(2, lx), c.width - pw - 2);
+  const ly = Math.min(Math.max(2, y), c.height - ph - 2);
+  g.shadowColor = "rgba(60,25,0,.28)"; g.shadowBlur = 12 * s; g.shadowOffsetY = 3 * s;
+  g.fillStyle = rgba(1); rrect(g, lx, ly + (1 - p) * 6 * s, pw, ph, ph / 2, () => 0); g.fill();
+  g.shadowColor = "transparent";
+  g.fillStyle = "#fff"; g.textBaseline = "middle"; g.fillText(text, lx + 13 * s, ly + (1 - p) * 6 * s + ph / 2 + 0.5 * s);
+  g.restore();
+  return [lx, ly, pw, ph];
+}
+/* arrow along a quadratic arc, drawn on; solid with a filled head */
+function arcArrow(g, a, m, b, p, dashed = false) {
+  if (p <= 0) return;
+  const s = K.s, N = 40;
+  g.save(); g.strokeStyle = rgba(0.98); g.lineWidth = 3 * s; g.shadowColor = rgba(0.4); g.shadowBlur = 8 * s;
+  if (dashed) g.setLineDash([8 * s, 7 * s]);
+  g.beginPath(); g.moveTo(a[0], a[1]);
+  for (let i = 1; i <= Math.round(N * p); i++) { const q = qpt(a, m, b, i / N); g.lineTo(q[0], q[1]); }
+  g.stroke(); g.setLineDash([]);
+  if (p >= 0.98) {
+    const q = qpt(a, m, b, 0.93), ang = Math.atan2(b[1] - q[1], b[0] - q[0]), hl = 14 * s;
+    g.fillStyle = rgba(1); g.beginPath(); g.moveTo(b[0], b[1]);
+    g.lineTo(b[0] - hl * Math.cos(ang - 0.42), b[1] - hl * Math.sin(ang - 0.42));
+    g.lineTo(b[0] - hl * 0.7 * Math.cos(ang), b[1] - hl * 0.7 * Math.sin(ang));
+    g.lineTo(b[0] - hl * Math.cos(ang + 0.42), b[1] - hl * Math.sin(ang + 0.42)); g.closePath(); g.fill();
+  }
+  g.restore();
+}
+/* Canto's cursor: an arrow pointer with an orange→violet body and a soft shadow; `press` 0..1 */
+function cursor(g, x, y, press = 0, alpha = 1) {
+  const s = K.s * 1.5 * (1 - press * 0.12);
+  g.save(); g.globalAlpha = alpha; g.translate(x, y); g.scale(s, s);
+  g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 6; g.shadowOffsetX = 1.5; g.shadowOffsetY = 2.5;
+  const gr = g.createLinearGradient(0, 0, 14, 22); gr.addColorStop(0, "#ff8a3d"); gr.addColorStop(1, "#7c5cff");
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 21); g.lineTo(5.2, 16.4); g.lineTo(8.6, 24.4); g.lineTo(12.2, 22.8);
+  g.lineTo(8.9, 15.1); g.lineTo(15.6, 15.1); g.closePath();
+  g.fillStyle = gr; g.fill(); g.shadowColor = "transparent";
+  g.lineWidth = 1.6; g.strokeStyle = "#fff"; g.stroke();
+  g.restore();
+}
+function ripple(g, x, y, ph) {                    // click ring, ph 0..1
+  if (ph <= 0 || ph >= 1) return;
+  const s = K.s; g.save(); g.strokeStyle = rgba(0.7 * (1 - ph)); g.lineWidth = 2.4 * s;
+  g.beginPath(); g.arc(x, y, (6 + 22 * ph) * s, 0, Math.PI * 2); g.stroke(); g.restore();
+}
+function drawInk() {
+  K.raf = requestAnimationFrame(drawInk);
+  const now = performance.now(), el = (now - K.t0) / 1000;
+  const c = $("#ink"); if (!c) return;
+  const big = c.width * c.height > 1600000;
+  const fps = el < 2.4 ? (big ? 45 : 33) : (big ? 110 : 70);
+  if (K.sending || now - K.last < fps) return;
+  K.last = now;
+  const g = c.getContext("2d", { willReadFrequently: true }), s = K.s;
+  g.clearRect(0, 0, c.width, c.height);
+  g.lineCap = "round"; g.lineJoin = "round";
+  if (K.trail) { drawTrail(g); post("ink", c, K.gen); return; }
+  const cursors = [];
+  K.items.forEach((it, idx) => {
+    const [l, t, r, b] = it.rect, pad = 7 * s;
+    const x = l - pad, y = t - pad, w = r - l + pad * 2, h = b - t + pad * 2;
+    const cx = x + w / 2, cy = y + h / 2;
+    if (it.kind === "text") {                     // a note written on the screen (live control): editable by voice
+      const px = (it.size || 28) * s, p = ease((el - idx * 0.08) / 0.4);
+      if (p <= 0) return;
+      g.save(); g.globalAlpha = p;
+      g.font = `600 ${px}px Inter, "Segoe UI", sans-serif`; g.textBaseline = "top";
+      const lines = String(it.label || "").split("\n");
+      lines.forEach((ln, i) => {
+        const ty = t + i * px * 1.25;
+        g.lineWidth = Math.max(3, px * 0.18); g.strokeStyle = "rgba(255,255,255,.92)"; g.lineJoin = "round";
+        g.strokeText(ln, l, ty);
+        g.fillStyle = it.color || "#ff6a1f"; g.fillText(ln, l, ty);
+      });
+      g.restore();
+      return;
+    }
+    if (it.kind === "circle") {
+      const p = ease((el - idx * 0.15) / 0.6);
+      if (p > 0) dashEllipse(g, cx, cy, w / 2 + 10 * s, h / 2 + 10 * s, p, el, idx + 1);
+      if (it.label) pill(g, it.label, cx, y - 44 * s, ease((el - 0.5) / 0.35), "center");
+      return;
+    }
+    if (it.kind === "drag" && it.to) {
+      const [tl, tt, tr, tb] = it.to;
+      const X = tl - pad, Y = tt - pad, Wd = tr - tl + pad * 2, Hd = tb - tt + pad * 2;
+      dashBox(g, x, y, w, h, ease(el / 0.45), el, 11);
+      dashBox(g, X, Y, Wd, Hd, ease((el - 0.25) / 0.45), el, 29);
+      const a = [cx, cy], bpt = edgePoint(X, Y, Wd, Hd, a), m = bend(a, bpt, 0.2);
+      const pL = ease((el - 0.5) / 0.8);
+      arcArrow(g, edgePoint(x, y, w, h, bpt), m, bpt, pL, true);
+      if (it.label) pill(g, it.label, x, y - 38 * s, ease((el - 0.45) / 0.35));
+      if (it.to_label) pill(g, it.to_label, X + Wd, Y + Hd + 10 * s, ease((el - 0.7) / 0.35), "right");
+      // the cursor grabs the thing, carries it along the arc, lets go, and repeats
+      if (el > 1.1) {
+        const cyc = 2.6, ph = ((el - 1.1) % cyc) / cyc;
+        let u, press, ghost;
+        if (ph < 0.12) { u = 0; press = ph / 0.12; ghost = 0; }
+        else if (ph < 0.72) { u = easeIO((ph - 0.12) / 0.6); press = 1; ghost = 1; }
+        else if (ph < 0.82) { u = 1; press = 1 - (ph - 0.72) / 0.1; ghost = 1 - (ph - 0.72) / 0.1; }
+        else { u = 1; press = 0; ghost = 0; }
+        const q = qpt(a, m, [X + Wd / 2, Y + Hd / 2], u);
+        if (ghost > 0) {                       // a faint copy of what's being dragged
+          const gw = Math.min(w, 140 * s), gh = Math.min(h, 46 * s);
+          g.save(); g.globalAlpha = 0.55 * ghost; g.fillStyle = rgba(0.22); g.strokeStyle = rgba(0.9); g.lineWidth = 1.6 * s;
+          rrect(g, q[0] - gw / 2, q[1] - gh / 2, gw, gh, 7 * s, () => 0); g.fill(); g.stroke(); g.restore();
+        }
+        if (ph >= 0.72 && ph < 0.95) ripple(g, q[0], q[1], (ph - 0.72) / 0.23);
+        cursors.push([q[0], q[1], press, 1]);
+      }
+      return;
+    }
+    // point: dashed box, curved arrow from Canto, label pill, optional callout, and the cursor
+    dashBox(g, x, y, w, h, ease(el / 0.45), el, idx * 97 + 13);
+    if (el > 0.9) {                               // a soft pulse so the eye finds it
+      const p = ((el - 0.9) % 1.8) / 1.8, gr = 12 * s * p;
+      g.save(); g.strokeStyle = rgba(0.4 * (1 - p)); g.lineWidth = 2 * s;
+      rrect(g, x - gr, y - gr, w + gr * 2, h + gr * 2, 10 * s + gr, () => 0); g.stroke(); g.restore();
+    }
+    let lbl = null;
+    if (it.label) {
+      const above = y - 40 * s > 2;
+      lbl = pill(g, it.label, x, above ? y - 40 * s : y + h + 10 * s, ease((el - 0.4) / 0.35));
+    }
+    if (it.note) {                                // callout: a note under the target (the card sits beside it), joined by a line
+      const below = y + h + 74 * s < c.height;
+      const away = K.start && K.start[0] > x + w / 2 ? "right" : "left";   // away from Canto's arrow
+      const nx = away === "left" ? Math.min(x + w * 0.5 + 30 * s, c.width - 40 * s) : Math.max(x + w * 0.5 - 30 * s, 40 * s);
+      const ny = below ? y + h + 34 * s : y - 70 * s;
+      const pN = ease((el - 0.8) / 0.4);
+      if (pN > 0) {
+        const nb = pill(g, it.note, nx, ny, pN, away);
+        const from = [x + w * 0.5, below ? y + h + 4 * s : y - 4 * s];
+        const to = [away === "left" ? nb[0] + 12 * s : nb[0] + nb[2] - 12 * s, below ? nb[1] : nb[1] + nb[3]];
+        g.save(); g.globalAlpha = pN; g.strokeStyle = rgba(0.95); g.lineWidth = 2 * s;
+        g.beginPath(); g.moveTo(from[0], from[1]); g.quadraticCurveTo(from[0], to[1], to[0], to[1]); g.stroke();
+        g.fillStyle = rgba(1); g.beginPath(); g.arc(from[0], from[1], 3.4 * s, 0, Math.PI * 2); g.fill(); g.restore();
+      }
+    }
+    const aim = [cx + Math.min(w * 0.18, 14 * s), cy + Math.min(h * 0.18, 8 * s)];
+    if (K.start && idx === 0) {
+      const st = K.start, end = edgePoint(x, y, w, h, st), m = bend(st, end, 0.25);
+      arcArrow(g, st, m, end, ease((el - 0.2) / 0.5));
+      // the cursor glides from Canto to the target, then taps it now and then
+      const pc = easeIO((el - 0.35) / 0.9);
+      if (pc > 0) {
+        const q = pc < 1 ? qpt(st, bend(st, aim, 0.35, false), aim, pc) : aim;
+        const tp = pc >= 1 ? ((el - 1.25) % 2.2) / 2.2 : -1;
+        const press = it.action === "click" && tp >= 0 && tp < 0.16 ? Math.sin((tp / 0.16) * Math.PI) : 0;
+        if (it.action === "click" && tp >= 0.05 && tp < 0.5) ripple(g, aim[0], aim[1], (tp - 0.05) / 0.45);
+        cursors.push([q[0], q[1], press, Math.min(1, pc * 3)]);
+      }
+    } else if (idx === 0) {
+      const pc = ease((el - 0.4) / 0.5);
+      if (pc > 0) cursors.push([aim[0] + 26 * s * (1 - pc), aim[1] + 26 * s * (1 - pc), 0, pc]);
+    }
+  });
+  cursors.forEach(([px, py, pr, a]) => cursor(g, px, py, pr, a));     // cursors on top of every mark
+  post("ink", c, K.gen);
+}
+function trailStart(m) {
+  const c = $("#ink");
+  if (K.gen !== m.gen || c.width !== Math.round(m.w) || c.height !== Math.round(m.h)) {
+    c.width = Math.max(2, Math.round(m.w)); c.height = Math.max(2, Math.round(m.h));
+  }
+  K.gen = m.gen; K.s = m.scale || 1; K.items = []; K.start = null;
+  K.trail = { pts: m.pts, done: m.done };
+  if (!K.raf || K.items.length === 0) { cancelAnimationFrame(K.raf); K.t0 = performance.now(); K.raf = requestAnimationFrame(drawInk); }
+}
+function drawTrail(g) {
+  const pts = K.trail.pts, s = K.s;
+  if (pts.length < 2) return;
+  g.save(); g.strokeStyle = rgba(0.95); g.lineWidth = 3.2 * s; g.shadowColor = rgba(0.55); g.shadowBlur = 10 * s;
+  g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length - 1; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; g.quadraticCurveTo(pts[i][0], pts[i][1], mx, my); }
+  g.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+  g.stroke();
+  if (K.trail.done) { g.fillStyle = rgba(0.06); g.fill(); }
+  g.restore();
+}
+
+/* ── views ── */
+function status(label, sub = "", kind = "wave") {
+  const st = $("#status");
+  st.querySelector(".vis").innerHTML = kind === "wave" ? waveHTML() : kind === "think" ? '<div class="think-orb"></div>' : "";
+  st.querySelector(".lbl").innerHTML = label;
+  st.querySelector(".sub").textContent = sub;
+  st.querySelector(".sub").style.display = sub ? "" : "none";
+  setView("status");
+  animateWaves();
+}
+function bubble({ you = "", text = "", error = false, chat = "" }) {
+  const b = $("#bubble");
+  b.classList.toggle("err", !!error);
+  b.querySelector(".bx").innerHTML = (you ? `<div class="you">${esc(you)}</div>` : "") + `<div class="md">${md(text)}</div>`;
+  const bf = b.querySelector(".bf");
+  bf.innerHTML = `${chat ? '<button class="lnk" data-open>Open in CantoWork</button>' : `<button class="cb" data-copy title="Copy">${icon("copy")}</button>`}<span class="spacer"></span><button class="cb" data-x title="Close">${icon("x")}</button>`;
+  bf.querySelector("[data-open]")?.addEventListener("click", () => api()?.open_app(chat));
+  bf.querySelector("[data-copy]")?.addEventListener("click", () => { navigator.clipboard?.writeText(text).catch(() => {}); });
+  bf.querySelector("[data-x]").onclick = () => { hush(); api()?.action("close"); };
+  b.querySelector(".bx").scrollTop = 0;
+  setView("bubble");
+}
+function guide(m) {
+  const g = $("#guide");
+  g.dataset.wait = "";
+  g.querySelector(".num").textContent = m.done ? "Done" : `Step ${m.step}`;
+  g.querySelector(".goal").textContent = m.goal || "";
+  g.querySelector(".say").textContent = m.text || "";
+  const row = g.querySelector(".row");
+  row.style.display = m.done ? "none" : "";
+  row.querySelector('[data-a="back"]').style.visibility = m.step > 1 ? "visible" : "hidden";
+  row.querySelector('[data-a="skip"]').textContent = m.action === "type" || !m.pointing ? "Done" : "I did it";
+  setView("guide");
+}
+$("#guide").addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (!b) return; if (b.dataset.a === "stop") hush(); api()?.action(b.dataset.a); });
+function dict(m) {
+  const d = $("#dict");
+  const vis = { listen: waveHTML(7), working: '<div class="think-orb"></div>', done: `<div class="ok">${icon("check")}</div>`,
+    empty: `<div class="bad">${icon("alert")}</div>`, error: `<div class="bad">${icon("alert")}</div>` }[m.state] || "";
+  d.querySelector(".vis").innerHTML = vis;
+  d.querySelector(".lbl").textContent = m.state === "listen" ? "Dictating…" : m.state === "working" ? "Writing it up…" : (m.text || "");
+  const pv = d.querySelector(".pv"); pv.textContent = m.preview || ""; pv.style.display = m.preview ? "" : "none";
+  setView("dict");
+  if (m.state === "listen") animateWaves();
+}
+
+/* ── agent tasks: the normal CantoWork agent, answered here ── */
+const G = { ws: null, chatId: "", pending: false, ask: null };
+function wsConnect() {
+  try { G.ws = new WebSocket(`ws://${location.host}/ws/chat?client=pet`); } catch { setTimeout(wsConnect, 2000); return; }
+  G.ws.onclose = () => { if (G.pending) { G.pending = false; agentResult("Connection lost. The conversation so far is saved in CantoWork.", true); } setTimeout(wsConnect, 2500); };
+  G.ws.onmessage = (m) => { let d; try { d = JSON.parse(m.data); } catch { return; } onWs(d); };
+}
+function onWs(d) {
+  if (!G.pending && !G.ask) return;
+  if (d.type === "think") {
+    const t = String(d.content || "").replace(/^\s*»\s*/, "").trim();
+    const st = t.match(/^Accessing modules: (.+)/);
+    if (st) $("#agent .prog").textContent = `Using ${st[1].replace(/_/g, " ")}…`;
+  } else if (d.type === "activity" && d.chat_id === G.chatId && d.step) {
+    const st = d.step;
+    if (d.op === "add" && st.status === "waiting" && ["approval", "connect", "question"].includes(st.kind)) showAsk(st);
+    else if (d.op === "update" && G.ask && st.id === G.ask.id && st.status !== "waiting") clearAsk();
+  } else if (d.type === "reply" && G.pending && (!d.chat_id || d.chat_id === G.chatId)) {
+    G.pending = false; agentResult(String(d.content || ""));
+  } else if (d.type === "error" && G.pending && (!d.chat_id || d.chat_id === G.chatId)) {
+    G.pending = false; agentResult(d.content || "Couldn't complete that request.", true);
+  } else if (d.type === "confirm" && G.pending) {
+    showAsk({ id: d.id, kind: "approval", label: "CantoWork wants to do this", detail: d.content || "" }, true);
+  }
+}
+async function agent(m) {
+  G.stopped = false;
+  const a = $("#agent");
+  a.querySelector(".vis").innerHTML = '<div class="think-orb"></div>';
+  a.querySelector(".lbl").textContent = "Working on it";
+  a.querySelector(".prog").textContent = m.you || "";
+  a.querySelector(".res").innerHTML = ""; a.querySelector(".slot").innerHTML = ""; a.querySelector(".bf").innerHTML = "";
+  setView("agent");
+  if (m.say) say(m.say);
+  try {
+    const r = await (await fetch(API + "/api/pet/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ new: true, title: (m.you || "Task").slice(0, 60) }) })).json();
+    G.chatId = r.chat_id;
+    if (!G.ws || G.ws.readyState !== 1) throw new Error("I can't reach CantoWork right now.");
+    G.pending = true;
+    G.ws.send(JSON.stringify({ type: "user", content: m.text, chat_id: G.chatId, voice: true }));
+  } catch (e) { agentResult(e.message || String(e), true); }
+}
+function agentResult(text, error = false) {
+  clearAsk();
+  if (G.stopped) {                       // the user said stop: just confirm it, never read the work log out
+    G.stopped = false;
+    const a = $("#agent");
+    a.querySelector(".vis").innerHTML = `<div class="ok">${icon("check")}</div>`;
+    a.querySelector(".lbl").textContent = "Stopped";
+    a.querySelector(".prog").textContent = "";
+    a.querySelector(".res").innerHTML = md("Stopped. Open it in CantoWork to see what was done.");
+    const bf = a.querySelector(".bf");
+    bf.innerHTML = `<button class="lnk" data-open>Open in CantoWork</button><span class="spacer"></span><button class="cb" data-x title="Close">${icon("x")}</button>`;
+    bf.querySelector("[data-open]").onclick = () => api()?.open_app(G.chatId);
+    bf.querySelector("[data-x]").onclick = () => { hush(); api()?.action("close"); };
+    relayout();
+    api()?.action("agent_done");
+    return;
+  }
+  const a = $("#agent");
+  a.querySelector(".vis").innerHTML = error ? `<div class="bad">${icon("alert")}</div>` : `<div class="ok">${icon("check")}</div>`;
+  a.querySelector(".lbl").textContent = error ? "That didn't work" : "Done";
+  a.querySelector(".prog").textContent = "";
+  const full = String(text || ""); const short = full.length > 900 ? full.slice(0, 880).replace(/\s+\S*$/, "") + "…" : full;
+  a.querySelector(".res").innerHTML = md(short);
+  const bf = a.querySelector(".bf");
+  bf.innerHTML = `<button class="lnk" data-open>Open in CantoWork</button><span class="spacer"></span><button class="cb" data-x title="Close">${icon("x")}</button>`;
+  bf.querySelector("[data-open]").onclick = () => api()?.open_app(G.chatId);
+  bf.querySelector("[data-x]").onclick = () => { hush(); api()?.action("close"); };
+  relayout();
+  if (!error) say(full.split(/\n\n/)[0].slice(0, 400));
+  api()?.action("agent_done");
+}
+function showAsk(st, confirm = false) {
+  G.ask = { id: st.id, step: st, confirm };
+  let title = st.label || "Approve this action?", detail = st.detail || st.reason || "", buttons;
+  if (st.kind === "connect") { title = st.label || "Connect an app"; buttons = [["Not now", "dismiss"], [`Connect ${st.app?.name || ""}`.trim(), "connect", 1]]; }
+  else if (st.kind === "question") {
+    const q = (st.questions || [])[0] || {}; title = q.question || st.label || "A question";
+    const opts = (q.options || []).slice(0, 4);
+    buttons = opts.length && !q.secret ? opts.map((o, i) => [o.label, { answers: { [q.id]: { selected: [o.label], text: "" } } }, i === 0]) : [["Answer in CantoWork", "open", 1]];
+  } else buttons = [["Deny", "deny"], ["Allow", "allow", 1]];
+  const slot = $("#agent .slot");
+  slot.innerHTML = `<div class="askq"><div class="q">${esc(title)}</div>${detail ? `<div class="d">${esc(detail)}</div>` : ""}</div>`;
+  const row = document.createElement("div"); row.className = "ask";
+  buttons.forEach(([label, value, go]) => {
+    const b = document.createElement("button"); b.textContent = label; if (go) b.className = "go";
+    b.onclick = () => {
+      if (value === "open") { api()?.open_app(G.chatId); return; }
+      if (G.ask.confirm) G.ws?.send(JSON.stringify({ type: "confirm_response", id: G.ask.id, approved: value === "allow" }));
+      else G.ws?.send(JSON.stringify({ type: "step_response", chat_id: G.chatId, step_id: G.ask.id, value }));
+      if (value === "connect" && st.app?.slug) fetch(`${API}/api/plugins/${encodeURIComponent(st.app.slug)}/connect`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
+      clearAsk();
+    };
+    row.appendChild(b);
+  });
+  slot.appendChild(row);
+  setView("agent"); relayout();
+  say(st.kind === "approval" ? `I need your OK for this: ${title}` : title);
+}
+function clearAsk() { G.ask = null; const s = $("#agent .slot"); if (s) s.innerHTML = ""; relayout(); }
+
+/* ── commands from the backend ── */
+let hideTimer = 0;
+const later = (fn, secs) => { clearTimeout(hideTimer); hideTimer = setTimeout(fn, secs * 1000); };
+window.C = {
+  cmd(m) {
+    clearTimeout(hideTimer);
+    switch (m.op) {
+      case "orb": orbOn(m.on, m.size, m.scale); break;
+      case "listen":
+        hush(); pollAvatar();
+        if (m.mode === "dictate") dict({ state: "listen" });
+        else status(m.follow ? "Listening (follow-up)" : "Listening", "Let go when you're done");
+        break;
+      case "hold_cancel": stopPoll(); if (["status", "dict"].includes(view)) setView("none"); break;
+      case "think": stopPoll(); status(`Thinking <span class="dots"><i></i><i></i><i></i></span>`, m.text ? `“${m.text}”` : "", "think"); pollAvatar(); break;
+      case "waking": stopPoll(); status(`Waking up voice chat <span class="dots"><i></i><i></i><i></i></span>`, "Getting my voice ready. This only happens once after the app opens.", "think"); pollAvatar(); break;
+      case "status": stopPoll(); status(esc(m.text), "", ""); if (m.end) later(() => setView("none"), m.end); break;
+      case "bubble": stopPoll(); bubble(m); if (m.say) say(m.say); else if (!m.error) api()?.action("said"); break;
+      case "say": say(m.text); break;
+      case "hush": hush(); break;
+      case "stopped":                     // a running task was stopped: hush now and say only "Stopped."
+        if (G.pending || view === "agent") { G.stopped = true; hush(); say("Okay, stopped."); }
+        break;
+      case "orb_hover": O.hover = !!m.on; break;
+      case "idle_force": stopPoll(); hush(); G.pending = false; setView("none"); break;
+      case "guide": stopPoll(); guide(m); if (m.say) say(m.say); pollAvatar(); break;
+      case "guide_wait": hush(); $("#guide").dataset.wait = "1"; $("#guide .say").textContent = "Looking at the screen…"; break;
+      case "guide_done": guide({ done: true, text: m.text }); if (m.say) say(m.say); later(() => setView("none"), 7); break;
+      case "dict": stopPoll(); dict(m); if (m.state !== "listen" && m.state !== "working") later(() => setView("none"), m.state === "done" ? 2.2 : 3); break;
+      case "agent": stopPoll(); agent(m); break;
+      case "live": {                       // live voice session: captions on the task card while Canto listens
+        const a = $("#agent");
+        if (m.on === false) { if (a && view === "agent" && !G.pending) a.querySelector(".prog").textContent = ""; break; }
+        if (a && view === "agent" && m.text) {
+          const who = m.who === "canto" ? "Canto: " : m.who === "you" ? "You: " : "";
+          a.querySelector(".prog").textContent = who + m.text;
+          relayout();
+        }
+        break;
+      }
+      case "ink": inkStart(m); break;
+      case "trail": trailStart(m); break;
+      case "ink_clear": inkClear(); break;
+      case "hint": status(`Hold ${esc(m.ask || "Ctrl + Win")} and ask me anything`, `Hold ${m.dictate || "Ctrl + Win + Alt"} to dictate into any app`, ""); later(() => setView("none"), 3.5); break;
+      case "idle": stopPoll(); if (view !== "agent" || !G.pending) setView("none"); break;
+      case "voice": S.voice = m.voice || ""; break;
+    }
+  },
+};
+fetch(API + "/api/pet/state").then((r) => r.json()).then((s) => { S.voice = s.voice || ""; }).catch(() => {});
+speechSynthesis?.getVoices?.();
+wsConnect();
+</script>
+</body>
+</html>

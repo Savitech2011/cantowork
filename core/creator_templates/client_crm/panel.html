@@ -1,0 +1,175 @@
+<div class="cp-page">
+  <div class="cp-header">
+    <div><h1>Clients</h1><p>Everyone you're working with, from first contact to won.</p></div>
+    <div class="cp-actions">
+      <button class="secondary" id="b-import" hidden>Import from Prospector</button>
+      <button class="primary" id="b-add">Add client</button>
+    </div>
+  </div>
+
+  <div class="cp-grid cols-4">
+    <div class="cp-stat"><span class="cp-stat-label">Open deals</span><span class="cp-stat-value" id="s-open">–</span><span class="cp-stat-foot" id="s-open-foot">&nbsp;</span></div>
+    <div class="cp-stat"><span class="cp-stat-label">Pipeline value</span><span class="cp-stat-value" id="s-value">–</span><span class="cp-stat-foot">in open deals</span></div>
+    <div class="cp-stat"><span class="cp-stat-label">Won this month</span><span class="cp-stat-value" id="s-won">–</span><span class="cp-stat-foot" id="s-rate">&nbsp;</span></div>
+    <div class="cp-stat"><span class="cp-stat-label">Follow-ups due</span><span class="cp-stat-value" id="s-due">–</span><span class="cp-stat-foot" id="s-due-foot">&nbsp;</span></div>
+  </div>
+
+  <div class="cp-card" id="followups" hidden>
+    <div class="cp-card-title">Follow up this week</div>
+    <div id="fu-list" class="cp-stack"></div>
+  </div>
+
+  <div class="cp-card flush">
+    <div class="cp-card-head">
+      <div class="cp-tabs" id="views"><button class="cp-tab on" data-v="board">Pipeline</button><button class="cp-tab" data-v="list">All clients</button></div>
+      <div class="cp-search" style="max-width:300px;margin-left:auto"><input id="q" placeholder="Search clients"></div>
+    </div>
+    <div id="view" style="padding:14px"></div>
+  </div>
+</div>
+
+<dialog class="cp-dialog" id="d-add">
+  <h2>Add a client</h2><p class="cp-sub">A person or business you're working with or want to win.</p>
+  <form class="cp-form cols-2" id="f-add">
+    <div class="cp-field"><label>Name</label><input name="name" required placeholder="Nimal Perera"></div>
+    <div class="cp-field"><label>Company</label><input name="company" placeholder="Perera Bakery"></div>
+    <div class="cp-field"><label>Email</label><input name="email" type="email" placeholder="name@company.com"></div>
+    <div class="cp-field"><label>Phone</label><input name="phone" placeholder="+94 77 123 4567"></div>
+    <div class="cp-field"><label>Stage</label><select name="stage"><option value="lead">Lead</option><option value="contacted">Contacted</option><option value="proposal">Proposal</option><option value="won">Won</option><option value="lost">Lost</option></select></div>
+    <div class="cp-field"><label>Follow up on</label><input name="next_follow_up" type="date"></div>
+    <div class="cp-field"><label>Deal value</label><input name="value" type="number" step="any" min="0" placeholder="0"></div>
+    <div class="cp-field"><label>Currency</label><input name="currency" maxlength="3" value="USD"></div>
+    <div class="cp-field full"><label>Note</label><textarea name="note" placeholder="How you met, what they need…"></textarea></div>
+    <div class="cp-form-actions"><button type="button" class="secondary" data-close>Cancel</button><button class="primary">Add client</button></div>
+  </form>
+</dialog>
+
+<dialog class="cp-dialog" id="d-client" style="width:min(620px,94vw)"></dialog>
+
+<script>
+const ui = CantoTool.ui, esc = ui.esc;
+const STAGES = [["lead", "Lead", "gray"], ["contacted", "Contacted", "blue"], ["proposal", "Proposal", "amber"], ["won", "Won", "green"], ["lost", "Lost", "red"]];
+const SN = Object.fromEntries(STAGES.map(([k, n, c]) => [k, { n, c }]));
+let rows = [], view = "board", q = "";
+const $ = (id) => document.getElementById(id);
+const money = (v, cur) => ui.money(v, cur && cur !== "mixed" ? cur : "USD");
+
+async function refresh() {
+  const [list, sum, due] = await Promise.all([CantoTool.run("list_clients", {}), CantoTool.run("pipeline_summary", {}), CantoTool.run("follow_ups", { days: 7 })]);
+  rows = list || [];
+  if (sum) {
+    $("s-open").textContent = ui.num(sum.open_deals);
+    $("s-open-foot").textContent = `${ui.num(sum.clients)} clients in total`;
+    $("s-value").textContent = money(sum.open_value, sum.currency);
+    $("s-won").textContent = money(sum.won_this_month, sum.currency);
+    $("s-rate").textContent = sum.win_rate == null ? "No closed deals yet" : `${sum.win_rate}% of closed deals won`;
+    $("s-due").textContent = ui.num(sum.follow_ups_due);
+    $("s-due-foot").textContent = sum.follow_ups_due ? "due today or overdue" : "You're all caught up";
+  }
+  const fu = (due || []);
+  $("followups").hidden = !fu.length;
+  $("fu-list").innerHTML = fu.map((f) => `<div class="cp-row" data-id="${esc(f.id)}" style="cursor:pointer">
+      <b style="font-weight:500">${esc(f.name)}</b><span class="cp-muted">${esc(f.company || "")}</span><span class="cp-spacer"></span>
+      ${f.overdue ? ui.badge("Overdue · " + ui.date(f.next_follow_up), "red") : f.due_today ? ui.badge("Today", "amber") : ui.badge(ui.date(f.next_follow_up), "gray")}</div>`).join("");
+  $("fu-list").querySelectorAll("[data-id]").forEach((el) => el.onclick = () => openClient(el.dataset.id));
+  render();
+  const pl = await CantoTool.call("prospector_leads", {}).catch(() => null);
+  const b = $("b-import");
+  b.hidden = !(pl && pl.available);
+  if (pl && pl.available) b.textContent = pl.available > 50 ? "Import 50 best leads from Prospector"
+    : `Import ${ui.num(pl.available)} lead${pl.available === 1 ? "" : "s"} from Prospector`;
+}
+
+function filtered() {
+  const s = q.toLowerCase();
+  return rows.filter((r) => !s || (r.name + " " + (r.company || "") + " " + (r.email || "")).toLowerCase().includes(s));
+}
+function render() {
+  const el = $("view"), list = filtered();
+  if (!rows.length) {
+    el.innerHTML = `<div class="cp-empty"><span class="cp-empty-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/></svg></span><b>No clients yet</b><span>Add your first client, or import the leads Canto Prospector found.</span><button class="primary sm" id="e-add" style="margin-top:6px">Add client</button></div>`;
+    $("e-add").onclick = openAdd;
+    return;
+  }
+  if (view === "board") {
+    el.innerHTML = `<div class="cp-board">${STAGES.map(([k, n, c]) => {
+      const col = list.filter((r) => r.stage === k);
+      const total = col.reduce((a, r) => a + (+r.value || 0), 0);
+      return `<div class="cp-col"><div class="cp-col-head">${ui.badge(n, c)}<span class="n">${col.length}${total ? " · " + esc(money(total, col[0]?.currency)) : ""}</span></div>
+        ${col.map((r) => `<div class="cp-tile" data-id="${esc(r.id)}"><b>${esc(r.name)}</b>${r.company && r.company !== r.name ? `<small class="cp-muted">${esc(r.company)}</small>` : ""}
+          <div class="cp-row" style="gap:6px;margin-top:2px">${+r.value ? `<small style="color:var(--ink);font-weight:500">${esc(money(r.value, r.currency))}</small>` : ""}
+          ${r.next_follow_up && !["won", "lost"].includes(r.stage) ? `<small class="cp-muted">· follow up ${esc(ui.date(r.next_follow_up))}</small>` : ""}</div></div>`).join("") || `<div class="cp-muted" style="font-size:12.5px;padding:6px 4px">Nothing here</div>`}</div>`;
+    }).join("")}</div>`;
+    el.querySelectorAll(".cp-tile").forEach((t) => t.onclick = () => openClient(t.dataset.id));
+  } else {
+    ui.table(el, list, [
+      { key: "name", label: "Name", strong: true },
+      { key: "company", label: "Company" },
+      { key: "stage", label: "Stage", render: (r) => ui.badge(SN[r.stage].n, SN[r.stage].c) },
+      { key: "value", label: "Value", num: true, render: (r) => +r.value ? esc(money(r.value, r.currency)) : "–" },
+      { key: "next_follow_up", label: "Follow up", render: (r) => r.next_follow_up ? esc(ui.date(r.next_follow_up)) : "–" },
+      { key: "email", label: "Email", render: (r) => r.email ? `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>` : "–" },
+    ], { empty: "No clients match your search", onRow: (r) => openClient(r.id) });
+  }
+}
+
+function openAdd() { $("f-add").reset(); $("d-add").showModal(); }
+$("b-add").onclick = openAdd;
+$("d-add").querySelector("[data-close]").onclick = () => $("d-add").close();
+$("f-add").onsubmit = async (e) => {
+  e.preventDefault();
+  const v = ui.values(e.target);
+  if (!v.name) return ui.toast("Add a name", true);
+  const r = await CantoTool.run("add_client", { ...v, value: v.value || 0 }, `Added ${v.name}`);
+  if (r) { $("d-add").close(); refresh(); }
+};
+
+async function openClient(id) {
+  const r = await CantoTool.run("get_client", { client: id });
+  if (!r) return;
+  const d = $("d-client");
+  d.innerHTML = `<div class="cp-row" style="align-items:flex-start"><div><h2>${esc(r.name)}</h2><p class="cp-sub">${esc([r.company !== r.name ? r.company : "", r.city].filter(Boolean).join(" · ") || "Client")}</p></div>
+      <span class="cp-spacer"></span><button class="cp-icon-btn" data-close title="Close">✕</button></div>
+    <form class="cp-form cols-2" id="f-edit">
+      <div class="cp-field"><label>Stage</label><select name="stage">${STAGES.map(([k, n]) => `<option value="${k}" ${k === r.stage ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+      <div class="cp-field"><label>Deal value (${esc(r.currency || "USD")})</label><input name="value" type="number" step="any" min="0" value="${esc(r.value || "")}"></div>
+      <div class="cp-field"><label>Email</label><input name="email" value="${esc(r.email || "")}"></div>
+      <div class="cp-field"><label>Follow up on</label><input name="next_follow_up" type="date" value="${esc(r.next_follow_up || "")}"></div>
+      <div class="cp-form-actions"><button type="button" class="ghost danger" data-del>Remove</button><span class="cp-spacer"></span><button class="primary">Save changes</button></div>
+    </form>
+    <div class="cp-divider" style="margin:16px 0"></div>
+    <div class="cp-card-title">Notes</div>
+    <form class="cp-inline" id="f-note" style="margin-bottom:12px"><div class="cp-field"><input name="text" placeholder="Add a note: a call, a meeting, what they said"></div><button class="secondary">Add</button></form>
+    <div class="cp-stack" style="max-height:220px;overflow:auto">${(r.notes || []).slice().reverse().map((n) => `<div><div style="font-size:13.5px;color:${n.auto ? "var(--muted)" : "var(--ink-2)"}">${esc(n.text)}</div><small class="cp-muted">${esc(ui.date(n.at))} · ${esc(ui.ago(n.at))}</small></div>`).join("") || `<span class="cp-muted">No notes yet</span>`}</div>`;
+  d.querySelector("[data-close]").onclick = () => d.close();
+  d.querySelector("#f-edit").onsubmit = async (e) => {
+    e.preventDefault();
+    const v = ui.values(e.target);
+    const ok = await CantoTool.run("update_client", { client: r.id, stage: v.stage, value: v.value ?? 0, email: v.email, next_follow_up: v.next_follow_up || "none" }, "Saved");
+    if (ok) { d.close(); refresh(); }
+  };
+  d.querySelector("#f-note").onsubmit = async (e) => {
+    e.preventDefault();
+    const text = e.target.text.value.trim(); if (!text) return;
+    if (await CantoTool.run("add_note", { client: r.id, text }, "Note added")) { openClient(r.id); refresh(); }
+  };
+  d.querySelector("[data-del]").onclick = async () => {
+    if (!(await ui.confirm(`Remove ${r.name} from the CRM?`, "Remove"))) return;
+    if (await CantoTool.run("delete_client", { client: r.id }, `Removed ${r.name}`)) { d.close(); refresh(); }
+  };
+  if (!d.open) d.showModal();
+}
+
+$("b-import").onclick = async (e) => {
+  const b = e.currentTarget; b.disabled = true; b.textContent = "Importing…";
+  const r = await CantoTool.run("import_from_prospector", { limit: 50 });
+  b.disabled = false;
+  if (r) ui.toast(r.imported ? `Imported ${r.imported} lead${r.imported === 1 ? "" : "s"} from Prospector` : (r.note || "No new leads to import"));
+  refresh();
+};
+$("views").querySelectorAll(".cp-tab").forEach((t) => t.onclick = () => {
+  view = t.dataset.v; $("views").querySelectorAll(".cp-tab").forEach((x) => x.classList.toggle("on", x === t)); render();
+});
+$("q").oninput = (e) => { q = e.target.value; render(); };
+refresh();
+</script>

@@ -1,0 +1,67 @@
+/* The pet's whiteboard: light, calm, Inter everywhere. */
+:root {
+  --ink: #1d1d22; --muted: #6b6c76; --line: #ececf0; --hover: #f2f2f5; --paper: #fbfbfd;
+  --iris: #6d5dfc; --blue: #2f6bff;
+  --sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); font: 14px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased; overflow: hidden; user-select: none; }
+header { height: 52px; display: flex; align-items: center; gap: 6px; padding: 0 10px 0 18px; border-bottom: 1px solid var(--line); background: #fff; }
+header .dot { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 50% 30%, #6aa2ff, #2f6bf3 60%, #1d4fd8); box-shadow: 0 0 8px rgba(70,130,255,.6); }
+header .ttl { display: flex; align-items: baseline; gap: 10px; min-width: 0; margin-left: 6px; }
+header .ttl b { font-weight: 600; font-size: 14.5px; white-space: nowrap; }
+header .ttl span { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+header .spacer { flex: 1; }
+.hb { display: grid; place-items: center; height: 34px; min-width: 34px; border: 0; border-radius: 9px; background: none; color: var(--ink); cursor: pointer; font: 500 13px var(--sans); }
+.hb.txt { padding: 0 12px; background: var(--ink); color: #fff; }
+.hb.txt:hover { background: #33333b; }
+.hb:not(.txt):hover { background: var(--hover); }
+.hb svg { width: 17px; height: 17px; stroke: currentColor; stroke-width: 1.9; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.hb:disabled { opacity: .4; cursor: default; }
+
+main { position: absolute; inset: 52px 0 0 0;
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(29,29,34,.13) 1px, transparent 1.2px);
+  background-size: 22px 22px; }
+#board { position: absolute; inset: 0; width: 100%; height: 100%; }
+#three { position: absolute; inset: 0; display: none; cursor: grab; }
+#three.on { display: block; }
+#three:active { cursor: grabbing; }
+#labels { position: absolute; inset: 0; pointer-events: none; }
+.lbl3 { position: absolute; transform: translateY(-50%); font: 600 14.5px var(--sans); color: var(--ink); white-space: nowrap; opacity: 0; transition: opacity .5s;
+  text-shadow: 0 0 2px #fff, 0 0 2px #fff; letter-spacing: -.005em; }
+.lbl3.on { opacity: 1; }
+.lbl3.focus { color: var(--iris); }
+#lead { position: absolute; inset: 0; }
+#caption { position: absolute; left: 0; right: 0; bottom: 18px; display: flex; justify-content: center; pointer-events: none; }
+#caption span { max-width: 72%; padding: 8px 16px; border-radius: 14px; background: rgba(255,255,255,.92); box-shadow: 0 4px 20px rgba(20,20,40,.08), inset 0 0 0 1px var(--line);
+  font-size: 14px; color: var(--ink); text-align: center; opacity: 0; transform: translateY(6px); transition: opacity .3s, transform .3s; }
+#caption.on span { opacity: 1; transform: none; }
+#toast { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); padding: 7px 14px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 13px; opacity: 0; transition: opacity .25s; pointer-events: none; }
+#toast.on { opacity: 1; }
+
+/* board strokes */
+.stroke { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.stroke.thin { stroke-width: 1.4; opacity: .55; }
+.stroke.accent { stroke: var(--iris); }
+.fill-soft { stroke: none; }
+.t-main { font: 600 19px var(--sans); fill: var(--ink); }
+.t-sub { font: 400 13.5px var(--sans); fill: var(--muted); }
+.t-when { font: 600 15px var(--sans); fill: var(--muted); }
+.t-edge { font: 500 12.5px var(--sans); fill: var(--muted); }
+.t-col { font: 600 18px var(--sans); fill: var(--ink); }
+.t-pt { font: 400 14.5px var(--sans); fill: var(--ink); }
+.t-num { font: 700 15px var(--sans); fill: #fff; }
+.el { opacity: 0; }
+.el.on { opacity: 1; transition: opacity .35s; }
+.el text { opacity: 0; transition: opacity .45s .25s, transform .45s .25s; }
+.el.on text { opacity: 1; }
+.focus-mark { fill: none; stroke: var(--iris); stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(109,93,252,.35)); }
+
+.t-title { font: 700 28px var(--sans); fill: var(--ink); letter-spacing: -.01em; }
+/* the pen: Canto's cursor drawing on the board */
+.pen { pointer-events: none; transition: opacity .3s; }
+.pen-shape { fill: url(#penGrad); fill: #f2793a; stroke: #fff; stroke-width: 1.5; stroke-linejoin: round;
+  filter: drop-shadow(1px 2px 2px rgba(0,0,0,.28)); }
+.pen.down .pen-shape { fill: #e0601f; }

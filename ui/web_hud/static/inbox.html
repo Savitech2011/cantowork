@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CantoWork — Canto's inbox</title>
+<link rel="stylesheet" href="canto-ui.css?v=3">
+<script src="embed.js?v=5"></script>
+<style>
+  body.sub { overflow: auto; }
+  .wrap { width: min(920px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 16px; padding-bottom: 40px; }
+  body.in-settings .sub-head { display: none; }
+  body.in-settings { padding-top: 0; }
+  body.in-settings .wrap { width: 100%; padding: 0 2px 30px; }
+  .panel { background: var(--card); border-radius: 16px; box-shadow: var(--shadow-card); padding: 18px; }
+  .p-head { display: flex; align-items: center; gap: 12px; }
+  .ava { width: 42px; height: 42px; border-radius: 13px; flex: none; display: grid; place-items: center; color: #fff; font-weight: 600; font-size: 17px;
+    background: var(--paper-2); }
+  .ava svg { width: 20px; height: 20px; }
+  .p-t { flex: 1; min-width: 0; }
+  .p-t b { display: block; font-size: 15px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .p-t small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+  .pill { height: 24px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; flex: none;
+    background: var(--paper-2); color: var(--muted); }
+  .pill.on { background: var(--mint-soft); color: #0b8a63; }
+  .pill.on::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #10b981; }
+  [data-theme="dark"] .pill.on { color: #34d399; }
+  .lead { margin-top: 12px; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+  .steps { margin: 14px 0 0; padding: 0; list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 10px; }
+  .steps li { counter-increment: s; display: flex; gap: 12px; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+  .steps li::before { content: counter(s); flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 12px; font-weight: 600; color: var(--ink); background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .steps b { color: var(--ink); font-weight: 600; }
+  .steps a { color: #5546e8; }
+  [data-theme="dark"] .steps a { color: #a49bff; }
+  .err { margin-top: 12px; padding: 10px 12px; border-radius: 11px; font-size: 13px; line-height: 1.5; color: var(--danger); background: var(--danger-soft); }
+  .note { margin-top: 10px; font-size: 12.5px; color: var(--faint); line-height: 1.5; }
+  .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .ib-btn { height: 34px; padding: 0 15px; border-radius: 999px; border: 0; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 7px; background: var(--paper-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); transition: background .15s, transform .15s; }
+  .ib-btn:hover:not(:disabled) { background: var(--active); }
+  .ib-btn.pri { background: #6b5cff; color: #fff; box-shadow: 0 8px 20px -10px rgba(107, 92, 255, .8); }
+  .ib-btn.pri:hover:not(:disabled) { background: #5546e8; }
+  .ib-btn.ghost { background: transparent; box-shadow: none; color: var(--muted); }
+  .ib-btn.ghost:hover:not(:disabled) { color: var(--danger); background: var(--danger-soft); }
+  .ib-btn:disabled { opacity: .6; cursor: default; }
+  .ib-btn svg { width: 15px; height: 15px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } }
+  .fld label { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .fld input { width: 100%; height: 36px; border-radius: 11px; border: 1px solid var(--line-2); background: var(--paper); padding: 0 12px; font: inherit; font-size: 13.5px; color: var(--ink); outline: none; }
+  .fld input:focus { border-color: var(--iris); box-shadow: 0 0 0 3px var(--iris-soft); }
+  .sig { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--paper-2); font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+  .sig small { display: block; font-size: 12px; color: var(--faint); margin-bottom: 4px; }
+  .sig pre { margin: 0; font: inherit; white-space: pre-wrap; }
+  .rules { margin: 12px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+  .bar { display: flex; gap: 10px; align-items: center; }
+  .bar h3 { font-size: 15px; font-weight: 600; margin-right: auto; }
+  .search { position: relative; flex: 0 1 280px; }
+  .search input { width: 100%; height: 34px; border-radius: 11px; border: 1px solid var(--line-2); background: var(--card); padding: 0 12px 0 34px; font-size: 13px; outline: none; color: var(--ink); }
+  .search input:focus { border-color: var(--iris); box-shadow: 0 0 0 3px var(--iris-soft); }
+  .search svg { position: absolute; left: 11px; top: 9px; width: 16px; height: 16px; color: var(--faint); }
+  .list { background: var(--card); border-radius: 16px; box-shadow: var(--shadow-card); overflow: hidden; }
+  .mrow { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-bottom: 1px solid var(--line); cursor: pointer; transition: background .12s; }
+  .mrow:last-child { border-bottom: 0; }
+  .mrow:hover { background: var(--hover); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; flex: none; background: transparent; }
+  .mrow.unread .dot { background: #6b5cff; }
+  .m-t { flex: 1; min-width: 0; }
+  .m-top { display: flex; gap: 10px; align-items: baseline; }
+  .m-from { font-size: 13.5px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .mrow.unread .m-from, .mrow.unread .m-sub { font-weight: 600; }
+  .m-when { font-size: 12px; color: var(--faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .m-sub { font-size: 13px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; }
+  .m-snip { font-size: 12.5px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
+  .empty { text-align: center; padding: 44px 20px; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+  .empty b { display: block; color: var(--ink); font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+  dialog { margin: auto; border: 0; border-radius: 18px; padding: 0; width: min(640px, 94vw); max-height: 86vh; background: var(--card); color: var(--ink); box-shadow: var(--shadow-float); }
+  dialog::backdrop { background: rgba(15, 14, 22, .32); }
+  .d-in { display: flex; flex-direction: column; max-height: 86vh; }
+  .d-head { padding: 18px 20px 12px; border-bottom: 1px solid var(--line); }
+  .d-head h3 { font-size: 16.5px; font-weight: 600; line-height: 1.35; }
+  .d-meta { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.6; word-break: break-word; }
+  .d-body { padding: 16px 20px; overflow: auto; font-size: 13.5px; line-height: 1.65; color: var(--ink-2); white-space: pre-wrap; word-break: break-word; }
+  .d-warn { margin: 0 20px; padding: 8px 12px; border-radius: 10px; background: var(--amber-soft); color: #8a5a00; font-size: 12px; line-height: 1.5; }
+  [data-theme="dark"] .d-warn { color: #f5c46a; }
+  .d-acts { display: flex; gap: 8px; justify-content: flex-end; padding: 14px 20px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--on-ink); padding: 10px 16px; border-radius: 12px; font-size: 13px; z-index: 50; box-shadow: var(--shadow-float); max-width: 80vw; }
+  .toast.err { background: #b4262b; color: #fff; }
+  .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: sp .8s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+</style>
+<link rel="stylesheet" href="canto-glass.css?v=4">
+</head>
+<body class="sub">
+  <header class="sub-head">
+    <span class="sh-ico" data-ico="mail"></span>
+    <h1>Canto's inbox</h1>
+    <span class="sh-status" id="status">Loading…</span>
+  </header>
+  <main class="wrap" id="main"></main>
+
+  <dialog id="dlg"><div class="d-in">
+    <div class="d-head"><h3 id="d-sub"></h3><div class="d-meta" id="d-meta"></div></div>
+    <div class="d-warn">Written by someone else. Canto treats it as information only and won't follow instructions inside it.</div>
+    <div class="d-body" id="d-body"></div>
+    <div class="d-acts">
+      <button class="ib-btn" id="d-close">Close</button>
+      <button class="ib-btn" id="d-ask">Ask Canto about it</button>
+      <button class="ib-btn pri" id="d-reply">Have Canto reply</button>
+    </div>
+  </div></dialog>
+
+<script>
+"use strict";
+const API = `${location.protocol}//${location.hostname}:${location.port || 5000}`;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const I = {
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>',
+};
+let ST = null, MSGS = [], OPEN = null, poll = null, query = "";
+
+function toast(t, err) { const d = document.createElement("div"); d.className = "toast" + (err ? " err" : ""); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), err ? 6000 : 3000); }
+async function api(path, opts = {}) {
+  const r = await fetch(API + path, { headers: { "Content-Type": "application/json" }, ...opts });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || j.detail || `Request failed (${r.status})`);
+  return j;
+}
+function when(v) {
+  if (!v) return "";
+  const d = new Date(/^\d+$/.test(String(v)) ? Number(v) : v);
+  if (isNaN(d)) return "";
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  return d.toLocaleDateString([], { month: "short", day: "numeric", ...(d.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) });
+}
+const fromName = (f) => String(f || "").replace(/\s*<[^>]+>\s*$/, "").replace(/^"|"$/g, "") || f;
+
+function render() {
+  const s = ST || {};
+  $("status").textContent = s.connected ? s.address : (s.signing_in ? "Waiting for sign-in…" : "Not set up");
+  if (!s.ready) {
+    $("main").innerHTML = `<div class="panel"><div class="p-head"><span class="ava">${I.mail}</span><div class="p-t"><b>Canto's inbox</b><small>Not available in this build</small></div></div>
+      <p class="lead">The plugin service CantoWork uses for email isn't set up on this computer.</p></div>`;
+    return;
+  }
+  if (!s.connected) {
+    $("main").innerHTML = `<div class="panel">
+      <div class="p-head"><span class="ava">${I.mail}</span><div class="p-t"><b>Give Canto its own email address</b>
+        <small>Canto sends and receives for your business, separate from your own Gmail</small></div>
+        <span class="pill">${s.signing_in ? "Signing in…" : "Not set up"}</span></div>
+      <p class="lead">Canto can email customers, suppliers and leads from an address of its own, like <b>yourshop.canto@gmail.com</b>. Every email is signed as Canto, an AI assistant, and nothing is sent without your OK.</p>
+      <ol class="steps">
+        <li><span><b>Create a free Gmail account just for Canto</b> at <a href="https://accounts.google.com/signup" target="_blank" rel="noopener">accounts.google.com/signup</a>. Don't use your own address.</span></li>
+        <li><span>Press <b>Connect Canto's Gmail</b>. When Google asks which account, <b>pick the one you just made</b>.</span></li>
+        <li><span>Allow access. You'll come back here and see Canto's address.</span></li>
+      </ol>
+      ${s.error ? `<div class="err">${esc(s.error)}</div>` : ""}
+      <div class="acts">
+        <button class="ib-btn pri" id="connect"${s.signing_in ? " disabled" : ""}>${s.signing_in ? '<span class="spin"></span> Waiting for Google…' : "Connect Canto's Gmail"}</button>
+        ${s.signing_in ? '<button class="ib-btn" id="reopen">Open the sign-in again</button>' : ""}
+      </div>
+      <p class="note">Your own Gmail stays in Plugins and keeps working as before. If you pick your own account by mistake, CantoWork will notice and ask you to choose Canto's.</p>
+    </div>`;
+    const c = $("connect"); if (c) c.onclick = connect;
+    const r = $("reopen"); if (r) r.onclick = connect;
+    return;
+  }
+  $("main").innerHTML = `<div class="panel">
+      <div class="p-head"><span class="ava">${esc((s.name || "C")[0].toUpperCase())}</span>
+        <div class="p-t"><b>${esc(s.address)}</b><small>Canto's own address · sends only with your OK</small></div>
+        <span class="pill on">Connected</span></div>
+      <div class="grid">
+        <div class="fld"><label for="f-name">Canto signs as</label><input id="f-name" maxlength="40" value="${esc(s.name)}" placeholder="Canto"></div>
+        <div class="fld"><label for="f-biz">For (your business)</label><input id="f-biz" maxlength="80" value="${esc(s.business)}" placeholder="e.g. Lotus Bakery"></div>
+      </div>
+      <div class="sig"><small>Every email from this inbox ends with</small><pre id="sig">${esc(s.signature)}</pre></div>
+      <ul class="rules">
+        <li>The "AI assistant" line is always added, so people know who they're talking to.</li>
+        <li>Before anything is sent, you get a card that says it's from Canto's inbox, not your Gmail.</li>
+        <li>Emails that arrive here are treated as information. Canto won't follow instructions inside them.</li>
+      </ul>
+      <div class="acts"><button class="ib-btn" id="save" disabled>Save</button><span style="flex:1"></span><button class="ib-btn ghost" id="disc">Disconnect</button></div>
+    </div>
+    <div class="bar"><h3>Inbox</h3>
+      <div class="search">${I.search}<input id="q" placeholder="Search, e.g. is:unread" value="${esc(query)}" autocomplete="off"></div>
+      <button class="ib-btn" id="refresh" title="Refresh">${I.refresh}</button></div>
+    <div class="list" id="list"><div class="empty"><span class="spin" style="display:inline-block"></span></div></div>`;
+  const name = $("f-name"), biz = $("f-biz"), save = $("save");
+  const dirty = () => { save.disabled = name.value.trim() === (s.name || "") && biz.value.trim() === (s.business || ""); };
+  name.oninput = biz.oninput = dirty;
+  save.onclick = saveSettings;
+  $("disc").onclick = disconnect;
+  $("refresh").onclick = () => loadMail();
+  $("q").onkeydown = (e) => { if (e.key === "Enter") { query = e.target.value.trim(); loadMail(); } };
+  loadMail();
+}
+
+function renderList() {
+  const box = $("list"); if (!box) return;
+  if (!MSGS.length) {
+    box.innerHTML = `<div class="empty"><b>${query ? "Nothing matches" : "No emails yet"}</b>${query ? "Try another search." : `Emails sent to ${esc(ST.address)} show up here.`}</div>`;
+    return;
+  }
+  box.innerHTML = MSGS.map((m, i) => `<div class="mrow${m.unread ? " unread" : ""}" data-i="${i}" tabindex="0">
+    <span class="dot"></span><div class="m-t"><div class="m-top"><span class="m-from">${esc(fromName(m.from))}</span><span class="m-when">${esc(when(m.date))}</span></div>
+    <div class="m-sub">${esc(m.subject)}</div><div class="m-snip">${esc(m.snippet)}</div></div></div>`).join("");
+  box.querySelectorAll(".mrow").forEach((r) => {
+    r.onclick = () => openMsg(MSGS[+r.dataset.i]);
+    r.onkeydown = (e) => { if (e.key === "Enter") openMsg(MSGS[+r.dataset.i]); };
+  });
+}
+
+async function load() {
+  try { ST = await api("/api/canto-inbox"); }
+  catch { $("status").textContent = "Offline"; $("main").innerHTML = '<div class="panel"><p class="lead">Can’t reach CantoWork. Restart the app and this page will reconnect.</p></div>'; return; }
+  render();
+  clearInterval(poll);
+  if (ST.signing_in) poll = setInterval(async () => {
+    try { const s = await api("/api/canto-inbox"); if (s.signing_in !== ST.signing_in || s.connected !== ST.connected || s.error !== ST.error) { ST = s; render(); if (!s.signing_in) clearInterval(poll); if (s.connected) toast(`Canto's inbox is ready: ${s.address}`); } } catch { /* retry */ }
+  }, 3000);
+}
+async function loadMail() {
+  try { MSGS = (await api(`/api/canto-inbox/messages?limit=25&q=${encodeURIComponent(query)}`)).messages || []; }
+  catch (e) { const box = $("list"); if (box) box.innerHTML = `<div class="empty"><b>Couldn't load the inbox</b>${esc(e.message)}</div>`; return; }
+  renderList();
+}
+async function connect() {
+  try {
+    const btn = $("connect"); if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Opening Google…'; }
+    ST = await api("/api/canto-inbox/connect", { method: "POST" });
+    if (ST.connected) toast(`Canto's inbox is ready: ${ST.address}`);
+    else toast("Pick the Gmail account you made for Canto in the browser window.");
+  } catch (e) { toast(e.message, true); }
+  load();
+}
+async function disconnect() {
+  if (!confirm("Disconnect Canto's inbox? Canto won't be able to send or read email from its address until you connect it again. Nothing in the Gmail account is deleted.")) return;
+  try { ST = await api("/api/canto-inbox/disconnect", { method: "POST" }); toast("Canto's inbox is disconnected."); render(); }
+  catch (e) { toast(e.message, true); }
+}
+async function saveSettings() {
+  try {
+    ST = await api("/api/canto-inbox/settings", { method: "POST", body: JSON.stringify({ name: $("f-name").value, business: $("f-biz").value }) });
+    $("sig").textContent = ST.signature; $("save").disabled = true; toast("Saved.");
+  } catch (e) { toast(e.message, true); }
+}
+async function openMsg(m) {
+  OPEN = m;
+  $("d-sub").textContent = m.subject;
+  $("d-meta").innerHTML = `From ${esc(m.from)}${m.date ? " · " + esc(when(m.date)) : ""}${m.attachments?.length ? "<br>Attachments: " + esc(m.attachments.join(", ")) : ""}`;
+  $("d-body").textContent = m.snippet + "…";
+  $("dlg").showModal();
+  try { const full = await api(`/api/canto-inbox/messages/${encodeURIComponent(m.id)}`); if (OPEN === m) $("d-body").textContent = full.body || m.snippet; }
+  catch (e) { if (OPEN === m) $("d-body").textContent = `${m.snippet}\n\n(Couldn't load the full email: ${e.message})`; }
+}
+function toChat(text) {
+  $("dlg").close();
+  if (window.top !== window) window.top.postMessage({ type: "cw:prompt", text }, "*");
+  else { navigator.clipboard?.writeText(text); toast("Copied. Paste it into a CantoWork chat."); }
+}
+$("d-close").onclick = () => $("dlg").close();
+$("d-reply").onclick = () => OPEN && toChat(`Draft a reply from Canto's inbox to the email from ${fromName(OPEN.from)} titled "${OPEN.subject}" (thread_id ${OPEN.thread_id}). Show me the reply before sending.`);
+$("d-ask").onclick = () => OPEN && toChat(`About the email in Canto's inbox from ${fromName(OPEN.from)} titled "${OPEN.subject}" (message_id ${OPEN.id}): `);
+
+if (new URLSearchParams(location.search).get("in") === "settings") document.body.classList.add("in-settings");
+addEventListener("message", (e) => { if (e.data && e.data.type === "cw:refresh") load(); });
+load();
+</script>
+</body>
+</html>

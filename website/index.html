@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CantoWork — your first employee</title>
+<meta name="description" content="Canto is an AI employee for solo service businesses. It finds clients, follows up and keeps your website and marketing running on your own computer. You approve anything that goes out.">
+<meta property="og:title" content="CantoWork — your first employee">
+<meta property="og:description" content="Canto finds clients, follows up and keeps your website and marketing running. You approve anything that goes out. Free and open source.">
+<meta property="og:image" content="assets/og-current-ui.png">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<script>
+  /* signed in? straight to the account page — unless they asked for the home page */
+  (function () {
+    try {
+      var q = location.search, ref = document.referrer;
+      var internal = ref && ref.indexOf(location.origin) === 0;
+      var s = JSON.parse(localStorage.getItem("cw-auth") || "null");
+      if (s && s.refresh_token && !/[?&](home|ref|utm_)/.test(q) && !internal) location.replace("account.html");
+    } catch (e) { /* private mode: show the page */ }
+  })();
+</script>
+<link rel="stylesheet" href="assets/fonts/fonts.css?v=1">
+<link rel="stylesheet" href="assets/site.css?v=1.2.9">
+<script src="assets/mascots.js?v=1.0.2" defer></script>
+<script src="assets/pixel-crew.js?v=1" defer></script><!-- pixel-preview -->
+<link rel="stylesheet" href="assets/crew-fx.css?v=2"><script src="assets/crew-fx.js?v=2" defer></script><!-- crew-fx -->
+<script src="assets/site.js?v=1.2.0" defer></script>
+<link rel="stylesheet" href="assets/glass.css?v=1.0.2">
+<link rel="stylesheet" href="assets/megamenu.css?v=1.0.1">
+<link rel="stylesheet" href="assets/iso.css?v=1.0.1">
+<link rel="stylesheet" href="assets/theme.css?v=1.0.1">
+<script src="assets/iso.js?v=1.0.0" defer></script>
+<script src="assets/megamenu.js?v=1.0.11" defer></script>
+<script src="assets/liveapp.js?v=1.0.1" defer></script>
+<script src="assets/livebiz.js?v=3" defer></script>
+<script src="assets/theme.js?v=1.0.0"></script>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav class="nav" aria-label="Main">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="28" height="28">CantoWork</a>
+    <div class="nav-links">
+      <a href="#canto">Meet Canto</a>
+      <a href="#departments">Departments</a>
+      <a href="#plugins">Apps</a>
+      <a href="#access">Privacy</a>
+      <a href="#faq">FAQ</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-link>Sign in</a>
+    </div>
+    <div class="nav-cta">
+      <a class="nav-signin" href="signin.html" data-auth-link>Sign in</a>
+      <a class="btn btn-primary btn-sm" data-download data-try href="download.html"><span data-download-icon></span><span data-download-label>Try free</span></a>
+    </div>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+  </div>
+</nav>
+
+<main>
+<!-- ═══ HERO ═══ -->
+<header class="hero">
+  <canvas class="matrix" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <h1 class="display reveal d1">Your first <span class="serif">employee</span>.</h1>
+    <p class="lead reveal d2">Canto finds clients, follows up, and keeps your marketing and website running, right on your own computer. Nothing goes out until you approve it.</p>
+    <div class="reveal d3">
+      <div class="cta-row">
+        <a class="btn btn-primary btn-lg" data-download data-try href="download.html"><span data-download-icon></span><span data-download-label>Try CantoWork free</span></a>
+        <a class="btn btn-secondary btn-lg" href="#demo">
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.5 4.6v10.8a.6.6 0 0 0 .9.5l8.6-5.4a.6.6 0 0 0 0-1L7.4 4.1a.6.6 0 0 0-.9.5z"/></svg>
+          Watch it work
+        </a>
+      </div>
+      <span class="btn-meta" data-download-meta="platforms">Free and open source · Windows and macOS</span>
+    </div>
+
+    <!-- A small business's week with CantoWork (real app footage). Other films: features.html#films -->
+    <div class="stage reveal" id="demo">
+      <div class="aud aud-single" data-aud>
+        <div class="aud-frame">
+          <div class="mascot peek peek-left" data-mascot="pixel" data-pose="peek" aria-hidden="true"></div>
+          <div class="mascot peek peek-right" data-mascot="echo" data-pose="wave" aria-hidden="true"></div>
+          <div class="launch-player aud-player paused" id="aud-player" data-aud-player>
+            <video data-aud-video playsinline muted preload="metadata" width="1920" height="1080" aria-label="A cleaning company's week with CantoWork"
+              poster="assets/media/for-small-business-poster.webp" src="assets/media/for-small-business.mp4"></video>
+            <button class="aud-big" type="button" data-aud-toggle aria-label="Play">
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.5 4.6v10.8a.6.6 0 0 0 .9.5l8.6-5.4a.6.6 0 0 0 0-1L7.4 4.1a.6.6 0 0 0-.9.5z"/></svg>
+            </button>
+            <div class="aud-ctl">
+              <button class="aud-btn icon" type="button" data-aud-toggle aria-label="Play">
+                <svg class="i-play" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.5 4.6v10.8a.6.6 0 0 0 .9.5l8.6-5.4a.6.6 0 0 0 0-1L7.4 4.1a.6.6 0 0 0-.9.5z"/></svg>
+                <svg class="i-pause" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="3.4" height="12" rx="1"/><rect x="11.6" y="4" width="3.4" height="12" rx="1"/></svg>
+              </button>
+              <button class="aud-btn" type="button" data-aud-sound aria-pressed="false">
+                <svg class="i-off" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5h3l4-3.5v12l-4-3.5h-3z"/><path d="m13.5 8 4 4M17.5 8l-4 4"/></svg>
+                <svg class="i-on" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5h3l4-3.5v12l-4-3.5h-3z"/><path d="M13.6 7.2a4 4 0 0 1 0 5.6M15.8 5a7 7 0 0 1 0 10"/></svg>
+                <span data-aud-sound-label>Sound on</span>
+              </button>
+            </div>
+            <div class="aud-progress" aria-hidden="true"><i data-aud-bar></i></div>
+          </div>
+        </div>
+        <p class="launch-caption aud-caption">
+          <span><b data-aud-title>A cleaning company's week</b> <span class="aud-desc" data-aud-desc>New clients, a proposal and the follow-up.</span></span>
+          <span data-aud-len>1:19</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Why trust it with your computer: the three promises, each linked to the detail -->
+    <div class="trust-band reveal" aria-label="Why you can trust it">
+      <p><b>On your computer.</b> Your chats, memory, files and settings stay on your PC. Each request only goes to the AI model you picked.</p>
+      <p><b>Asks before it acts.</b> Emails, posts and replies wait for your OK by default. Payments, new accounts and deleting always do.</p>
+      <p><b>Every step visible.</b> A live activity trail shows what it's doing. If a task fails, it tells you why and can pick up where it stopped.</p>
+    </div>
+    <p class="trust-more reveal"><a href="#access">What it can and can't do on your computer</a></p>
+  </div>
+</header>
+
+<!-- ═══ MEET CANTO: a shift in the real Business Builder ═══ -->
+<section class="section" id="canto">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow reveal"><i class="dot"></i>Meet Canto</span>
+      <h2 class="h2 reveal d1">It works shifts on your <span class="serif">business</span>.</h2>
+      <p class="lead reveal d2">Tell Canto about your business and it writes a plan, then works through it in shifts: research, leads, emails, posts and your website. You see every step, and you decide what it works on next.</p>
+    </div>
+    <div class="canto-split">
+      <div>
+        <div class="tilt-stage reveal d1">
+          <div class="live-app shot-app" data-tilt data-live-biz>
+            <div class="la-bar"><span class="la-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="la-title">Business Builder</span><span class="la-live"><i aria-hidden="true"></i>Live demo</span></div>
+            <div class="la-screen la-biz">
+              <img class="la-poster th-light" src="assets/shots/canto-shift-light.webp?v=3" alt="Business Builder mid-shift: Canto is making an Instagram post, the Leads window lists nine offices with fit scores, and the activity feed shows an email waiting for the owner's OK" width="1600" height="1000" loading="lazy" decoding="async">
+              <img class="la-poster th-dark" src="assets/shots/canto-shift-dark.webp?v=3" alt="" width="1600" height="1000" loading="lazy" decoding="async">
+              <video class="la-video" muted playsinline loop preload="none" aria-label="Business Builder running Canto's first shift for a demo business" data-marks="0,1.9,17.1,21.9" data-marks-light="0,1.9,17.1,21.9" data-marks-dark="0,1.9,17.6,22.5" data-src-light="assets/media/canto-shift-light.mp4?v=2" data-src-dark="assets/media/canto-shift-dark.mp4?v=2" data-poster-light="assets/media/canto-shift-light-poster.webp?v=2" data-poster-dark="assets/media/canto-shift-dark-poster.webp?v=2"></video>
+            </div>
+          </div>
+        </div>
+        <p class="la-note">Real app, demo business. Names and results are made up.</p>
+      </div>
+      <ol class="shift-day reveal d2" aria-label="A day with Canto" data-shift-day>
+        <li><b>Morning</b><span>Picks today's jobs from your plan, plus anything you added.</span></li>
+        <li><b>During the shift</b><span>Researches leads, drafts emails and posts, and updates your website. For bigger jobs it brings in helpers.</span></li>
+        <li class="key"><b>Before anything goes out</b><span>Emails, posts and replies wait in your approvals. Edit, approve or decline each one.</span></li>
+        <li><b>End of the day</b><span>A summary of what it did, and suggested tasks for what's next.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ DEPARTMENTS: tabs + one real screenshot each ═══ -->
+<section class="section" id="departments" style="padding-top:24px">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow reveal"><i class="dot"></i>The departments</span>
+      <h2 class="h2 reveal d1">One employee, five <span class="serif">jobs</span>.</h2>
+      <p class="lead reveal d2">Tell it about your business once. Every department already knows your offer, prices and brand. Pick one to see the real screen.</p>
+    </div>
+
+    <div class="depts reveal d1" data-depts>
+      <div class="dept-tabs" role="tablist" aria-label="Departments">
+        <button type="button" role="tab" id="dt-sales" aria-controls="dp-sales" aria-selected="true" tabindex="0"><b>Sales</b><span>Finds clients and follows up</span></button>
+        <button type="button" role="tab" id="dt-marketing" aria-controls="dp-marketing" aria-selected="false" tabindex="-1"><b>Marketing</b><span>Posts and ads in your brand</span></button>
+        <button type="button" role="tab" id="dt-website" aria-controls="dp-website" aria-selected="false" tabindex="-1"><b>Website</b><span>Builds and updates your site</span></button>
+        <button type="button" role="tab" id="dt-office" aria-controls="dp-office" aria-selected="false" tabindex="-1"><b>Back office</b><span>Quotes, inbox and routines</span></button>
+        <button type="button" role="tab" id="dt-review" aria-controls="dp-review" aria-selected="false" tabindex="-1"><b>Business review</b><span>What's working, from your records</span></button>
+      </div>
+
+      <div class="dept-panel" id="dp-sales" role="tabpanel" aria-labelledby="dt-sales">
+        <div class="live-app shot-app">
+          <div class="la-bar"><span class="la-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="la-title">Business Builder · Mail</span></div>
+          <a class="la-screen la-shot shot-16" href="assets/shots/dept-sales-light.webp" target="_blank" rel="noopener" aria-label="View full screenshot: an email to a lead waiting for approval">
+            <img class="th-light" src="assets/shots/dept-sales-light.webp" alt="Business Builder Mail: a drafted email to Dana at Brightline Coworking waits under Needs your OK, with why she is a good match and checks that her address was published on her own site" width="1600" height="1000" loading="lazy" decoding="async">
+            <img class="th-dark" src="assets/shots/dept-sales-dark.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async">
+          </a>
+        </div>
+        <div class="dept-copy">
+          <h3>Finds the clients who need you, and writes to each one.</h3>
+          <div>
+            <ul>
+              <li>Finds local businesses that fit your offer, and scores how well each one fits.</li>
+              <li>Looks for a real contact address on each business's own website, and marks the ones it couldn't confirm.</li>
+              <li>Drafts a personal email to each, and a follow-up in the same thread if they don't reply.</li>
+            </ul>
+            <p class="dept-by">Built with Business Builder</p>
+          </div>
+        </div>
+        <div class="flow" aria-label="How a sales job runs, in four steps">
+          <div class="flow-head"><div class="mascot" data-mascot="echo" data-pose="idle" aria-hidden="true"></div><b>How a sales job runs</b></div>
+          <ol class="flow-steps">
+            <li class="flow-step">
+              <div class="flow-shot"><img class="th-light" src="assets/shots/flow/sales-1-light.webp" alt="Suggested tasks: Email the next 5 best-matched offices, Draft a Facebook and Instagram ad for audits, Plan a month of Instagram posts" width="380" height="200" style="max-width:380px" loading="lazy" decoding="async"><img class="th-dark" src="assets/shots/flow/sales-1-dark.webp" alt="" width="380" height="200" style="max-width:380px" loading="lazy" decoding="async"></div>
+              <p><span class="flow-n">1</span><b>You pick the job.</b> Canto suggests what to do next from your plan. Start one, or ask for your own.</p>
+            </li>
+            <li class="flow-step">
+              <div class="flow-shot"><img class="th-light" src="assets/shots/flow/sales-2-light.webp" alt="Activity feed: Writing to Dana at Brightline Coworking, Saved version 1 of your website, Found 9 offices with 7 usable addresses, Brought in Riley to research leads" width="377" height="286" style="max-width:377px" loading="lazy" decoding="async"><img class="th-dark" src="assets/shots/flow/sales-2-dark.webp" alt="" width="377" height="286" style="max-width:377px" loading="lazy" decoding="async"></div>
+              <p><span class="flow-n">2</span><b>It does the work, step by step.</b> It finds offices that fit, checks which addresses it can use and writes to the best one. Every step shows in the activity feed.</p>
+            </li>
+            <li class="flow-step">
+              <div class="flow-shot"><img class="th-light" src="assets/shots/flow/sales-3-light.webp" alt="A drafted email to Dana Ortiz: best match 92 out of 100, address published on their site, not on the opt-out list, claims link to sources" width="424" height="273" style="max-width:424px" loading="lazy" decoding="async"><img class="th-dark" src="assets/shots/flow/sales-3-dark.webp" alt="" width="424" height="273" style="max-width:424px" loading="lazy" decoding="async"></div>
+              <p><span class="flow-n">3</span><b>It waits for your OK.</b> Each email shows why the business fits and what was checked. Nothing goes out until you press Send.</p>
+            </li>
+            <li class="flow-step">
+              <div class="flow-shot"><img class="th-light" src="assets/shots/flow/sales-4-light.webp" alt="Dana's reply: she asks for a visit on Tuesday at 10 and the price for about 25 plants" width="424" height="260" style="max-width:424px" loading="lazy" decoding="async"><img class="th-dark" src="assets/shots/flow/sales-4-dark.webp" alt="" width="424" height="260" style="max-width:424px" loading="lazy" decoding="async"></div>
+              <p><span class="flow-n">4</span><b>You get the result.</b> Dana replied and wants a free audit on Tuesday. Canto drafts the reply, and that waits for your OK too.</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="dept-panel" id="dp-marketing" role="tabpanel" aria-labelledby="dt-marketing" hidden>
+        <div class="live-app shot-app">
+          <div class="la-bar"><span class="la-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="la-title">Canto Design</span></div>
+          <a class="la-screen la-shot shot-16" href="assets/shots/dept-marketing-light.webp?v=3" target="_blank" rel="noopener" aria-label="View full screenshot: a campaign in Canto Design with the brand kit open">
+            <img class="th-light" src="assets/shots/dept-marketing-light.webp?v=3" alt="Canto Design: an Instagram post, a story and a LinkedIn image for a free plant audit on the canvas, with the business's brand kit open showing its colours, font and tone" width="1600" height="1000" loading="lazy" decoding="async">
+            <img class="th-dark" src="assets/shots/dept-marketing-dark.webp?v=3" alt="" width="1600" height="1000" loading="lazy" decoding="async">
+          </a>
+        </div>
+        <div class="dept-copy">
+          <h3>Posts and ads that look like your brand.</h3>
+          <div>
+            <ul>
+              <li>Takes your logo, colours and fonts from your own website and uses them in every design.</li>
+              <li>Pictures, posts, ads and short videos from one sentence.</li>
+              <li>A content calendar, with each post waiting for your OK before it goes out.</li>
+            </ul>
+            <p class="dept-by">Built with Canto Design and Business Builder</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="dept-panel" id="dp-website" role="tabpanel" aria-labelledby="dt-website" hidden>
+        <div class="live-app shot-app">
+          <div class="la-bar"><span class="la-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="la-title">Business Builder · Build</span></div>
+          <a class="la-screen la-shot shot-16" href="assets/shots/dept-website-light.webp?v=3" target="_blank" rel="noopener" aria-label="View full screenshot: the business's website in the Build window">
+            <img class="th-light" src="assets/shots/dept-website-light.webp?v=3" alt="Business Builder Build: the first version of a plant care company's website, with Check site, Select a section, Change something and Publish, and a list of saved versions" width="1600" height="1000" loading="lazy" decoding="async">
+            <img class="th-dark" src="assets/shots/dept-website-dark.webp?v=3" alt="" width="1600" height="1000" loading="lazy" decoding="async">
+          </a>
+        </div>
+        <div class="dept-copy">
+          <h3>A website that keeps up with your business.</h3>
+          <div>
+            <ul>
+              <li>Builds your site from your plan, with your real offer and prices.</li>
+              <li>Checks it before it goes live, and keeps every version so you can go back.</li>
+              <li>Small tools too, like a booking page or a quote calculator.</li>
+            </ul>
+            <p class="dept-by">Built with Business Builder and CantoCode</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="dept-panel" id="dp-office" role="tabpanel" aria-labelledby="dt-office" hidden>
+        <div class="live-app shot-app">
+          <div class="la-bar"><span class="la-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="la-title">CantoWork</span></div>
+          <a class="la-screen la-shot shot-16" href="assets/shots/dept-backoffice-light.webp" target="_blank" rel="noopener" aria-label="View full screenshot: a quote made in the CantoWork chat">
+            <img class="th-light" src="assets/shots/dept-backoffice-light.webp" alt="The CantoWork chat: asked for a quote for 25 plants, it replies with a price table and a PDF, Quote 0007, open in the side panel" width="1600" height="1000" loading="lazy" decoding="async">
+            <img class="th-dark" src="assets/shots/dept-backoffice-dark.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async">
+          </a>
+        </div>
+        <div class="dept-copy">
+          <h3>Quotes, invoices and replies, from a sentence.</h3>
+          <div>
+            <ul>
+              <li>Numbered PDF quotes and invoices, and a list of which are paid or overdue.</li>
+              <li>Drafts inbox replies for you to check, and turns client calls into next steps.</li>
+              <li>Weekly routines, like Monday's plan or Friday's unpaid invoices.</li>
+            </ul>
+            <p class="dept-by">Built with the CantoWork chat, Automations and Canto Meetings</p>
+          </div>
+        </div>
+        <div class="flow" aria-label="How a quote gets made, in four steps">
+          <div class="flow-head"><div class="mascot" data-mascot="tempo" data-pose="idle" aria-hidden="true"></div><b>How a quote gets made</b></div>
+          <ol class="flow-steps">
+            <li class="flow-step">
+              <div class="flow-shot"><img class="th-light" src="assets/shots/flow/office-1-light.webp" alt="The request: make a quote for Brightline Coworking, 25 plants for the members' lounge, fortnightly care, usual pricing" width="510" height="86" style="max-width:510px" loading="lazy" decoding="async"><img class="th-dark" src="assets/shots/flow/office-1-dark.webp" alt="" width="510" height="86" style="max-width:510px" loading="lazy" decoding="async"></div>
+              <p><span class="flow-n">1</span><b>You ask in one sentence.</b> Name the client and what they need. No form to fill in.</p>
+            </li>
+            <li class="flow-step">
+              <div class="flow-shot"><img class="th-light" src="assets/shots/flow/office-2-light.webp" alt="A price table: care plan for 25 plants $289 a month, free replacement included, total $289" width="462" height="172" style="max-width:462px" loading="lazy" decoding="async"><img class="th-dark" src="assets/shots/flow/office-2-dark.webp" alt="" width="462" height="172" style="max-width:462px" loading="lazy" decoding="async"></div>
+              <p><span class="flow-n">2</span><b>It uses your prices.</b> The figures come from the pricing in your business plan, so you don't type them again.</p>
+            </li>
+            <li class="flow-step">
+              <div class="flow-shot"><img class="th-light" src="assets/shots/flow/office-3-light.webp" alt="The PDF Quote 0007 for Dana Ortiz at Brightline Coworking, valid for 30 days" width="480" height="273" style="max-width:480px" loading="lazy" decoding="async"><img class="th-dark" src="assets/shots/flow/office-3-dark.webp" alt="" width="480" height="273" style="max-width:480px" loading="lazy" decoding="async"></div>
+              <p><span class="flow-n">3</span><b>You get a numbered PDF.</b> Quote 0007 is saved as a PDF and logged with your business.</p>
+            </li>
+            <li class="flow-step">
+              <div class="flow-shot"><img class="th-light" src="assets/shots/flow/office-4-light.webp" alt="CantoWork asks: want me to draft the email to Dana with it attached? Below it, the Quote 0007 PDF file" width="600" height="196" style="max-width:600px" loading="lazy" decoding="async"><img class="th-dark" src="assets/shots/flow/office-4-dark.webp" alt="" width="600" height="196" style="max-width:600px" loading="lazy" decoding="async"></div>
+              <p><span class="flow-n">4</span><b>It asks before sending.</b> It offers to email the quote to Dana, and that email waits for your OK.</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="dept-panel" id="dp-review" role="tabpanel" aria-labelledby="dt-review" hidden>
+        <div class="live-app shot-app">
+          <div class="la-bar"><span class="la-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="la-title">Canto Notebook</span></div>
+          <a class="la-screen la-shot shot-16" href="assets/shots/dept-review-light.webp" target="_blank" rel="noopener" aria-label="View full screenshot: a business review notebook">
+            <img class="th-light" src="assets/shots/dept-review-light.webp" alt="Canto Notebook: five sources from the business (plan, leads, marketing, recorded revenue and website), a cited answer about the first two weeks, and Studio presets for the business such as Business map, Weekly debrief and SWOT analysis" width="1600" height="1000" loading="lazy" decoding="async">
+            <img class="th-dark" src="assets/shots/dept-review-dark.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async">
+          </a>
+        </div>
+        <div class="dept-copy">
+          <h3>See what's working, from the numbers you record.</h3>
+          <div>
+            <ul>
+              <li>Your plan, leads, marketing and recorded revenue become sources you can ask about, with cited answers.</li>
+              <li>A business map, a weekly debrief podcast or a SWOT analysis in one click.</li>
+              <li>Only uses figures that are in your records. If a number isn't there, it says it's unknown.</li>
+            </ul>
+            <p class="dept-by">Built with Canto Notebook</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="la-note dept-note">Real app, demo business. Names and results are made up. Run a cleaning company? <a href="cleaning.html" style="color:var(--ink);text-decoration:underline;text-underline-offset:3px">See how it wins contracts</a>.</p>
+  </div>
+</section>
+
+<!-- ═══ OR JUST ASK: the real chat app, running a task ═══ -->
+<section class="section" id="how">
+  <div class="wrap">
+    <div class="live-head">
+      <span class="eyebrow reveal"><i class="dot"></i>Or just ask</span>
+      <h2 class="h2 reveal d1" style="margin:14px 0 18px">Ask anything. It already knows your <span class="serif">business</span>.</h2>
+      <p class="lead reveal d2">Next to Canto there's the CantoWork chat, for anything you want to hand over yourself. It doesn't just answer. It operates: give it the outcome and it plans the steps, works across your computer and apps, and asks before anything that sends, spends or deletes. You can even <a href="features.html#phone" style="text-decoration:underline;text-underline-offset:3px">send it a task from your phone</a>.</p>
+    </div>
+    <div class="tilt-stage reveal d2">
+    <div class="live-app" data-live-app data-tilt>
+      <div class="la-bar"><span class="la-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="la-title">CantoWork</span><span class="la-live"><i aria-hidden="true"></i>Live demo</span></div>
+      <div class="la-screen">
+        <iframe data-src="demo/index.html" title="The CantoWork app running an example task: steps, an approval card and the file it made" tabindex="-1" aria-hidden="true"></iframe>
+      </div>
+    </div>
+    </div>
+    <p class="la-note">Real app, example task. Names and results are made up.</p>
+    <div class="live-points">
+      <div class="reveal"><b>Tell it the outcome</b><span>Describe the result you want. CantoWork plans the steps and picks the tools.</span></div>
+      <div class="reveal d1"><b>Watch it work across your computer and apps</b><span>Your browser, files, Office documents, Gmail and <a href="apps.html" style="text-decoration:underline;text-underline-offset:3px">1,600+ apps</a>, with every step in a live activity trail.</span></div>
+      <div class="reveal d2"><b>Approve anything that matters</b><span>Sends and paid actions always wait for your OK. Deletes do too, unless you turn on <a href="privacy.html#access" style="text-decoration:underline">Full access</a>.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ YOU STAY IN CHARGE: promises + what it can access ═══ -->
+<section class="section" id="access" style="padding-top:24px">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow reveal"><i class="dot"></i>You stay in charge</span>
+      <h2 class="h2 reveal d1">An employee that <span class="serif">asks</span> first.</h2>
+      <p class="lead reveal d2">An AI that works on your business should be clear about its limits. Here they are, straight from how the app works.</p>
+    </div>
+    <div class="charge">
+      <figure class="charge-shot reveal d1">
+        <div class="live-app shot-app">
+          <div class="la-bar"><span class="la-lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="la-title">Business Builder · Approvals</span></div>
+          <a class="la-screen la-shot shot-16" href="assets/shots/approvals-light.webp?v=3" target="_blank" rel="noopener" aria-label="View full screenshot: the Approvals window">
+            <img class="th-light" src="assets/shots/approvals-light.webp?v=3" alt="Business Builder Approvals: an Instagram post and an email wait for the owner, with Decline, Edit, Later and Post buttons" width="1600" height="1000" loading="lazy" decoding="async">
+            <img class="th-dark" src="assets/shots/approvals-dark.webp?v=3" alt="" width="1600" height="1000" loading="lazy" decoding="async">
+          </a>
+        </div>
+        <figcaption class="la-note">Real app, demo business. Names and results are made up.</figcaption>
+      </figure>
+      <ul class="promises reveal d2">
+        <li><b>You approve what goes out</b><span>Emails, posts and replies wait for your OK unless you choose to let Canto send that kind on its own. Spending money, payments, new accounts and deleting always wait for you.</span></li>
+        <li><b>Nothing invented</b><span>Figures come from what you record or what really happened. If something is unknown, it says so.</span></li>
+        <li><b>Your data stays on your computer</b><span>Chats, memory, files and settings stay on your PC. Each request only goes to the AI model you picked.</span></li>
+        <li><b>Each business kept separate</b><span>Every business has its own chats, files and memory, and a Personal mode for everything else.</span></li>
+      </ul>
+    </div>
+
+    <p class="access-more reveal">Exactly what it can read, change and send, what Full access changes, and what happens when a task fails are on the <a href="privacy.html#access">privacy page</a>, along with <a href="privacy.html#safety">how CantoWork guards against hostile web pages and emails</a>. For how CantoWork compares with agents from AI companies, see <a href="features.html#why">what's different, and what isn't</a>.</p>
+  </div>
+</section>
+
+<!-- ═══ PLUGINS ═══ -->
+<section class="plugins" id="plugins">
+  <div class="wrap">
+    <span class="eyebrow reveal"><i class="dot"></i>Plugins</span>
+    <h2 class="h2 reveal d1">Connects to your apps,<br>works <span class="serif">inside</span> them</h2>
+    <p class="lead reveal d2">It reads your inbox, adds leads to your sheet, updates your CRM and books the follow-up in your calendar, asking first before anything that sends, spends or deletes. Gmail, Sheets, Slack, HubSpot, Notion and <a href="apps.html" style="text-decoration:underline;text-underline-offset:3px">1,600+ more</a>, most connected in one click.</p>
+  </div>
+  <div class="app-wall" data-app-wall aria-hidden="true"></div>
+  <div class="prompt-demo reveal" data-prompt-demo aria-label="Example requests">
+    <p class="pd-text"><span data-pd-text></span><i class="pd-caret"></i></p>
+    <div class="pd-foot">
+      <span class="pd-plus" aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></span>
+      <span class="pd-send" aria-hidden="true"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M5 9l5-5 5 5"/></svg></span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ GET STARTED ═══ -->
+<section class="section-sm" id="get-started">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="h2 reveal">Get started in minutes</h2>
+      <p class="lead reveal d1">Trying CantoWork is quick, free and needs no admin rights.</p>
+    </div>
+    <div class="steps3">
+      <div class="reveal">
+        <span class="n">01</span>
+        <h3>Download and open it</h3>
+        <p>Install CantoWork and choose <b>Use a local account</b>. No sign-up needed. A free online account is optional and adds sign-in on more than one computer.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn btn-primary" data-download data-try href="download.html"><span data-download-icon></span><span data-download-label>Try CantoWork free</span></a>
+        </div>
+      </div>
+      <div class="reveal d1">
+        <span class="n">02</span>
+        <h3>Pick the AI that does the work</h3>
+        <p>Choose from models made by several AI companies. Some have free tiers, so you can try it at no cost.</p>
+      </div>
+      <div class="reveal d2">
+        <span class="n">03</span>
+        <h3>Tell it about your business</h3>
+        <p>Answer a few questions or paste your website. Canto writes the plan and starts its first shift.</p>
+        <div style="display:flex;gap:6px;align-items:flex-end">
+          <div class="mascot" data-mascot="echo" data-pose="wave" style="width:74px" aria-hidden="true"></div>
+          <div class="mascot" data-mascot="pixel" style="width:74px" aria-hidden="true"></div>
+          <div class="mascot" data-mascot="tempo" style="width:74px" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+    <p class="also reveal">Not a service business? CantoWork is also used by <a href="features.html#films">agencies</a>, <a href="features.html#films">creators</a>, <a href="features.html#films">developers</a> and <a href="study.html">students</a>. <a href="features.html">See everything else it can do</a>.</p>
+  </div>
+</section>
+
+<!-- ═══ FAQ ═══ -->
+<section class="section" id="faq" style="padding-top:40px">
+  <div class="wrap faq">
+    <div>
+      <h2 class="h2 reveal">Frequently asked questions</h2>
+      <p class="lead reveal d1" style="margin-top:16px">More answers, about API keys, plugins and Full access, are on the <a href="download.html#faq" style="color:var(--ink);text-decoration:underline;text-underline-offset:3px">download page</a>. Something else on your mind? <a href="contact.html" style="color:var(--ink);text-decoration:underline;text-underline-offset:3px">Ask us</a>.</p>
+      <div class="mascot reveal d2" data-mascot="pixel" data-pose="think" style="width:130px;margin-top:36px" aria-hidden="true"></div>
+    </div>
+    <div class="faq-list reveal d1">
+      <details><summary>Will it send anything without asking me?</summary><div class="answer">Not unless you tell it to. By default every email, reply and post Canto drafts waits under Approvals, where you can edit, approve or decline it. In Business Builder › Settings you can let Canto send some kinds on its own, like follow-ups; it then tells you what it sent. Spending money, payments, creating accounts in your name and deleting your website or business always wait for you, whatever the settings say. In the CantoWork chat, sending a message or email always asks first.</div></details>
+      <details><summary>Does it make up numbers?</summary><div class="answer">It's built not to. Revenue and results only come from what you record or what really happened, and reports say a figure is unknown instead of estimating it. Like any AI it can still get things wrong, so check important figures against your own records.</div></details>
+      <details><summary>Where does my data go?</summary><div class="answer">Your memory, chats, files, settings and API keys stay on your computer. When CantoWork thinks, your request is sent to the AI provider you chose, under that provider's terms. Apps you connect through Plugins are reached through Composio, which holds their sign-in tokens. An automation you choose to run in the cloud is stored with us so it can run while your PC is off. See our <a href="privacy.html" style="text-decoration:underline">privacy page</a>.</div></details>
+      <details><summary>How much does it cost?</summary><div class="answer">CantoWork is free and open source. It runs on your own AI key, so you pay the AI company directly for what you use, and several of them (OpenRouter, Google Gemini, Groq) have free tiers that are enough to get started. There's no paywall and no subscription.</div></details>
+      <details><summary>Is CantoWork open source?</summary><div class="answer">Yes. All the code is on <a href="https://github.com/Savitech2011/cantowork" target="_blank" rel="noopener" data-gh-link>GitHub</a> under the AGPL-3.0 license. You can read it, run it from source, change it and contribute. Bug reports and ideas are welcome there too.</div></details>
+      <details><summary>Do I need an account?</summary><div class="answer">No. Download it and start. A free account is optional: it helps us see who's using CantoWork so we know what to build next, and it lets you share skills in the gallery and run automations in the cloud.</div></details>
+      <details><summary>Is CantoWork finished?</summary><div class="answer">No. CantoWork is young and changes often. It works, but expect rough edges. Every release is listed in the <a href="changelog.html">changelog</a>, and you can follow or join the work on GitHub.</div></details>
+      <details><summary>What platforms does CantoWork run on?</summary><div class="answer">Windows 10 (version 1809 or later) and Windows 11, 64-bit, and Macs with Apple silicon (M1 or newer) on macOS 12 or later. A Linux version is on the roadmap.</div></details>
+      <details><summary>Do I need an account?</summary><div class="answer">No. You can download CantoWork and choose <b>Use a local account</b> on the sign-in screen; that account lives only on your computer. A free online account (sign up with GitHub — Google, Microsoft and email are coming soon) adds signing in on more than one computer and automations that run in the cloud while your PC is off. Your online account holds your name, email and a few optional welcome answers; nothing you do in CantoWork is stored with it.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FINAL CTA ═══ -->
+<section class="final">
+  <canvas class="matrix" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="crew-line reveal" aria-hidden="true">
+      <div class="mascot" data-mascot="pixel" data-pose="wave"></div>
+      <div class="mascot" data-mascot="echo" data-pose="idle" style="width:118px"></div>
+      <div class="mascot" data-mascot="tempo" data-pose="idle"></div>
+    </div>
+    <h2 class="h2 reveal d1">Your first employee can start <span class="serif">today</span>.</h2>
+    <p class="lead reveal d2" style="margin:18px auto 34px;max-width:540px">Download CantoWork, tell it about your business and watch its first shift. Nothing goes out until you say so.</p>
+    <div class="reveal d3">
+      <div class="cta-row" style="justify-content:center">
+        <a class="btn btn-primary btn-lg" data-download data-try href="download.html"><span data-download-icon></span><span data-download-label>Try CantoWork free</span></a>
+      </div>
+      <span class="btn-meta" data-download-meta="platforms">Free and open source · Windows and macOS</span>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="28" height="28">CantoWork</a>
+        <p style="margin-top:14px;max-width:300px">Your first employee, on your own computer. Built for people who'd rather be doing something else.</p>
+      </div>
+      <div><h4>Product</h4><ul><li><a href="#canto">Meet Canto</a></li><li><a href="#departments">Departments</a></li><li><a href="features.html">Features</a></li><li><a href="changelog.html">Changelog</a></li><li><a href="#plugins">Plugins</a></li><li><a href="download.html">Download</a></li></ul></div>
+      <div><h4>Support</h4><ul><li><a href="#faq">FAQ</a></li><li><a href="download.html#requirements">System requirements</a></li><li><a href="contact.html">Report an issue</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="privacy.html">Privacy</a></li><li><a href="privacy.html#terms">Terms</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© <span data-year>2026</span> CantoWork, by Savinu Dissanayake. Open source under the <a href="https://github.com/Savitech2011/cantowork/blob/main/LICENSE" target="_blank" rel="noopener" data-gh-link>AGPL-3.0</a>. Made in Sri Lanka · <a href="privacy.html#who">Who we are</a> · <a href="privacy.html#terms">Terms</a> · <a href="contact.html">Contact</a></span><span class="mono" data-app-version>open source</span></div>
+  </div>
+</footer>
+
+</body>
+</html>

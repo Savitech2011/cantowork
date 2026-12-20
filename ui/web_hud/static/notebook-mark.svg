@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Canto Notebook</title>
+  <rect width="64" height="64" rx="16" fill="#14161B"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="1.5"/>
+  <!-- open notebook: two pages meeting at the spine -->
+  <path d="M15 20.5c0-1.4 1.1-2.5 2.5-2.5H25c3.9 0 7 3.1 7 7v22.5c0-2.5-2-4.5-4.5-4.5H17.5c-1.4 0-2.5-1.1-2.5-2.5V20.5Z" fill="#FFFFFF"/>
+  <path d="M49 20.5c0-1.4-1.1-2.5-2.5-2.5H39c-3.9 0-7 3.1-7 7v22.5c0-2.5 2-4.5 4.5-4.5h10c1.4 0 2.5-1.1 2.5-2.5V20.5Z" fill="#FFFFFF" fill-opacity="0.82"/>
+  <!-- lines on the left page -->
+  <path d="M19.5 25h7M19.5 30h7M19.5 35h4.5" stroke="#14161B" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- bookmark ribbon -->
+  <path d="M39.5 14h6v15.5l-3-2.4-3 2.4V14Z" fill="#2DD4BF"/>
+</svg>

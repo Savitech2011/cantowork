@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CantoWork Whiteboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<link rel="stylesheet" href="whiteboard.css">
+</head>
+<body>
+<header class="pywebview-drag-region">
+  <div class="dot"></div>
+  <div class="ttl"><b id="title">Whiteboard</b><span id="subtitle"></span></div>
+  <div class="spacer"></div>
+  <button class="hb" id="b-replay" title="Play again"></button>
+  <button class="hb" id="b-copy" title="Copy picture"></button>
+  <button class="hb txt" id="b-save">Save to chat</button>
+  <button class="hb" id="b-min" title="Minimise"></button>
+  <button class="hb" id="b-close" title="Close"></button>
+</header>
+<main id="stage">
+  <svg id="board" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet"></svg>
+  <div id="three"></div>
+  <div id="labels"></div>
+  <div id="caption"><span></span></div>
+  <div id="toast"></div>
+</main>
+<script type="module" src="whiteboard.js"></script>
+</body>
+</html>

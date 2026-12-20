@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact — CantoWork</title>
+<meta name="description" content="Report a problem with CantoWork or ask us a question.">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css?v=1">
+<link rel="stylesheet" href="assets/site.css?v=1.2.9">
+<script src="assets/mascots.js?v=1.0.2" defer></script>
+<script src="assets/pixel-crew.js?v=1" defer></script><!-- pixel-preview -->
+<link rel="stylesheet" href="assets/crew-fx.css?v=2"><script src="assets/crew-fx.js?v=2" defer></script><!-- crew-fx -->
+<script src="assets/site.js?v=1.2.0" defer></script>
+<style>
+  .contact { display: grid; grid-template-columns: 1fr 1.1fr; gap: 64px; padding: 72px 0 120px; align-items: start; }
+  .contact h1 { margin: 14px 0 12px; }
+  .contact .lead { color: var(--ink-2); font-size: 17px; line-height: 1.6; max-width: 460px; }
+  .tips { margin-top: 28px; display: grid; gap: 12px; }
+  .tips div { padding: 16px 18px; border-radius: var(--r); background: var(--card); box-shadow: var(--shadow-hair); font-size: 15px; color: var(--muted); line-height: 1.55; }
+  .tips b { display: block; color: var(--ink); font-weight: 500; margin-bottom: 3px; }
+  .tips a { text-decoration: underline; text-underline-offset: 3px; color: var(--ink); }
+  form.card { padding: 28px; border-radius: 22px; background: var(--card); box-shadow: var(--shadow-hair), 0 20px 50px rgba(20, 18, 30, .06); display: grid; gap: 16px; }
+  .field { display: grid; gap: 6px; }
+  .field label { font-size: 14px; font-weight: 500; color: var(--ink); }
+  .field small { color: var(--faint); font-size: 12.5px; }
+  .field input, .field select, .field textarea { font: inherit; font-size: 15.5px; color: var(--ink); background: rgba(127, 127, 127, .07); border: 1px solid rgba(127, 127, 127, .25); border-radius: 12px; padding: 11px 13px; width: 100%; box-sizing: border-box; }
+  .field select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 18px) 52%, calc(100% - 13px) 52%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 36px; }
+  .field select option { color: #16161b; background: #fff; }
+  .field textarea { min-height: 150px; resize: vertical; line-height: 1.5; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid rgba(107, 92, 255, .35); outline-offset: 1px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .msg { font-size: 14.5px; padding: 12px 14px; border-radius: 12px; display: none; }
+  .msg.ok { display: block; background: rgba(52, 211, 153, .14); color: #0f7a52; }
+  .msg.err { display: block; background: rgba(229, 72, 77, .1); color: #b4262b; }
+  form .btn { justify-self: start; }
+  @media (max-width: 900px) { .contact { grid-template-columns: 1fr; gap: 32px; padding-top: 48px; } .row2 { grid-template-columns: 1fr; } }
+</style>
+<link rel="stylesheet" href="assets/glass.css?v=1.0.2">
+<link rel="stylesheet" href="assets/megamenu.css?v=1.0.1">
+<link rel="stylesheet" href="assets/iso.css?v=1.0.0">
+<link rel="stylesheet" href="assets/theme.css?v=1.0.1">
+<script src="assets/iso.js?v=1.0.0" defer></script>
+<script src="assets/megamenu.js?v=1.0.11" defer></script>
+<script src="assets/theme.js?v=1.0.0"></script>
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="28" height="28">CantoWork</a>
+    <div class="nav-links">
+      <a href="index.html#how">Features</a>
+      <a href="features.html#crew">Companions</a>
+      <a href="index.html#departments">Departments</a>
+      <a href="index.html#faq">FAQ</a>
+      <a class="nav-mobile-only" href="signin.html" data-auth-link>Sign in</a>
+    </div>
+    <div class="nav-cta">
+      <a class="nav-signin" href="signin.html" data-auth-link>Sign in</a>
+      <a class="btn btn-primary btn-sm" data-download data-try href="download.html"><span data-download-icon></span><span data-download-label>Try free</span></a>
+    </div>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+  </div>
+</nav>
+
+<main class="wrap contact">
+  <section>
+    <span class="eyebrow">Contact</span>
+    <h1>Tell us what's on your mind</h1>
+    <p class="lead">Found something broken, have a question, or want CantoWork for your team? Send us a message and we'll reply by email.</p>
+    <div class="tips">
+      <div><b>Reporting a problem?</b>Say what you were doing and what happened. In the app, ☰ menu › Help › Troubleshoot can save a support bundle (logs without your keys or passwords) you can mention here.</div>
+      <div><b>Quick answers</b>Pricing, platforms and API keys are covered in the <a href="index.html#faq">FAQ</a>. How your data is handled is on the <a href="privacy.html">privacy page</a>.</div>
+    </div>
+  </section>
+
+  <form class="card" id="contact-form" novalidate>
+    <div class="row2">
+      <div class="field"><label for="c-name">Your name <small>(optional)</small></label><input id="c-name" maxlength="80" autocomplete="name"></div>
+      <div class="field"><label for="c-email">Email</label><input id="c-email" type="email" maxlength="254" autocomplete="email" required><small>So we can reply. Never shared.</small></div>
+    </div>
+    <div class="field"><label for="c-topic">What's it about?</label>
+      <select id="c-topic">
+        <option value="bug">Something isn't working</option>
+        <option value="question" selected>A question</option>
+        <option value="business">CantoWork for my business or team</option>
+        <option value="privacy">Privacy or my data</option>
+        <option value="other">Something else</option>
+      </select></div>
+    <div class="field"><label for="c-msg">Message</label><textarea id="c-msg" maxlength="4000" required placeholder="What happened, or what would you like to know?"></textarea></div>
+    <div class="hp" aria-hidden="true"><label for="c-web">Leave this empty</label><input id="c-web" tabindex="-1" autocomplete="off"></div>
+    <div class="msg" id="c-status" role="status"></div>
+    <button class="btn btn-primary" type="submit" id="c-send">Send message</button>
+  </form>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-bottom" style="margin-top:0;border-top:0;padding-top:0"><span>© <span data-year>2026</span> CantoWork, by Savinu Dissanayake. Open source under the <a href="https://github.com/Savitech2011/cantowork/blob/main/LICENSE" target="_blank" rel="noopener" data-gh-link>AGPL-3.0</a>. Made in Sri Lanka · <a href="privacy.html#who">Who we are</a> · <a href="privacy.html#terms">Terms</a> · <a href="contact.html">Contact</a></span><a href="index.html">Back to home</a></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var SUPABASE_URL = "https://fcuouwgtblhgmrxngbha.supabase.co";
+  var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZjdW91d2d0YmxoZ21yeG5nYmhhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1OTU1OTQsImV4cCI6MjEwODE3MTU5NH0.eRxn3RZYVM9kXpbbLcHRBH89BtdnUnR5rWjWU3s39H4";
+  var $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(location.search);
+  if (q.get("topic") && $("c-topic").querySelector('option[value="' + q.get("topic").replace(/[^a-z]/g, "") + '"]')) $("c-topic").value = q.get("topic");
+  if (q.get("v")) $("c-topic").dataset.version = q.get("v").slice(0, 40);
+  function status(text, ok) { var s = $("c-status"); s.textContent = text; s.className = "msg " + (ok ? "ok" : "err"); }
+  $("contact-form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if ($("c-web").value) { status("Thanks, your message was sent.", true); return; }   // bots fill the hidden field
+    var email = $("c-email").value.trim(), msg = $("c-msg").value.trim();
+    if (!/^[^\s@]{1,64}@[^\s@]{1,190}\.[A-Za-z]{2,24}$/.test(email)) { status("Please enter an email address we can reply to.", false); $("c-email").focus(); return; }
+    if (msg.length < 5) { status("Please write a little more so we can help.", false); $("c-msg").focus(); return; }
+    var btn = $("c-send"); btn.disabled = true; btn.textContent = "Sending…";
+    try {
+      var r = await fetch(SUPABASE_URL + "/rest/v1/support_messages", {
+        method: "POST",
+        headers: { apikey: ANON, Authorization: "Bearer " + ANON, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify({ topic: $("c-topic").value, email: email, name: $("c-name").value.trim().slice(0, 80), message: msg.slice(0, 4000),
+          page: (document.referrer || "").slice(0, 200), app_version: $("c-topic").dataset.version || "", user_agent: navigator.userAgent.slice(0, 300) }),
+      });
+      if (!r.ok) throw new Error(r.status);
+      $("contact-form").reset();
+      status("Thanks, your message was sent. We'll reply to " + email + ".", true);
+    } catch (err) {
+      status("Your message couldn't be sent just now. Please try again in a few minutes.", false);
+    }
+    btn.disabled = false; btn.textContent = "Send message";
+  });
+})();
+</script>
+</body>
+</html>

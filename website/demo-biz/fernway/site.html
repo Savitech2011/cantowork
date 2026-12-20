@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fernway — office plant care in Austin</title>
+<link rel="stylesheet" href="/assets/fonts/fonts.css?v=1">
+<style>
+*{box-sizing:border-box}
+:root{--g:#1d4d35;--g2:#2c6b4a;--sage:#cfe3d2;--cream:#f5f1e8;--paper:#fbf9f4;--ink:#17241c;--muted:#5b6a60;--line:rgba(23,36,28,.1)}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.w{max-width:1120px;margin:0 auto;padding:0 28px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.logo{display:flex;align-items:center;gap:10px;font-family:Fraunces,Georgia,serif;font-size:23px;letter-spacing:-.01em}
+.logo svg{width:28px;height:28px}
+.links{display:flex;gap:28px;font-size:14.5px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;font-size:14.5px;font-weight:500;background:var(--g);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;padding:36px 0 72px}
+.kick{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--g2);background:var(--sage);padding:6px 12px;border-radius:999px}
+.kick i{width:6px;height:6px;border-radius:50%;background:var(--g2)}
+h1{font-family:Fraunces,Georgia,serif;font-weight:400;font-size:clamp(32px,5.2vw,62px);line-height:1.02;letter-spacing:-.025em;margin:18px 0 20px}
+h1 em{font-style:italic;color:var(--g2)}
+.lead{font-size:18px;line-height:1.6;color:var(--muted);margin:0 0 28px;max-width:470px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.meta{display:flex;gap:22px;margin-top:30px;font-size:13.5px;color:var(--muted)}
+.meta b{display:block;font-size:15px;color:var(--ink);font-weight:600}
+.photo{position:relative;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,#dfe9dc,#a9c7ad 55%,#5f8f6d);aspect-ratio:4/5}
+.photo img{display:block;width:100%;height:100%;object-fit:cover}
+.badge{position:absolute;left:18px;bottom:18px;right:18px;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:rgba(251,249,244,.92);backdrop-filter:blur(8px);font-size:13.5px;color:var(--muted)}
+.badge b{display:block;color:var(--ink);font-size:14.5px}
+.badge span.ic{flex:none;width:36px;height:36px;border-radius:50%;background:var(--sage);display:grid;place-items:center;color:var(--g)}
+section{padding:80px 0}
+.alt{background:var(--cream)}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:38px}
+h2{font-family:Fraunces,Georgia,serif;font-weight:400;font-size:clamp(30px,3.6vw,42px);line-height:1.08;letter-spacing:-.02em;margin:0}
+.sh p{margin:0;max-width:380px;color:var(--muted);line-height:1.6}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.step{padding:28px;border-radius:22px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
+.step .n{font-family:Fraunces,Georgia,serif;font-size:15px;color:var(--g2)}
+.step b{display:block;font-size:18px;margin:14px 0 8px;letter-spacing:-.01em}
+.step p{margin:0;color:var(--muted);line-height:1.6;font-size:15px}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.gal figure{margin:0}
+.gal .ph{border-radius:20px;overflow:hidden;aspect-ratio:1;background:linear-gradient(160deg,#e7efe3,#b7d1b9)}
+.gal .ph img{display:block;width:100%;height:100%;object-fit:cover}
+.gal figcaption{margin-top:12px;font-size:15px;font-weight:500}
+.gal figcaption span{display:block;font-weight:400;color:var(--muted);font-size:13.5px;margin-top:2px}
+.price{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{padding:32px;border-radius:24px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
+.card.dark{background:var(--g);color:#eaf2ea;box-shadow:none}
+.card .amt{font-family:Fraunces,Georgia,serif;font-size:46px;letter-spacing:-.02em;margin:10px 0 4px}
+.card .amt small{font-family:Inter,sans-serif;font-size:15px;opacity:.7}
+.card ul{list-style:none;padding:0;margin:20px 0 26px;display:grid;gap:10px;font-size:15px}
+.card li{display:flex;gap:10px}
+.card li::before{content:"";flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;background:var(--sage) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M5 9.3l2.6 2.5L13 6.5' fill='none' stroke='%231d4d35' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>") center/18px no-repeat}
+.card.dark .btn{background:#fff;color:var(--g)}
+.card.dark .muted{color:#b9cfbd}
+.muted{color:var(--muted);font-size:14.5px;line-height:1.6;margin:0}
+.cta{border-radius:28px;background:var(--g);color:#fff;padding:56px;display:flex;justify-content:space-between;align-items:center;gap:30px}
+.cta h2{color:#fff;max-width:520px}
+.cta .btn{background:#fff;color:var(--g)}
+footer{padding:40px 0 50px;display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:13.5px}
+@media (max-width:620px){.hero{grid-template-columns:1fr}.photo{aspect-ratio:4/3}}
+@media (max-width:760px){
+  .w{padding:0 22px}.links{display:none}
+  .hero{gap:30px;padding:18px 0 56px}.lead{font-size:16px}.meta{gap:16px}
+  section{padding:56px 0}
+  .sh{display:block}.sh p{margin-top:12px}
+  .steps,.gal,.price{grid-template-columns:1fr}
+  .gal{grid-template-columns:1fr 1fr}.gal figure:last-child{display:none}
+  .cta{display:block;padding:36px 28px}.cta .btn{margin-top:22px}
+  footer{display:block}footer span{display:block;margin-top:6px}
+}
+</style></head><body>
+<div class="w">
+  <nav>
+    <a class="logo" href="#"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#1d4d35"/><path d="M14 21.5c0-6 1-9.6 5.4-12.8-4.6.9-7 3.9-6.6 8.6-2-3.6-5-4.8-8.6-4.6 4.4 1.6 7 4.2 9.8 8.8z" fill="#cfe3d2"/></svg>Fernway</a>
+    <div class="links"><a href="#how">How it works</a><a href="#plants">Plants</a><a href="#pricing">Pricing</a></div>
+    <a class="btn" href="#book">Book a free audit</a>
+  </nav>
+  <header class="hero">
+    <div>
+      <span class="kick"><i></i>Office plant care in Austin</span>
+      <h1>Healthy office plants, <em>zero effort.</em></h1>
+      <p class="lead">We bring, place and care for the plants in your office: watering, pruning and swapping anything that struggles. One monthly price, no dead plants.</p>
+      <div class="row"><a class="btn" href="#book">Get a free plant audit</a><a class="btn ghost" href="#pricing">See pricing</a></div>
+      <div class="meta"><div><b>From $149</b>a month</div><div><b>Every 2 weeks</b>care visits</div><div><b>Free</b>replacements</div></div>
+    </div>
+    <div class="photo"><img src="fernway/hero.jpg" alt="A bright office with plants between the desks" onerror="this.remove()">
+      <div class="badge"><span class="ic"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 3v12M3 9h12"/></svg></span><div><b>Free first audit</b>We check light and space, then suggest plants that will thrive.</div></div>
+    </div>
+  </header>
+</div>
+<section class="alt" id="how"><div class="w">
+  <div class="sh"><h2>How it works</h2><p>Three steps from bare desks to a greener office. You never water a thing.</p></div>
+  <div class="steps">
+    <div class="step"><span class="n">01</span><b>Free audit</b><p>We visit, check light and space, and suggest plants that will thrive where your team works.</p></div>
+    <div class="step"><span class="n">02</span><b>We install</b><p>Plants, planters and placement handled in one visit, usually within a week.</p></div>
+    <div class="step"><span class="n">03</span><b>We care</b><p>Fortnightly visits to water, prune and clean. Anything unhappy gets replaced free.</p></div>
+  </div>
+</div></section>
+<section id="plants"><div class="w">
+  <div class="sh"><h2>Plants that like offices</h2><p>Hardy, low-light favourites in calm, neutral planters that suit any workspace.</p></div>
+  <div class="gal">
+    <figure><div class="ph"><img src="fernway/plant-1.jpg" alt="" onerror="this.remove()"></div><figcaption>Snake plant<span>Low light, low fuss</span></figcaption></figure>
+    <figure><div class="ph"><img src="fernway/plant-2.jpg" alt="" onerror="this.remove()"></div><figcaption>Fiddle-leaf fig<span>A statement for bright corners</span></figcaption></figure>
+    <figure><div class="ph"><img src="fernway/plant-3.jpg" alt="" onerror="this.remove()"></div><figcaption>Golden pothos<span>Trails over shelves and desks</span></figcaption></figure>
+  </div>
+</div></section>
+<section class="alt" id="pricing"><div class="w">
+  <div class="sh"><h2>Simple monthly pricing</h2><p>No contracts to decode. Installation is free on a 6-month plan.</p></div>
+  <div class="price">
+    <div class="card"><b>Small office</b><div class="amt">$149<small> /month</small></div><p class="muted">Up to 12 plants</p>
+      <ul><li>Plants, planters and installation</li><li>Care visits every 2 weeks</li><li>Free replacement for any plant that struggles</li></ul>
+      <a class="btn ghost" href="#book">Book a free audit</a></div>
+    <div class="card dark"><b>Growing team</b><div class="amt">$289<small> /month</small></div><p class="muted">Around 25 plants</p>
+      <ul><li>Everything in Small office</li><li>A plant plan for every floor</li><li>Seasonal swaps for meeting rooms</li></ul>
+      <a class="btn" href="#book">Book a free audit</a></div>
+  </div>
+</div></section>
+<section id="book"><div class="w">
+  <div class="cta"><h2>See what your office could look like.</h2><a class="btn" href="#">Book a free plant audit</a></div>
+  <footer><span>© Fernway · Austin, Texas</span><span>hello@fernway.example</span></footer>
+</div></section>
+</body></html>

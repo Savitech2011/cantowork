@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CantoWork — Plugins</title>
+<link rel="stylesheet" href="canto-ui.css?v=2">
+<style>
+  /* ═══ Plugins — app library (Composio) ═══ */
+  body.sub { padding: 0; gap: 0; }
+  .pl-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+  .pl-wrap { width: min(1120px, 100%); margin: 0 auto; padding: 28px 28px 48px; }
+
+  .pl-hero { display: flex; align-items: flex-end; gap: 24px; margin-bottom: 22px; }
+  .pl-hero h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.035em; }
+  .pl-hero p { color: var(--muted); margin-top: 4px; max-width: 620px; font-size: 14.5px; line-height: 1.55; }
+  .pl-count { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 999px;
+    background: var(--card); box-shadow: var(--shadow-hair); font-size: 12.5px; color: var(--ink-2); white-space: nowrap; flex: none; }
+  .pl-count i { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
+  .pl-count.on i { background: var(--mint); box-shadow: 0 0 0 3px var(--mint-soft); }
+
+  /* toolbar: view switch · search · categories */
+  .pl-bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 12px 0; margin-bottom: 6px;
+    background: linear-gradient(var(--paper) 78%, transparent); }
+  .seg { display: inline-flex; padding: 3px; border-radius: 11px; background: var(--paper-3); flex: none; }
+  .seg button { height: 30px; padding: 0 13px; border: 0; border-radius: 8px; background: none; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .seg button.on { background: var(--card); color: var(--ink); box-shadow: var(--shadow-hair); }
+  .seg button b { font-weight: 500; margin-left: 4px; color: var(--faint); font-size: 12px; }
+  .pl-search { position: relative; flex: 1; max-width: 360px; margin-left: auto; }
+  .pl-search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--faint); pointer-events: none; }
+  .pl-search input { width: 100%; height: 36px; padding: 0 12px 0 34px; border: 0; outline: 0; border-radius: 10px; background: var(--card);
+    box-shadow: var(--shadow-hair); font-size: 13.5px; }
+  .pl-search input:focus { box-shadow: inset 0 0 0 1.5px var(--iris), 0 0 0 4px var(--iris-soft); }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 12px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 12.5px;
+    white-space: nowrap; box-shadow: inset 0 0 0 1px var(--line-2); flex: none; }
+  .chip:hover { color: var(--ink); background: var(--hover); }
+  .chip.on { background: var(--ink); color: var(--on-ink); box-shadow: none; }
+
+  .sec { display: flex; align-items: baseline; gap: 10px; margin: 18px 2px 12px; }
+  /* MCP servers tab */
+  .mcp-intro { font-size: 13.5px; line-height: 1.55; color: var(--muted); max-width: 760px; margin: 4px 2px 0; }
+  .mcp-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; background: var(--faint); }
+  .mcp-dot.ok { background: var(--mint); } .mcp-dot.bad { background: #e5484d; } .mcp-dot.off { background: transparent; box-shadow: inset 0 0 0 1.5px var(--faint); }
+  .mcp-acts { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .mcp-acts .hud-btn { height: 28px; padding: 0 11px; font-size: 12.5px; }
+  .mcp-keyf, .mcp-searchf { display: flex; gap: 8px; margin-top: 10px; }
+  .mcp-keyf input, .mcp-searchf input { flex: 1; min-width: 0; height: 34px; padding: 0 12px; border: 0; outline: 0; border-radius: 10px; background: var(--paper-2); font-size: 13px; }
+  .mcp-keyf input:focus, .mcp-searchf input:focus, .mcp-add textarea:focus { box-shadow: inset 0 0 0 1.5px var(--iris); }
+  .mcp-add { display: flex; flex-direction: column; gap: 10px; max-width: 760px; }
+  .mcp-searchf { margin-top: 0; }
+  .mcp-add textarea { width: 100%; padding: 10px 12px; border: 0; outline: 0; border-radius: 12px; background: var(--card); box-shadow: var(--shadow-hair);
+    font: 12.5px ui-monospace, Consolas, monospace; color: var(--ink); resize: vertical; }
+  .mcp-hit { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow-hair); margin-bottom: 6px; }
+  .mcp-hit > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .mcp-hit b { font-size: 13.5px; } .mcp-hit small { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mcp-note { font-size: 13px; color: var(--muted); padding: 6px 2px; }
+  .sec b { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .sec span { font-size: 12.5px; color: var(--faint);  }
+
+  /* plugin cards */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .pc { position: relative; display: flex; gap: 14px; align-items: flex-start; padding: 16px; border-radius: 16px; background: var(--card);
+    box-shadow: var(--shadow-hair); transition: box-shadow 0.2s, transform 0.2s var(--ease); min-width: 0; }
+  .pc:hover { box-shadow: 0 0 0 1px var(--line-2), 0 12px 28px -18px rgba(22, 22, 27, 0.35); transform: translateY(-1px); }
+  .pc.on { box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35), var(--shadow-hair); }
+  .logo { width: 44px; height: 44px; border-radius: 12px; flex: none; display: grid; place-items: center; background: #fff;
+    box-shadow: inset 0 0 0 1px rgba(22, 22, 27, 0.08); overflow: hidden; }
+  .logo img { width: 28px; height: 28px; object-fit: contain; }
+  .logo.mono { background: var(--paper-2); color: var(--ink-2); font-weight: 600; font-size: 17px; }
+  .pc-body { flex: 1; min-width: 0; }
+  .pc-name { font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .pc-desc { margin-top: 3px; font-size: 13px; line-height: 1.5; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 39px; }
+  .pc-meta { margin-top: 8px; display: flex; gap: 8px; align-items: center; white-space: nowrap; overflow: hidden; min-width: 0; font-size: 11.5px; color: var(--faint); }
+  .pc-meta .mc { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .pc-meta .ma, .pc-meta .dot-sep { flex: none; }
+  .pc-meta .dot-sep { width: 3px; height: 3px; border-radius: 50%; background: var(--line-2); }
+  .pc-act { flex: none; align-self: center; }
+  .btn-connect { height: 32px; padding: 0 14px; border: 0; border-radius: 999px; font-size: 13px; font-weight: 500; background: var(--ink); color: var(--on-ink);
+    transition: transform 0.15s var(--ease), box-shadow 0.15s; white-space: nowrap; }
+  .btn-connect:hover { transform: translateY(-1px); box-shadow: 0 8px 18px -10px rgba(107, 92, 255, 0.8); background: var(--iris); color: #fff; }
+  .state { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 10px; border: 0; border-radius: 999px; font-size: 12.5px; font-weight: 500; white-space: nowrap; }
+  .state.ok { background: var(--mint-soft); color: #0b8a63; }
+  [data-theme="dark"] .state.ok { color: #34d399; }
+  .state.ok svg { width: 14px; height: 14px; }
+  .state.ok:hover { background: var(--hover); color: var(--ink-2); }
+  .state.wait { background: var(--amber-soft); color: #9a6200; }
+  [data-theme="dark"] .state.wait { color: #f5c46a; }
+  .spin { width: 13px; height: 13px; border-radius: 50%; border: 1.7px solid currentColor; border-right-color: transparent; animation: spin 0.8s linear infinite; flex: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .more-wrap { display: flex; justify-content: center; margin-top: 18px; }
+  .empty { padding: 56px 24px; text-align: center; color: var(--muted); }
+  .empty b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 4px; }
+
+  /* setup banner */
+  .setup { display: flex; gap: 18px; align-items: center; padding: 18px 20px; margin-bottom: 18px; border-radius: 18px; background: var(--card);
+    box-shadow: 0 0 0 1px var(--iris-line), var(--shadow-hair); }
+  .setup .si { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--iris-soft); color: var(--iris); flex: none; }
+  .setup .st { flex: 1; min-width: 0; }
+  .setup .st b { display: block; font-size: 14.5px; font-weight: 600; }
+  .setup .st span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+  .setup form { display: flex; gap: 8px; flex: none; width: min(420px, 46%); }
+  .setup input { flex: 1; min-width: 0; height: 36px; padding: 0 12px; border: 0; outline: 0; border-radius: 10px; background: var(--paper-2);
+    box-shadow: inset 0 0 0 1px var(--line-2); font-size: 12.5px; }
+  .setup input:focus { box-shadow: inset 0 0 0 1.5px var(--iris); }
+  .err-line { margin: 0 0 16px; padding: 10px 14px; border-radius: 12px; background: var(--danger-soft); color: var(--danger); font-size: 13px; }
+
+  /* connect dialog */
+  .scrim { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; background: rgba(15, 15, 20, 0.32);
+    backdrop-filter: blur(6px); animation: fade 0.15s; }
+  @keyframes fade { from { opacity: 0; } }
+  .dlg { position: relative; width: min(460px, 100%); max-height: calc(100vh - 48px); overflow-y: auto; background: var(--card); border-radius: 22px;
+    box-shadow: var(--shadow-float); padding: 28px 26px 22px; animation: pop 0.22s var(--ease); }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
+  .dlg .x { position: absolute; top: 14px; right: 14px; }
+  .pair { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 4px 0 18px; }
+  .pair .logo { width: 56px; height: 56px; border-radius: 16px; box-shadow: inset 0 0 0 1px rgba(22, 22, 27, 0.08), 0 8px 20px -12px rgba(22, 22, 27, 0.4); }
+  .pair .logo img { width: 34px; height: 34px; }
+  .pair .cw img { width: 32px; height: 32px; border-radius: 8px; }
+  .pair .bridge { display: flex; gap: 4px; }
+  .pair .bridge i { width: 5px; height: 5px; border-radius: 50%; background: var(--line-2); }
+  .pair.live .bridge i { background: var(--iris); animation: hop 1.2s infinite; }
+  .pair.live .bridge i:nth-child(2) { animation-delay: 0.15s; } .pair.live .bridge i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes hop { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
+  .pair .okmark { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--mint); color: #fff; animation: pop 0.3s var(--ease); }
+  .dlg h2 { text-align: center; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; }
+  .dlg .lead { text-align: center; color: var(--muted); font-size: 13.5px; margin: 6px 0 18px; line-height: 1.55; }
+  .perm { border-radius: 14px; background: var(--paper-2); padding: 4px 14px; margin-bottom: 10px; }
+  .perm h4 { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--muted);    padding: 10px 0 6px; }
+  .perm ul { list-style: none; padding: 0 0 8px; }
+  .perm li { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.45; }
+  .perm li svg { width: 15px; height: 15px; flex: none; margin-top: 2px; color: var(--iris); }
+  .perm .skel { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--paper-3), var(--card), var(--paper-3)); background-size: 200% 100%; animation: sh 1.2s linear infinite; margin: 9px 0; }
+  @keyframes sh { to { background-position: -200% 0; } }
+  details.scopes { margin: 2px 0 10px; font-size: 12.5px; color: var(--muted); }
+  details.scopes summary { cursor: pointer; padding: 4px 2px; }
+  details.scopes code { display: block; padding: 2px 0; font-size: 11.5px; color: var(--muted); word-break: break-all; }
+  .trust { display: flex; gap: 10px; align-items: flex-start; padding: 10px 2px 2px; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .trust svg { width: 15px; height: 15px; flex: none; margin-top: 2px; color: var(--mint); }
+  .dlg .actions { display: flex; gap: 8px; margin-top: 18px; }
+  .dlg .actions .hud-btn { flex: 1; height: 40px; justify-content: center; }
+  .wait-box { text-align: center; padding: 8px 0 4px; }
+  .wait-box .steps { display: grid; gap: 8px; text-align: left; margin: 4px 0 6px; padding: 14px 16px; border-radius: 14px; background: var(--paper-2); font-size: 13px; color: var(--ink-2); }
+  .wait-box .steps div { display: flex; gap: 10px; align-items: center; }
+  .wait-box .steps b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--card); box-shadow: var(--shadow-hair); font-size: 11px; font-weight: 600; flex: none; }
+  .wait-box .steps div.now b { background: var(--iris); color: #fff; box-shadow: none; }
+  .wait-box a { font-size: 12.5px; }
+  .try { margin-top: 4px; padding: 12px 14px; border-radius: 14px; background: var(--iris-soft); font-size: 13px; color: var(--ink-2); text-align: left; }
+  .try b { display: block; font-size: 12px;    color: var(--iris); margin-bottom: 4px; font-weight: 500; }
+  .fail { padding: 10px 12px; border-radius: 12px; background: var(--danger-soft); color: var(--danger); font-size: 13px; text-align: center; }
+
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(8px); z-index: 99; max-width: 78vw; padding: 11px 18px; border-radius: 14px;
+    background: var(--ink); color: var(--on-ink); font-size: 13.5px; box-shadow: var(--shadow-float); opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s var(--ease); }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+  .toast.bad { background: var(--danger); color: #fff; }
+  .menu { position: fixed; z-index: 60; min-width: 180px; padding: 5px; border-radius: 12px; background: var(--card); box-shadow: var(--shadow-float); animation: pop 0.15s var(--ease); }
+  .menu button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; font-size: 13px; text-align: left; color: var(--ink-2); }
+  .menu button:hover { background: var(--hover); color: var(--ink); }
+  .menu button.danger { color: var(--danger); }
+  .menu svg { width: 15px; height: 15px; }
+  @media (max-width: 720px) {
+    .pl-wrap { padding: 20px 16px 40px; }
+    .pl-hero { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .pl-count { margin-left: 0; }
+    .pl-bar { flex-wrap: wrap; }
+    .pl-search { max-width: none; flex-basis: 100%; order: 3; }
+    .setup { flex-direction: column; align-items: stretch; }
+    .setup form { width: auto; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+<script src="embed.js?v=5"></script>
+<link rel="stylesheet" href="canto-glass.css?v=4">
+</head>
+<body class="sub">
+<div class="pl-scroll" id="scroll">
+  <main class="pl-wrap">
+    <div class="pl-hero">
+      <div>
+        <h1>Plugins</h1>
+        <p>Connect the apps you use and CantoWork can work inside them — read your inbox, file issues, update docs, create designs. You choose what to connect, and you can disconnect any time.</p>
+      </div>
+      <span class="pl-count" id="count"><i></i><span>Loading…</span></span>
+    </div>
+
+    <div id="setup"></div>
+    <div id="err"></div>
+
+    <div class="pl-bar">
+      <div class="seg" id="views">
+        <button data-view="discover" class="on">Discover</button>
+        <button data-view="connected">Connected<b id="conn-n">0</b></button>
+        <button data-view="mcp">MCP servers<b id="mcp-n"></b></button>
+      </div>
+      <label class="pl-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search apps" autocomplete="off" aria-label="Search plugins">
+      </label>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div id="list"></div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const API = `${location.protocol}//${location.hostname}:${location.port || 5000}`;
+const WS = `ws://${location.hostname}:${location.port || 5000}/ws/plugins`;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const PAGE = 48;
+const SVG = {
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+  x: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  plug: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>',
+  unlink: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18.84 12.25 1.72-1.71a4.95 4.95 0 0 0-7.07-7.07l-1.72 1.71M5.17 11.75l-1.71 1.71a4.95 4.95 0 0 0 7.07 7.07l1.71-1.71M8 2v3M2 8h3M16 22v-3M22 16h-3"/></svg>',
+  ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+};
+const TRY = {
+  gmail: "Summarize my unread emails from today", googlecalendar: "What's on my calendar tomorrow?",
+  googledrive: "Find the latest budget spreadsheet in my Drive", googledocs: "Draft a project brief in a new Google Doc",
+  googlesheets: "Add this week's numbers to my tracking sheet", github: "List my open pull requests",
+  slack: "Catch me up on #general from today", notion: "Add a page to my notes with today's ideas",
+  linear: "Show issues assigned to me", jira: "What's in the current sprint?", figma: "List comments on my latest Figma file",
+  canva: "Find my most recent Canva designs", outlook: "Summarize unread Outlook mail", spotify: "Play my Discover Weekly",
+};
+
+const S = { data: null, view: "discover", cat: "All", q: "", shown: PAGE, dlg: null, cats: [] };
+
+/* ── data ── */
+async function api(path, opts = {}) {
+  const r = await fetch(API + path, { ...opts, headers: opts.body ? { "Content-Type": "application/json" } : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `Request failed (${r.status})`);
+  return j;
+}
+async function load(force) {
+  try {
+    S.data = await api(force ? "/api/plugins/refresh" : "/api/plugins", force ? { method: "POST" } : {});
+  } catch (e) {
+    if (!S.data) S.data = { ready: true, plugins: [], connected: {}, pending: {}, featured: [] };
+    S.data.error = /fetch|network/i.test(e.message) ? "The CantoWork core isn't reachable." : e.message;
+  }
+  buildCats();
+  render();
+}
+const isOn = (slug) => !!(S.data?.connected || {})[slug];
+const isWait = (slug) => !!(S.data?.pending || {})[slug];
+const ACRONYMS = { ai: "AI", crm: "CRM", seo: "SEO", hr: "HR", api: "API", apis: "APIs", it: "IT", sms: "SMS", erp: "ERP",
+  ats: "ATS", cms: "CMS", ci: "CI", cd: "CD", iot: "IoT", ui: "UI", ux: "UX", bi: "BI", pdf: "PDF", vpn: "VPN", llm: "LLM", saas: "SaaS" };
+function catLabel(c) {
+  const words = String(c || "").trim().split(/\s+/).map((w) => ACRONYMS[w.toLowerCase()] || w.toLowerCase());
+  if (words[0] && words[0] === words[0].toLowerCase()) words[0] = words[0][0].toUpperCase() + words[0].slice(1);
+  return words.join(" ");
+}
+function plugin(slug) { return (S.data?.plugins || []).find((p) => p.slug === slug) || { slug, name: slug, description: "", logo: "" }; }
+
+function buildCats() {
+  const counts = {};
+  for (const p of S.data.plugins || []) for (const c of p.categories || []) counts[c] = (counts[c] || 0) + 1;
+  S.cats = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([c]) => c);
+}
+
+/* ── rendering ── */
+function logoHTML(p, cls = "") {
+  const letter = esc((p.name || p.slug || "?").trim()[0].toUpperCase());
+  if (!p.logo) return `<span class="logo mono ${cls}">${letter}</span>`;
+  return `<span class="logo ${cls}"><img src="${esc(p.logo)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('mono');this.replaceWith(document.createTextNode('${letter}'))"></span>`;
+}
+function actionHTML(p) {
+  if (isOn(p.slug)) return `<button class="state ok" data-menu="${esc(p.slug)}" title="Manage">${SVG.check}Connected</button>`;
+  if (isWait(p.slug)) return `<button class="state wait" data-open="${esc(p.slug)}"><span class="spin"></span>Waiting…</button>`;
+  return `<button class="btn-connect" data-connect="${esc(p.slug)}">Connect</button>`;
+}
+function cardHTML(p) {
+  const meta = [];
+  if (p.categories?.length) meta.push(`<span class="mc">${esc(catLabel(p.categories[0]))}</span>`);
+  if (p.tools) meta.push(`<span class="ma">${p.tools} actions</span>`);
+  return `<article class="pc${isOn(p.slug) ? " on" : ""}" data-slug="${esc(p.slug)}">
+    ${logoHTML(p)}
+    <div class="pc-body">
+      <div class="pc-name">${esc(p.name)}</div>
+      <div class="pc-desc">${esc(p.description || "Connect to let CantoWork work in " + p.name + ".")}</div>
+      ${meta.length ? `<div class="pc-meta">${meta.join('<span class="dot-sep"></span>')}</div>` : ""}
+    </div>
+    <div class="pc-act">${actionHTML(p)}</div>
+  </article>`;
+}
+function filtered() {
+  let list = S.data.plugins || [];
+  if (S.view === "connected") list = list.filter((p) => isOn(p.slug) || isWait(p.slug));
+  if (S.cat !== "All") list = list.filter((p) => (p.categories || []).includes(S.cat));
+  const q = S.q.trim().toLowerCase();
+  if (q) {
+    list = list.filter((p) => (p.name + " " + p.slug + " " + p.description + " " + (p.categories || []).join(" ")).toLowerCase().includes(q));
+    list.sort((a, b) => (b.name.toLowerCase().startsWith(q) - a.name.toLowerCase().startsWith(q)));
+  }
+  return list;
+}
+function render() {
+  const d = S.data;
+  const n = Object.keys(d.connected || {}).length;
+  $("conn-n").textContent = n;
+  const cnt = $("count");
+  cnt.classList.toggle("on", n > 0);
+  cnt.querySelector("span").textContent = !d.ready ? "Setup needed" : n ? `${n} connected` : `${(d.plugins || []).length} apps available`;
+
+  $("setup").innerHTML = d.ready ? "" : `<div class="setup">
+    <span class="si">${SVG.plug}</span>
+    <div class="st"><b>Finish setting up the plugin library</b><span>Plugins run on Composio, which handles each app's sign-in. Add your project's API key once (free at <a href="https://platform.composio.dev" target="_blank" rel="noopener">platform.composio.dev</a>) — it's stored on this computer only.</span></div>
+    <form id="setup-form"><input id="key" type="password" placeholder="Composio API key" autocomplete="off" aria-label="Composio API key"><button class="hud-btn" type="submit">Save</button></form>
+  </div>`;
+  const f = $("setup-form");
+  if (f) f.onsubmit = saveKey;
+  $("err").innerHTML = d.error && d.ready ? `<div class="err-line">${esc(d.error)}</div>` : "";
+
+  $("chips").innerHTML = ["All", ...S.cats].map((c) => `<button class="chip${c === S.cat ? " on" : ""}" data-cat="${esc(c)}">${esc(c === "All" ? c : catLabel(c))}</button>`).join("");
+  document.querySelectorAll("#views button").forEach((b) => b.classList.toggle("on", b.dataset.view === S.view));
+  const mcpView = S.view === "mcp";
+  document.querySelector(".pl-search").style.visibility = mcpView ? "hidden" : "";
+  $("chips").style.display = mcpView ? "none" : "";
+  if (mcpView) { renderMcp(); return; }
+
+  const list = filtered();
+  let html = "";
+  if (!list.length && d.error && !(d.plugins || []).length) {
+    html = `<div class="empty"><b>Can't load plugins right now</b>${esc(d.error)} <br><button class="hud-btn secondary" style="margin-top:14px" onclick="load(true)">Try again</button></div>`;
+  } else if (!list.length) {
+    html = S.view === "connected" && !S.q && S.cat === "All"
+      ? `<div class="empty"><b>No apps connected yet</b>Pick one from Discover — it takes a few seconds.</div>`
+      : `<div class="empty"><b>No apps match “${esc(S.q || S.cat)}”</b>Try a different name or category.</div>`;
+  } else if (S.view === "discover" && !S.q && S.cat === "All") {
+    const feat = new Set(d.featured || []);
+    const popular = list.filter((p) => feat.has(p.slug));
+    const rest = list.filter((p) => !feat.has(p.slug));
+    html += `<div class="sec"><b>Popular</b><span>${popular.length}</span></div><div class="grid">${popular.map(cardHTML).join("")}</div>`;
+    if (rest.length) {
+      html += `<div class="sec"><b>All apps</b><span>${rest.length}</span></div><div class="grid">${rest.slice(0, S.shown).map(cardHTML).join("")}</div>`;
+      if (rest.length > S.shown) html += `<div class="more-wrap"><button class="hud-btn secondary" id="more">Show more apps</button></div>`;
+    }
+  } else {
+    const title = S.view === "connected" ? "Connected" : S.q ? "Results" : catLabel(S.cat);
+    html += `<div class="sec"><b>${esc(title)}</b><span>${list.length}</span></div><div class="grid">${list.slice(0, S.shown).map(cardHTML).join("")}</div>`;
+    if (list.length > S.shown) html += `<div class="more-wrap"><button class="hud-btn secondary" id="more">Show more</button></div>`;
+  }
+  $("list").innerHTML = html;
+  const more = $("more");
+  if (more) more.onclick = () => { S.shown += PAGE * 2; render(); };
+}
+/* ── MCP servers: extra tools for what Plugins can't reach (core/engine/mcp_hub.py) ── */
+async function renderMcp() {
+  const d = await api("/api/mcp/servers").catch((e) => ({ servers: [], error: e.message }));
+  if (S.view !== "mcp") return;
+  $("mcp-n").textContent = d.servers?.length || "";
+  const rows = (d.servers || []).map((s) => {
+    const dot = s.status === "ready" ? "ok" : s.status === "error" ? "bad" : s.status === "off" ? "off" : "";
+    const tools = s.tools.length ? `${s.tools.length} tools · ${s.tools.slice(0, 6).map((t) => esc(t.name)).join(", ")}${s.tools.length > 6 ? "…" : ""}` : esc(s.target);
+    return `<article class="pc mcp-card" data-mcp="${esc(s.name)}">
+      <div class="logo mono">${esc(s.name.slice(0, 1).toUpperCase())}</div>
+      <div class="pc-body"><div class="pc-name"><span class="mcp-dot ${dot}"></span>${esc(s.name)}</div>
+        <div class="pc-desc">${esc(s.description || (s.transport === "http" ? "Remote server" : "Runs on this computer"))}</div>
+        <div class="pc-meta"><span class="mc">${s.error ? esc(s.error) + " · " : ""}${tools}</span></div>
+        ${s.missing_keys?.length ? `<form class="mcp-keyf"><input type="password" autocomplete="off" placeholder="${esc(s.missing_keys[0])}" aria-label="API key"><button class="hud-btn" type="submit">Save key</button></form>` : ""}
+        <div class="mcp-acts"><button class="hud-btn secondary" data-act="test">${s.status === "ready" ? "Restart" : "Test"}</button><button class="hud-btn secondary" data-act="toggle">${s.status === "off" ? "Turn on" : "Turn off"}</button><button class="hud-btn secondary" data-act="rm">Remove</button></div>
+      </div></article>`;
+  }).join("");
+  $("list").innerHTML = `<div class="mcp-intro">MCP servers give CantoWork and CantoCode extra tools for what Plugins can't reach: databases and services on this computer, live library docs, private or company servers. For apps like Gmail or GitHub, use Plugins. You can also just ask CantoWork to “find and add an MCP server for …”.</div>
+    <div class="sec"><b>Your servers</b><span>${(d.servers || []).length}</span></div>
+    ${rows ? `<div class="grid">${rows}</div>` : `<div class="empty"><b>No MCP servers yet</b>${esc(d.error || "Search the registry below, or paste a server's setup snippet.")}</div>`}
+    <div class="sec"><b>Add a server</b></div>
+    <div class="mcp-add">
+      <form class="mcp-searchf"><input id="mcp-q" type="search" placeholder="Search the official MCP registry, e.g. postgres, docker, docs" autocomplete="off"><button class="hud-btn" type="submit">Search</button></form>
+      <div id="mcp-results"></div>
+      <textarea id="mcp-json" rows="5" spellcheck="false" placeholder="Or paste the mcpServers snippet from a server's README"></textarea>
+      <div><button class="hud-btn secondary" id="mcp-paste">Add pasted server</button></div>
+    </div>`;
+  const reload = async (fn) => { try { await fn(); } catch (e) { toast(e.message, true); } renderMcp(); };
+  document.querySelectorAll("[data-mcp]").forEach((card) => {
+    const name = card.dataset.mcp, enc = encodeURIComponent(name);
+    const srv = d.servers.find((x) => x.name === name);
+    card.querySelectorAll("[data-act]").forEach((b) => b.onclick = () => {
+      if (b.dataset.act === "test") { b.disabled = true; b.textContent = "Starting…"; }
+      reload(async () => {
+        if (b.dataset.act === "test") { const r = await api(`/api/mcp/servers/${enc}/test`, { method: "POST", body: "{}" }); if (!r.ok) throw new Error(r.error); toast(`${name}: ${r.tools.length} tools ready`); }
+        if (b.dataset.act === "toggle") await api(`/api/mcp/servers/${enc}/enabled`, { method: "POST", body: JSON.stringify({ on: srv.status === "off" }) });
+        if (b.dataset.act === "rm") await api(`/api/mcp/servers/${enc}`, { method: "DELETE" });
+      });
+    });
+    const kf = card.querySelector(".mcp-keyf");
+    if (kf) kf.onsubmit = (e) => { e.preventDefault(); const v = kf.querySelector("input").value.trim(); if (!v) return;
+      reload(async () => { await api("/api/mcp/keys", { method: "POST", body: JSON.stringify({ name: srv.missing_keys[0], value: v }) }); toast("Key saved securely"); }); };
+  });
+  const added = (x) => toast(x.missing_keys?.length ? `Added ${x.name} — add its key to use it` : `Added ${x.name}`);
+  document.querySelector(".mcp-searchf").onsubmit = async (e) => {
+    e.preventDefault();
+    const q = $("mcp-q").value.trim(); if (!q) return;
+    const box = $("mcp-results"); box.innerHTML = `<div class="mcp-note">Searching…</div>`;
+    const r = await api(`/api/mcp/search?q=${encodeURIComponent(q)}`).catch((er) => ({ results: [], error: er.message }));
+    box.innerHTML = (r.results || []).map((h, i) => `<div class="mcp-hit"><div><b>${esc(h.title)}</b><small>${esc(h.description)} · ${esc(h.kinds[0] || "")}</small></div><button class="hud-btn secondary" data-i="${i}">Add</button></div>`).join("")
+      || `<div class="mcp-note">${esc(r.error || "Nothing found — try another word.")}</div>`;
+    box.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => reload(async () => added(await api("/api/mcp/servers", { method: "POST", body: JSON.stringify({ registry_id: r.results[+b.dataset.i].id }) }))));
+  };
+  $("mcp-paste").onclick = () => reload(async () => {
+    const raw = $("mcp-json").value.trim(); if (!raw) throw new Error("Paste a snippet first.");
+    let cfg; try { cfg = JSON.parse(raw.startsWith("{") ? raw : `{${raw}}`); } catch { throw new Error("That isn't valid JSON."); }
+    added(await api("/api/mcp/servers", { method: "POST", body: JSON.stringify({ config: cfg }) }));
+  });
+}
+function refreshCard(slug) {
+  const el = document.querySelector(`.pc[data-slug="${CSS.escape(slug)}"]`);
+  if (el) el.outerHTML = cardHTML(plugin(slug));
+  const n = Object.keys(S.data.connected || {}).length;
+  $("conn-n").textContent = n;
+  $("count").classList.toggle("on", n > 0);
+  $("count").querySelector("span").textContent = n ? `${n} connected` : `${(S.data.plugins || []).length} apps available`;
+}
+
+/* ── setup ── */
+async function saveKey(e) {
+  e.preventDefault();
+  const key = $("key").value.trim();
+  if (!key) return;
+  const btn = e.submitter || $("setup-form").querySelector("button");
+  btn.disabled = true; btn.textContent = "Checking…";
+  try {
+    S.data = await api("/api/plugins/setup", { method: "POST", body: JSON.stringify({ api_key: key }) });
+    buildCats(); render();
+    toast("Plugin library is ready");
+  } catch (err) {
+    toast(err.message, true);
+    btn.disabled = false; btn.textContent = "Save";
+  }
+}
+
+/* ── connect dialog ── */
+function closeDlg() {
+  if (!S.dlg) return;
+  S.dlg.scrim.remove();
+  document.removeEventListener("keydown", S.dlg.onKey);
+  S.dlg = null;
+}
+function openDlg(slug) {
+  closeDlg();
+  const scrim = document.createElement("div");
+  scrim.className = "scrim";
+  scrim.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><button class="icon-btn x" aria-label="Close">${SVG.x}</button><div class="dlg-body"></div></div>`;
+  document.body.appendChild(scrim);
+  const onKey = (e) => { if (e.key === "Escape") closeDlg(); };
+  document.addEventListener("keydown", onKey);
+  scrim.addEventListener("mousedown", (e) => { if (e.target === scrim) closeDlg(); });
+  scrim.querySelector(".x").onclick = closeDlg;
+  S.dlg = { slug, scrim, body: scrim.querySelector(".dlg-body"), onKey, url: "" };
+  return S.dlg;
+}
+function pairHTML(p, mode) {
+  const mid = mode === "ok" ? `<span class="okmark">${SVG.check.replace("<svg", '<svg width="16" height="16"')}</span>` : `<span class="bridge"><i></i><i></i><i></i></span>`;
+  return `<div class="pair${mode === "live" ? " live" : ""}"><span class="logo cw"><img src="logo.svg" alt="CantoWork"></span>${mid}${logoHTML(p)}</div>`;
+}
+async function startConnect(slug) {
+  if (!S.data.ready) {
+    toast("Add the Composio API key above to start connecting apps.", true);
+    $("key")?.focus();
+    return;
+  }
+  const p = plugin(slug);
+  const d = openDlg(slug);
+  d.body.innerHTML = `${pairHTML(p)}
+    <h2>Connect ${esc(p.name)}</h2>
+    <p class="lead">CantoWork will be able to work in your ${esc(p.name)} account when you ask it to.</p>
+    <div class="perm"><h4>${SVG.eye.replace("<svg", '<svg width="13" height="13"')}It can see</h4><ul id="p-read"><li><div class="skel" style="width:80%"></div></li><li><div class="skel" style="width:60%"></div></li></ul></div>
+    <div class="perm"><h4>${SVG.bolt.replace("<svg", '<svg width="13" height="13"')}It can do</h4><ul id="p-do"><li><div class="skel" style="width:70%"></div></li><li><div class="skel" style="width:55%"></div></li></ul></div>
+    <div id="p-scopes"></div>
+    <div class="trust">${SVG.shield}<span>You'll sign in on ${esc(p.name)}'s own page in your browser — CantoWork never sees your password. It only acts when you ask, and you can disconnect any time.</span></div>
+    <div class="actions"><button class="hud-btn secondary" id="d-cancel">Cancel</button><button class="hud-btn" id="d-go">Continue in browser</button></div>`;
+  $("d-cancel").onclick = closeDlg;
+  $("d-go").onclick = () => goConnect(slug);
+  try {
+    const perm = await api(`/api/plugins/${encodeURIComponent(slug)}/permissions`);
+    if (!S.dlg || S.dlg.slug !== slug || !$("p-read")) return;
+    const li = (arr, fallback) => (arr.length ? arr : [fallback]).map((t) => `<li>${SVG.check}<span>${esc(t)}</span></li>`).join("");
+    $("p-read").innerHTML = li(perm.can_read, `Information in your ${p.name} account needed for your requests`);
+    $("p-do").innerHTML = li(perm.can_do, `Take actions in ${p.name} that you ask for`);
+    if (perm.scopes?.length) $("p-scopes").innerHTML = `<details class="scopes"><summary>Access ${esc(p.name)} will ask you to allow (${perm.scopes.length})</summary>${perm.scopes.map((s) => `<code>${esc(s)}</code>`).join("")}</details>`;
+  } catch {
+    if ($("p-read")) {
+      $("p-read").innerHTML = `<li>${SVG.check}<span>Information in your ${esc(p.name)} account needed for your requests</span></li>`;
+      $("p-do").innerHTML = `<li>${SVG.check}<span>Actions in ${esc(p.name)} that you ask for</span></li>`;
+    }
+  }
+}
+async function goConnect(slug) {
+  const btn = $("d-go");
+  if (btn) { btn.disabled = true; btn.textContent = "Opening your browser…"; }
+  try {
+    const r = await api(`/api/plugins/${encodeURIComponent(slug)}/connect`, { method: "POST" });
+    if (r.status === "connected") { S.data.connected[slug] = { status: "ACTIVE" }; showSuccess(slug); return; }
+    S.data.pending = S.data.pending || {};
+    S.data.pending[slug] = { started: Date.now() / 1000 };
+    refreshCard(slug);
+    showWaiting(slug, r.url);
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = "Continue in browser"; }
+    showFail(slug, e.message);
+  }
+}
+function showWaiting(slug, url) {
+  const p = plugin(slug);
+  const d = S.dlg && S.dlg.slug === slug ? S.dlg : openDlg(slug);
+  if (url) d.url = url;
+  d.body.innerHTML = `${pairHTML(p, "live")}
+    <h2>Finish in your browser</h2>
+    <p class="lead">We opened ${esc(p.name)}'s sign-in page. Allow access there and CantoWork will pick it up automatically.</p>
+    <div class="wait-box">
+      <div class="steps">
+        <div class="now"><b>1</b>Sign in to ${esc(p.name)} if asked</div>
+        <div class="now"><b>2</b>Review and click Allow</div>
+        <div><b>3</b>Come back here — it connects by itself</div>
+      </div>
+      ${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener" id="reopen">Browser didn't open? Open the sign-in page</a>` : ""}
+    </div>
+    <div class="actions"><button class="hud-btn secondary" id="d-stop">Cancel</button></div>`;
+  $("d-stop").onclick = async () => {
+    closeDlg();
+    await api(`/api/plugins/${encodeURIComponent(slug)}/cancel`, { method: "POST" }).catch(() => {});
+  };
+}
+function showSuccess(slug) {
+  const p = plugin(slug);
+  const d = S.dlg && S.dlg.slug === slug ? S.dlg : openDlg(slug);
+  const tryText = TRY[slug] || `Use ${p.name} to …`;
+  d.body.innerHTML = `${pairHTML(p, "ok")}
+    <h2>${esc(p.name)} is connected</h2>
+    <p class="lead">CantoWork can now work in ${esc(p.name)} whenever you ask.</p>
+    <div class="try"><b>Try asking</b>“${esc(tryText)}”</div>
+    <div class="actions"><button class="hud-btn secondary" id="d-done">Done</button><button class="hud-btn" id="d-try">Try it in chat</button></div>`;
+  $("d-done").onclick = closeDlg;
+  $("d-try").onclick = () => {
+    closeDlg();
+    if (window.top !== window) window.top.postMessage({ type: "cw:prompt", text: TRY[slug] || "" }, "*");
+  };
+}
+function showFail(slug, msg) {
+  const p = plugin(slug);
+  const d = S.dlg && S.dlg.slug === slug ? S.dlg : openDlg(slug);
+  d.body.innerHTML = `${pairHTML(p)}
+    <h2>${esc(p.name)} wasn't connected</h2>
+    <p class="lead"></p>
+    <div class="fail">${esc(msg || "Access wasn't granted.")}</div>
+    <div class="actions"><button class="hud-btn secondary" id="d-close">Close</button><button class="hud-btn" id="d-retry">Try again</button></div>`;
+  $("d-close").onclick = closeDlg;
+  $("d-retry").onclick = () => startConnect(slug);
+}
+
+/* ── connected menu ── */
+let menuEl = null;
+function closeMenu() { menuEl?.remove(); menuEl = null; }
+function openMenu(anchor, slug) {
+  closeMenu();
+  const p = plugin(slug);
+  menuEl = document.createElement("div");
+  menuEl.className = "menu";
+  menuEl.innerHTML = `${p.app_url ? `<button data-a="open">${SVG.ext}Open ${esc(p.name)}</button>` : ""}<button class="danger" data-a="disc">${SVG.unlink}Disconnect</button>`;
+  document.body.appendChild(menuEl);
+  const r = anchor.getBoundingClientRect();
+  menuEl.style.top = Math.min(r.bottom + 6, innerHeight - menuEl.offsetHeight - 8) + "px";
+  menuEl.style.left = Math.max(8, r.right - menuEl.offsetWidth) + "px";
+  menuEl.onclick = async (e) => {
+    const a = e.target.closest("button")?.dataset.a;
+    closeMenu();
+    if (a === "open") window.open(p.app_url, "_blank");
+    if (a === "disc") {
+      try {
+        await api(`/api/plugins/${encodeURIComponent(slug)}/disconnect`, { method: "POST" });
+        delete S.data.connected[slug];
+        refreshCard(slug);
+        if (S.view === "connected") render();
+        toast(`${p.name} disconnected`);
+      } catch (err) { toast(err.message, true); }
+    }
+  };
+}
+document.addEventListener("mousedown", (e) => { if (menuEl && !menuEl.contains(e.target)) closeMenu(); });
+
+/* ── live events ── */
+function onEvent(ev) {
+  const slug = ev.slug;
+  if (!S.data || !slug) return;
+  S.data.pending = S.data.pending || {};
+  if (ev.event === "pending") S.data.pending[slug] = { started: Date.now() / 1000 };
+  if (ev.event === "connected") {
+    delete S.data.pending[slug];
+    S.data.connected[slug] = { status: "ACTIVE" };
+    if (S.dlg && S.dlg.slug === slug) showSuccess(slug);
+    else toast(`${ev.name || slug} connected`);
+  }
+  if (ev.event === "failed") {
+    delete S.data.pending[slug];
+    if (S.dlg && S.dlg.slug === slug) showFail(slug, ev.reason);
+    else toast(`${ev.name || slug}: ${ev.reason || "not connected"}`, true);
+  }
+  if (ev.event === "cancelled") delete S.data.pending[slug];
+  if (ev.event === "disconnected") delete S.data.connected[slug];
+  refreshCard(slug);
+}
+let sock = null, delay = 1500;
+function connectSocket() {
+  try { sock = new WebSocket(WS); } catch { return setTimeout(connectSocket, delay); }
+  sock.onopen = () => { delay = 1500; };
+  sock.onmessage = (m) => { try { const d = JSON.parse(m.data); if (d.type === "plugins") onEvent(d); } catch { /* ignore */ } };
+  sock.onclose = () => { setTimeout(() => { connectSocket(); load(); }, delay); delay = Math.min(delay * 1.6, 15000); };
+}
+
+/* ── misc ── */
+let toastT;
+function toast(msg, bad) {
+  const t = $("toast");
+  t.textContent = msg; t.className = "toast show" + (bad ? " bad" : "");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 3400);
+}
+document.addEventListener("click", (e) => {
+  const c = e.target.closest("[data-connect]"); if (c) return startConnect(c.dataset.connect);
+  const w = e.target.closest("[data-open]"); if (w) return showWaiting(w.dataset.open, "");
+  const m = e.target.closest("[data-menu]"); if (m) return openMenu(m, m.dataset.menu);
+  const ch = e.target.closest("[data-cat]"); if (ch) { S.cat = ch.dataset.cat; S.shown = PAGE; render(); return; }
+  const v = e.target.closest("[data-view]"); if (v) { S.view = v.dataset.view; S.shown = PAGE; render(); }
+});
+let qT;
+$("q").addEventListener("input", (e) => { clearTimeout(qT); qT = setTimeout(() => { S.q = e.target.value; S.shown = PAGE; render(); }, 120); });
+window.addEventListener("message", (e) => { if (e.data?.type === "cw:plugin-connect" && e.data.slug) startConnect(String(e.data.slug)); });
+
+load();
+connectSocket();
+</script>
+</body>
+</html>

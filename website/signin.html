@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · CantoWork</title>
+<meta name="description" content="Sign in to CantoWork or create your free account.">
+<meta name="theme-color" content="#fbfaf7">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css?v=1">
+<link rel="stylesheet" href="assets/site.css?v=1.2.9">
+<link rel="stylesheet" href="assets/signin.css?v=1.2.1">
+<script type="module" src="assets/signin.js?v=1.2.2"></script>
+<script src="assets/improve.js?v=1" defer></script>
+<link rel="stylesheet" href="assets/glass.css?v=1.0.2">
+<link rel="stylesheet" href="assets/theme.css?v=1.0.1">
+<script src="assets/theme.js?v=1.0.0"></script>
+<script src="assets/pixel-crew.js?v=1" defer></script><!-- pixel-preview -->
+<link rel="stylesheet" href="assets/crew-fx.css?v=2"><script src="assets/crew-fx.js?v=2" defer></script><!-- crew-fx -->
+</head>
+<body class="auth">
+
+<div class="auth-shell">
+  <!-- ═══ brand side ═══ -->
+  <aside class="brandside">
+    <a class="bs-brand" href="index.html"><img src="assets/logo.svg" alt="" width="30" height="30">CantoWork</a>
+    <div class="bs-copy">
+      <h2>Start working with CantoWork</h2>
+      <p class="bs-sub">Free and open source. An account is optional.</p>
+    </div>
+    <div class="bs-foot"><span>© 2026 CantoWork</span><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a></div>
+  </aside>
+
+  <!-- ═══ the form ═══ -->
+  <main class="panel">
+    <div class="panel-inner">
+      <div class="app-chip" id="app-chip" hidden><span class="dot"></span>Signing in to the CantoWork app</div>
+
+      <!-- 1 · start -->
+      <section class="view on" id="v-start">
+        <h1>Sign in</h1>
+        <p class="sub" hidden></p>
+        <form id="f-email" novalidate>
+          <label class="field">
+            <span>Email</span>
+            <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="Email sign-in is coming soon" disabled>
+          </label>
+          <p class="fine">By continuing, you agree to the <a href="privacy.html">Privacy Policy</a>. GitHub sign-in is open now. Email, Google and Microsoft are coming soon.</p>
+          <button class="btn-solid" id="b-email" type="submit" disabled aria-disabled="true">Continue</button>
+        </form>
+        <div class="divider"><span>OR</span></div>
+        <div class="oauth">
+          <button class="btn btn-secondary oauth-btn" data-provider="github">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+            Continue with GitHub
+          </button>
+          <button class="btn btn-secondary oauth-btn soon" disabled aria-disabled="true" data-provider="google">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.66-.22-2.45H12v4.63h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.8z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.9l-3.88-3.02c-1.07.72-2.45 1.15-4.06 1.15-3.13 0-5.78-2.11-6.72-4.95H1.27v3.11A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.28 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.28V6.61H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.39l4.01-3.11z"/><path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.44-3.44A11.97 11.97 0 0 0 12 0 12 12 0 0 0 1.27 6.61l4.01 3.11C6.22 6.88 8.87 4.77 12 4.77z"/></svg>
+            Continue with Google
+            <span class="soon-tag">Coming soon</span>
+          </button>
+          <button class="btn btn-secondary oauth-btn soon" disabled aria-disabled="true" data-provider="azure">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F25022" d="M1 1h10.5v10.5H1z"/><path fill="#7FBA00" d="M12.5 1H23v10.5H12.5z"/><path fill="#00A4EF" d="M1 12.5h10.5V23H1z"/><path fill="#FFB900" d="M12.5 12.5H23V23H12.5z"/></svg>
+            Continue with Microsoft
+            <span class="soon-tag">Coming soon</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2 · email code -->
+      <section class="view" id="v-code">
+        <h1>Check your <span class="serif">inbox</span></h1>
+        <p class="sub">We sent a sign-in link to <b id="code-email"></b>. Click it and you'll be signed in right here. If your email shows a code instead, type it below.</p>
+        <form id="f-code" novalidate>
+          <div class="code-row" id="code-row">
+            <input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit 1">
+            <input inputmode="numeric" maxlength="1" aria-label="Digit 2">
+            <input inputmode="numeric" maxlength="1" aria-label="Digit 3">
+            <input inputmode="numeric" maxlength="1" aria-label="Digit 4">
+            <input inputmode="numeric" maxlength="1" aria-label="Digit 5">
+            <input inputmode="numeric" maxlength="1" aria-label="Digit 6">
+          </div>
+          <button class="btn btn-primary wide" id="b-verify" type="submit">Verify and continue</button>
+        </form>
+        <div class="row-links">
+          <button class="link" id="b-resend" type="button">Resend code</button>
+          <button class="link" id="b-other" type="button">Use a different email</button>
+        </div>
+      </section>
+
+      <!-- 3 · onboarding survey -->
+      <section class="view" id="v-survey">
+        <div class="steps" id="steps" aria-hidden="true"></div>
+        <div class="q" data-step="0">
+          <h1>Nice to meet <span class="serif">you</span></h1>
+          <p class="sub">A few quick questions so CantoWork fits the way you work.</p>
+          <label class="field"><span>First name</span><input id="q-name" type="text" autocomplete="given-name" maxlength="60" placeholder="Your first name"></label>
+          <div class="qlabel">What do you do?</div>
+          <div class="chips" data-key="role" data-single></div>
+        </div>
+        <div class="q" data-step="1">
+          <h1>Your <span class="serif">team</span></h1>
+          <p class="sub">How many people work with you?</p>
+          <div class="chips" data-key="team_size" data-single></div>
+          <div class="qlabel">Which industry are you in?</div>
+          <div class="chips" data-key="industry" data-single></div>
+        </div>
+        <div class="q" data-step="2">
+          <h1>What will you <span class="serif">use it for?</span></h1>
+          <p class="sub">Pick as many as you like.</p>
+          <div class="chips" data-key="use_cases"></div>
+        </div>
+        <div class="q" data-step="3">
+          <h1>How did you <span class="serif">find us?</span></h1>
+          <p class="sub">This helps us know where to show up.</p>
+          <div class="chips" data-key="heard_from" data-single></div>
+          <label class="field"><span>Referral code (optional)</span><input id="q-ref" type="text" maxlength="40" placeholder="If a friend gave you one"></label>
+        </div>
+        <div class="q" data-step="4">
+          <h1>Last <span class="serif">one</span></h1>
+          <p class="sub">Which tools do you use today?</p>
+          <div class="chips" data-key="current_tools"></div>
+          <div class="qlabel">What would you spend on an AI coworker each month?</div>
+          <div class="chips" data-key="budget_band" data-single></div>
+          <label class="check"><input type="checkbox" id="q-optin"><span>Email me product updates and tips (you can unsubscribe any time)</span></label>
+        </div>
+        <div class="survey-nav">
+          <button class="link" id="b-back" type="button">Back</button>
+          <span class="grow"></span>
+          <button class="link" id="b-skip" type="button">Skip</button>
+          <button class="btn btn-primary" id="b-next" type="button">Continue</button>
+        </div>
+      </section>
+
+      <!-- 4 · done -->
+      <section class="view" id="v-done">
+        <h1 id="done-title">You're all <span class="serif">set</span></h1>
+        <p class="sub" id="done-sub">Open the CantoWork app — you'll be signed in automatically.</p>
+        <button class="btn btn-primary btn-lg wide" id="b-open" type="button">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-3M11 4h5v5M16 4 9 11" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Open CantoWork
+        </button>
+        <div class="open-help" id="open-help" hidden>
+          <p>Didn't open? Your browser may be asking for permission — look for an <b>Open CantoWork</b> prompt at the top of the page.</p>
+          <p>Don't have the app yet? <a href="download.html">Download CantoWork for Windows</a>, install it, then press <b>Open CantoWork</b> again.</p>
+        </div>
+        <div class="who" id="who"><span class="avatar" id="who-av"></span><span><b id="who-name"></b><small id="who-email"></small></span><button class="link" id="b-signout" type="button">Not you? Sign out</button></div>
+      </section>
+
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="busy" id="busy" hidden><div class="spinner"></div><span id="busy-txt">One moment…</span></div>
+  </main>
+</div>
+
+</body>
+</html>
