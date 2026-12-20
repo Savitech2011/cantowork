@@ -21,16 +21,39 @@ log = get_logger(__name__)
 # Public helper — importable by other skills (e.g. remotion_skill.py)
 # ─────────────────────────────────────────────────────────────────────────────
 
+ASPECTS = {"1:1": (1024, 1024), "16:9": (1344, 768), "9:16": (768, 1344), "4:3": (1152, 864),
+           "3:4": (864, 1152), "3:2": (1216, 816), "2:3": (816, 1216)}
+
+
+async def generate_image_any(prompt: str, filename: str, output_dir: str, quality: str = "fast",
+                             aspect_ratio: str = "1:1") -> tuple[str, str]:
+    """The person's own quality provider first (Settings › Set up › AI images and video),
+    then free NVIDIA FLUX. Returns (path or "", label of what made it)."""
+    from core import media_gen
+    os.makedirs(output_dir, exist_ok=True)
+    if media_gen.configured("image"):
+        w, h = ASPECTS.get(aspect_ratio, ASPECTS["1:1"])
+        try:
+            got = await media_gen.generate_image(prompt, w, h, os.path.join(output_dir, filename))
+            return got["path"], got["provider"]
+        except Exception as e:
+            log.warning(f"[ImageGen] Paid providers failed, using NVIDIA: {e}")
+    return await generate_image_nim(prompt, filename, output_dir, quality, _paid=False), "FLUX.2-klein-4b (NVIDIA)"
+
+
 async def generate_image_nim(
     prompt: str,
     filename: str,
     output_dir: str,
     quality: str = "fast",    # "fast" → FLUX, "high" → SD 3.5 (fallback to FLUX if needed)
+    _paid: bool = True,
 ) -> str:
     """
-    Generate an image via NVIDIA NIM and save to output_dir/filename.
-    Uses direct httpx POST to avoid OpenAI client's 404 with non-standard paths.
+    Generate an image and save to output_dir/filename: the person's own quality provider
+    when they have one, else NVIDIA NIM (direct httpx POST; the OpenAI client 404s on its paths).
     """
+    if _paid:
+        return (await generate_image_any(prompt, filename, output_dir, quality))[0]
     import config
     import httpx
 
@@ -170,10 +193,16 @@ class ImageGenerationSkill(BaseSkill):
                             "type": "string",
                             "enum": ["fast", "high"],
                             "description": (
-                                "'fast' uses FLUX.2-klein-4b (quick, great quality). "
+                                "Only matters for the free NVIDIA fallback. "
                                 "'high' uses Stable Diffusion 3.5 Large (slower, maximum detail). "
                                 "Default: 'fast' for most use cases."
                             )
+                        },
+                        "aspect_ratio": {
+                            "type": "string",
+                            "enum": list(ASPECTS),
+                            "description": "Shape of the picture. 16:9 for banners and video frames, 9:16 for "
+                                           "stories/reels, 1:1 (default) for posts and icons.",
                         },
                         "save_to_remotion": {
                             "type": "boolean",
@@ -195,6 +224,7 @@ class ImageGenerationSkill(BaseSkill):
         filename: str,
         quality: str = "fast",
         save_to_remotion: bool = False,
+        aspect_ratio: str = "1:1",
         progress_callback=None,
         **kwargs
     ) -> SkillResult:
@@ -205,11 +235,9 @@ class ImageGenerationSkill(BaseSkill):
             filename = filename.split(".")[0] + ".png"
 
         if progress_callback:
-            model_name = (
-                "FLUX.2-klein-4b" if quality == "fast"
-                else "Stable Diffusion 3.5 Large"
-            )
-            progress_callback(f"🎨 Generating image with {model_name}...")
+            from core import media_gen
+            paid = media_gen.configured("image")
+            progress_callback("🎨 Generating image" + (f" with {media_gen._label(paid[0])}..." if paid else "..."))
 
         # Choose output directory
         if save_to_remotion:
@@ -223,7 +251,7 @@ class ImageGenerationSkill(BaseSkill):
             from utils.paths import get_media_dir
             output_dir = get_media_dir("generated_images")
 
-        result_path = await generate_image_nim(prompt, filename, output_dir, quality)
+        result_path, model_label = await generate_image_any(prompt, filename, output_dir, quality, aspect_ratio)
 
         if result_path and os.path.exists(result_path):
             size_kb = os.path.getsize(result_path) / 1024
@@ -244,7 +272,7 @@ class ImageGenerationSkill(BaseSkill):
                     f"**File**: `{filename}`\n"
                     f"**Path**: {result_path}\n"
                     f"**Size**: {size_kb:.0f} KB\n"
-                    f"**Model**: {'FLUX.2-klein-4b' if quality == 'fast' else 'SD 3.5 Large'}\n"
+                    f"**Made by**: {model_label}\n"
                     f"**Prompt**: {prompt[:120]}{'...' if len(prompt) > 120 else ''}"
                     f"{remotion_note}"
                 ),
@@ -263,8 +291,7 @@ class ImageGenerationSkill(BaseSkill):
             success=False,
             data="",
             error=(
-                f"Image generation failed. Please check your NVIDIA_NIM_API_KEY "
-                f"and ensure the model '{config.IMAGE_GEN_FLUX_MODEL if quality == 'fast' else config.IMAGE_GEN_SD35_MODEL}' "
-                f"is available on your NIM plan."
+                "Image generation failed. Add a quality image provider (fal, Higgsfield, MiniMax, Kling…) "
+                "or a free NVIDIA key in Settings › Set up, then try again."
             )
         )

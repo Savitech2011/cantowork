@@ -2642,6 +2642,38 @@ async def setup_test(request: Request):
     return await setup_catalog.test(str(body.get("env") or ""), str(body.get("value") or ""))
 
 
+# ── Settings → Set up → AI images and video: which provider, models, custom endpoints ──
+@app.get("/api/media")
+async def media_state():
+    from core import media_gen
+    return media_gen.state()
+
+
+@app.post("/api/media")
+async def media_update(request: Request):
+    """{choice: {kind, value}} | {model: {provider, kind, model}} |
+    {custom: {name, style, base_url, model, key, id?}} | {delete_custom: id}"""
+    from core import media_gen, wallet
+    body = await request.json()
+    try:
+        if "choice" in body:
+            media_gen.set_choice(str(body["choice"].get("kind")), str(body["choice"].get("value")))
+        elif "model" in body:
+            m = body["model"]
+            media_gen.set_model(str(m.get("provider")), str(m.get("kind")), str(m.get("model") or ""))
+        elif "custom" in body:
+            c = body["custom"]
+            media_gen.save_custom(str(c.get("name") or ""), str(c.get("style") or ""), str(c.get("base_url") or ""),
+                                  str(c.get("model") or ""), str(c.get("key") or ""), str(c.get("id") or ""))
+        elif "delete_custom" in body:
+            media_gen.delete_custom(str(body["delete_custom"]))
+        else:
+            return JSONResponse({"ok": False, "error": "Nothing to change."}, status_code=400)
+    except (ValueError, wallet.WalletError) as e:
+        return JSONResponse({"ok": False, "error": str(e)}, status_code=400)
+    return {"ok": True, **media_gen.state()}
+
+
 # ── Wallet: encrypted secrets (core/wallet.py). Values never leave the backend. ──
 @app.get("/api/wallet")
 async def wallet_list(kind: str = ""):

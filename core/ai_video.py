@@ -302,18 +302,18 @@ def _kaggle_batch(jobs: list[dict], out_dir: str, progress=None) -> dict:
 
 
 # ── finishing ────────────────────────────────────────────────────────────
-def _finish(raw: str, out_path: str, w: int, h: int, smooth: bool = True) -> str:
-    """Interpolate to 24 fps, scale to cover w×h and centre-crop."""
+def _finish(raw: str, out_path: str, w: int, h: int, smooth: bool = True, seconds: float = 0) -> str:
+    """Interpolate to 24 fps, scale to cover w×h and centre-crop (and trim to `seconds` when given)."""
     vf = (["minterpolate=fps=24:mi_mode=mci:mc_mode=aobmc:me_mode=bidir"] if smooth else ["fps=24"]) + [
         f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos", f"crop={w}:{h}", "setsar=1"]
     # Keep the clip's own sound if it has any (H3 generates audio; Wan/LTX clips are silent).
-    cmd = ["ffmpeg", "-v", "error", "-y", "-i", raw, "-vf", ",".join(vf), "-map", "0:v:0", "-map", "0:a?",
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", raw] + (["-t", f"{seconds:.2f}"] if seconds else []) + ["-vf", ",".join(vf), "-map", "0:v:0", "-map", "0:a?",
            "-c:v", "libx264", "-crf", "18", "-preset", "fast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
            "-movflags", "+faststart", out_path]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=600, creationflags=NO_WINDOW)
     if r.returncode != 0 or not os.path.exists(out_path):
         if smooth:
-            return _finish(raw, out_path, w, h, smooth=False)
+            return _finish(raw, out_path, w, h, smooth=False, seconds=seconds)
         raise RuntimeError(f"ffmpeg: {r.stderr[-300:]}")
     return out_path
 
@@ -356,9 +356,13 @@ async def generate_clips(shots: list[dict], out_dir: str, width: int = 1280, hei
 
     # 1) start frames (fast, in parallel)
     ids = [f"clip-{stamp}-{n + 1}" for n in range(len(shots))]
+    # The person's own quality video provider (Settings › Set up › AI images and video) goes first;
+    # model="free" or picking a free model by name skips it.
+    from core import media_gen
+    paid = media_gen.configured("video") if model in ("auto", "paid") else []
     for s in shots:
         s["seed"] = int(s.get("seed") or random.randint(1, 2_000_000_000))
-        s["seconds"] = max(2.0, min(MAX_SECONDS, float(s.get("seconds") or 4)))
+        s["seconds"] = max(2.0, min(10.0 if paid else MAX_SECONDS, float(s.get("seconds") or 4)))
     say(f"Making {len(shots)} start frame(s)")
     frames = await asyncio.gather(*(_start_frame(s, w, h, out_dir, i) for s, i in zip(shots, ids)),
                                   return_exceptions=True)
@@ -370,6 +374,23 @@ async def generate_clips(shots: list[dict], out_dir: str, width: int = 1280, hei
             results[n] = {"error": f"start frame failed: {str(fr)[:200]}"}
             continue
         t = time.time()
+        if paid:
+            say(f"Animating shot {n + 1}/{len(shots)} with {media_gen._label(paid[0])}")
+            try:
+                raw = os.path.join(out_dir, f"{i}-raw.mp4")
+                got = await media_gen.generate_video(s["prompt"], raw, fr, s["seconds"], w, h)
+                path = await asyncio.to_thread(_finish, raw, os.path.join(out_dir, f"{i}.mp4"), w, h, False,
+                                               s["seconds"])
+                try:
+                    os.remove(raw)
+                except OSError:
+                    pass
+                results[n] = {"path": path, "frame": fr, "backend": got["provider"], "seconds": s["seconds"],
+                              "took": round(time.time() - t, 1)}
+                continue
+            except Exception as e:
+                say(f"Shot {n + 1}: {media_gen._label(paid[0])} failed ({str(e)[:120]}), trying the free models")
+                s["seconds"] = min(MAX_SECONDS, s["seconds"])
         say(f"Animating shot {n + 1}/{len(shots)} on Hugging Face")
         try:
             raw, sid = await asyncio.to_thread(_hf_run, fr, s["prompt"], s["seconds"], w, h, s["seed"], model)

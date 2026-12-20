@@ -50,7 +50,7 @@ GROUPS = [
         {"env": "FISH_AUDIO_VOICE_ID", "steps": "Visit {link} → open the voice you like → copy the ID at the end of the page address → paste it here.", "label": "Fish Audio voice ID", "what": "Optional: the voice to use.",
          "url": "https://fish.audio", "secret": False},
     ]},
-    {"id": "media", "title": "Images, video and stock media", "items": [
+    {"id": "media", "title": "Free images, video and stock media", "items": [
         {"env": "NVIDIA_NIM_API_KEY", "steps": "Visit {link} → sign in → open any model → Get API Key → Generate → copy it (starts with nvapi-) → paste it here.", "label": "NVIDIA NIM", "what": "Image generation (FLUX) in chat and Canto Design.",
          "url": "https://build.nvidia.com", "free": "Free credits", "test": "nim"},
         {"env": "HF_TOKEN", "steps": "Visit {link} → sign in → Create new token → type Read → Create → copy it (starts with hf_) → paste it here.", "label": "Hugging Face", "what": "Free AI video clips.",
@@ -95,6 +95,23 @@ GROUPS = [
          "what": "The public (anon) key of that project. Restart after changing.", "secret": False},
     ]},
 ]
+
+
+def _quality_group() -> dict:
+    """Paid image/video providers (core/media_gen.py). One key here makes every picture and clip
+    in chat, Canto Design, marketing and Business Builder come from that provider."""
+    from core import media_gen
+    return {"id": "quality", "title": "AI images and video (quality)",
+            "intro": "Optional. Without these, CantoWork makes pictures and clips with free models. Add any one "
+                     "key below and every image and AI video (chat, Canto Design, marketing, Business Builder) "
+                     "comes from it instead, with the free models as backup. You can also connect your own "
+                     "endpoint below the list.",
+            "items": [{"env": p["env"], "label": p["name"], "what": p["what"], "url": p["url"], "free": p["free"],
+                       "steps": p["steps"], "test": f"media:{pid}", "media": pid, "kinds": p["kinds"]}
+                      for pid, p in media_gen.PROVIDERS.items()]}
+
+
+GROUPS.insert(next(n for n, g in enumerate(GROUPS) if g["id"] == "media"), _quality_group())
 
 
 def _item_state(it: dict) -> dict:
@@ -147,6 +164,9 @@ async def test(env: str, value: str = "") -> dict:
     if not key:
         return {"ok": False, "message": "Paste a key first."}
     kind = it["test"]
+    if kind.startswith("media:"):
+        from core import media_gen
+        return await media_gen.check_key(kind[6:], key)
     try:
         async with httpx.AsyncClient(timeout=15) as c:
             if kind == "groq":

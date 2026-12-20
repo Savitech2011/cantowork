@@ -159,7 +159,7 @@ def creation_flags() -> int:
 
 def python_argv(script_path: str) -> list[str]:
     """Run a script with CantoWork's own interpreter. The packaged app has no
-    python.exe, so it re-launches itself in script mode (see main.py)."""
+    python.exe, so it re-launches itself in script mode (see cantowork.py)."""
     if getattr(sys, "frozen", False):
         return [sys.executable, "--run-python", script_path]
     return [sys.executable, "-u", script_path]

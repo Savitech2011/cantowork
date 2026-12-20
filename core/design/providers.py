@@ -129,6 +129,16 @@ async def generate_image(prompt: str, width: int, height: int, out_path: str, se
     width, height = int(width), int(height)
     seed = int(seed if seed is not None else random.randint(1, 2_000_000_000))
     errors = []
+    # The person's own quality providers first (Settings › Set up › AI images and video)
+    from core import media_gen
+    if media_gen.configured("image"):
+        try:
+            got = await media_gen.generate_image(prompt, width, height, out_path, seed)
+            await asyncio.to_thread(_fit, out_path, width, height)
+            return {"path": out_path, "provider": got["provider"], "seed": seed}
+        except Exception as e:
+            log.warning("[DESIGN] paid image providers failed, using the free ones: %s", e)
+            errors.append(str(e)[:200])
     for name, fn, max_px in (("nvidia", _nim, NIM_MAX_PIXELS), ("pollinations", _pollinations, 2_100_000)):
         gw, gh = _gen_size(width, height, max_px)
         for attempt in range(2):
@@ -144,7 +154,7 @@ async def generate_image(prompt: str, width: int, height: int, out_path: str, se
                 if str(e).startswith("no "):      # provider not set up
                     break
     raise RuntimeError("No image provider could make this image (" + "; ".join(errors[-3:]) + "). "
-                       "Add NVIDIA_NIM_API_KEY (or POLLINATIONS_API_KEY) in Settings › Providers.")
+                       "Add a quality image provider (fal, Higgsfield, MiniMax…) or a free NVIDIA key in Settings › Set up.")
 
 
 # ── voice ─────────────────────────────────────────────────────────────────

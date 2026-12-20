@@ -76,7 +76,7 @@ added_files += collect_data_files("webview")
 added_files += collect_data_files("certifi")   # CA bundle for HTTPS (frozen Python on macOS has none)
 
 hidden_imports = [
-    "main", "config", "version", "webview",
+    "config", "version", "webview",
     "playwright", "mediapipe", "cv2", "pyaudio", "sounddevice", "PIL", "mss",
     "pyautogui", "customtkinter", "async_tkinter_loop", "fastapi", "uvicorn",
     "socketio", "engineio", "websockets", "cryptography", "tkintermapview",

@@ -21,7 +21,7 @@ class AiVideoSkill(BaseSkill):
     description = (
         "Generate realistic AI video footage: cinematic shots with real-looking people, characters, places, "
         "products and camera moves (the kind of thing a camera films, which HyperFrames motion graphics can't "
-        "draw). Each shot is 2-5 seconds; for a longer scene pass several shots and they are joined in order. "
+        "draw). Each shot is 2-5 seconds (up to 10 when the user has a quality video provider set up); for a longer scene pass several shots and they are joined in order. "
         "A photoreal start frame is generated first (or pass image_path to animate an existing image — best for "
         "keeping the same character across shots). Takes about 1 minute per shot. Use the finished clips as "
         "footage in create_video or edit_media. No text in shots — add titles with create_video."
@@ -39,7 +39,7 @@ class AiVideoSkill(BaseSkill):
                                  "The LOOK of the first frame: subject, setting, wardrobe, lens, light, palette. "
                                  "Repeat the same character description in every shot for consistency."},
                 "image_path": {"type": "string", "description": "Animate this existing image instead."},
-                "seconds": {"type": "number", "description": "2-5 (default 4)."},
+                "seconds": {"type": "number", "description": "2-5 (default 4); up to 10 with a quality video provider."},
             },
             "required": ["prompt"],
         }
@@ -56,8 +56,10 @@ class AiVideoSkill(BaseSkill):
                         "name": {"type": "string", "description": "Short kebab-case name for the video."},
                         "width": {"type": "number", "description": "Default 1280 (use 720 for vertical)."},
                         "height": {"type": "number", "description": "Default 720 (use 1280 for vertical)."},
-                        "model": {"type": "string", "enum": ["auto", "wan", "ltx", "h3"], "description":
-                                  "auto (default) = Wan 2.2 first (best for people and motion), LTX as backup. "
+                        "model": {"type": "string", "enum": ["auto", "free", "wan", "ltx", "h3"], "description":
+                                  "auto (default) = the user's own quality video provider when they've added one "
+                                  "in Settings › Set up (fal, Higgsfield, MiniMax, Kling, Runway…), else the free "
+                                  "models. free = skip the paid provider. Free models: Wan 2.2 first (best for people and motion), LTX as backup. "
                                   "h3 = MiniMax H3, the best quality, with generated sound — but only a few clips "
                                   "a day fit the free quota, so use it only when the user asks for top quality "
                                   "or for one hero shot. Falls back to Wan when H3 is unavailable."},

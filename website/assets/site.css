@@ -861,7 +861,7 @@ body { overflow-x: clip; }
 }
 
 /* ── department flow strips: four real-app steps under a department ─────── */
-.flow { margin-top: 34px; padding-top: 26px; border-top: 1px solid var(--line); }
+.dept-flow { margin-top: 34px; padding-top: 26px; border-top: 1px solid var(--line); }
 .flow-head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
 .flow-head .mascot { width: 44px; flex: none; }
 .flow-head b { font-size: 17px; letter-spacing: -0.02em; }

@@ -5,8 +5,9 @@
      1. what's needed (one free AI key)
      2. the AI key: OpenRouter or Google Gemini, tested before it's saved
      3. optional extras (search, voice, images, video), each skippable
-     4. connecting apps (no key: sign in through CantoWork's gateway)
-     5. done → the spotlight tour (tour.js)
+     4. quality AI images and video (fal, Higgsfield, MiniMax, Kling…), optional
+     5. connecting apps (no key: sign in through CantoWork's gateway)
+     6. done → the spotlight tour (tour.js)
    Every step can be skipped. Help → "Set up CantoWork" opens it again.
    Keys go to the backend, which keeps them in the encrypted Wallet.
    Loaded after app.js and uses its globals ($, S, api, go, prefs, esc, toast).
@@ -60,6 +61,9 @@
   .ob-x .row a { font-size: 12.5px; color: #5546e8; margin-left: 6px; }
   .ob-x .line { display: flex; gap: 8px; }
   .ob-x .done { color: #0b8a63; font-size: 12.5px; font-weight: 500; }
+  .ob-media { max-height: 46vh; overflow-y: auto; padding-right: 6px; }
+  .ob-rmsg { font-size: 12px; margin-top: 4px; }
+  .ob-rmsg.ok { color: #0b8a63; } .ob-rmsg.bad { color: #c2413b; }
   .ob-foot { display: flex; align-items: center; gap: 8px; margin-top: 20px; }
   .ob-foot .sp { flex: 1; }
   .ob-skip { border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; padding: 6px 4px; }
@@ -80,7 +84,7 @@
   let scrim = null, step = 0, chosen = PROVIDERS[0], hasKey = false, setup = null;
 
   function card(html, n) {
-    const dots = [0, 1, 2, 3, 4].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("");
+    const dots = [0, 1, 2, 3, 4, 5].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("");
     scrim.innerHTML = `<div class="ob" role="dialog" aria-modal="true"><div class="ob-dots">${dots}</div>${html}</div>`;
     return scrim.firstElementChild;
   }
@@ -97,7 +101,7 @@
 
   function show(n) {
     step = Math.max(0, n);
-    [welcome, aiKey, extras, apps, done][step]?.();
+    [welcome, aiKey, extras, media, apps, done][step]?.();
   }
 
   function welcome() {
@@ -175,6 +179,42 @@
     wire(el);
   }
 
+  // Quality images and video: the person's own fal / Higgsfield / MiniMax / Kling… key (core/media_gen.py)
+  async function media() {
+    if (!setup) { try { setup = await api("/api/setup"); } catch { setup = { groups: [] }; } }
+    const items = (setup.groups.find((g) => g.id === "quality") || { items: [] }).items;
+    const el = card(`<h2>Quality images and video</h2>
+      <p class="lead">Optional. Pictures and AI video clips already work with free models. For sharper, more realistic results in marketing, Canto Design and chat, add a key from any one of these.</p>
+      <p class="ob-free">One key is enough. CantoWork uses it for every picture and clip, and falls back to the free models if it runs out.</p>
+      <div class="ob-x ob-media">${items.map((i) => `<div class="row" data-env="${i.env}">
+        <b>${esc(i.label)}</b>${i.url ? `<a href="${esc(i.url)}" target="_blank" rel="noopener">Get a key ↗</a>` : ""}
+        <small>${esc(i.what)}${i.kinds && !i.kinds.includes("video") ? " · pictures only" : ""}</small>
+        ${i.set ? `<span class="done">✓ Saved</span>` : `<div class="line"><input type="password" autocomplete="off" spellcheck="false" placeholder="Paste key (optional)">
+        <button class="btn btn-secondary btn-sm">Test &amp; save</button></div>${steps(i)}<div class="ob-rmsg"></div>`}</div>`).join("")}</div>
+      <p class="ob-note">Have your own image or video server, or a gateway? Connect it by base URL in Settings → Set up → AI images and video.</p>
+      ${foot(true, { skip: "Skip" })}`, 3);
+    el.querySelectorAll(".row").forEach((r) => {
+      const b = r.querySelector("button"), inp = r.querySelector("input"), m = r.querySelector(".ob-rmsg");
+      if (!b) return;
+      const say = (t, ok) => { m.textContent = t; m.className = "ob-rmsg " + (ok ? "ok" : "bad"); };
+      b.onclick = async () => {
+        const v = inp.value.trim();
+        if (!v) return say("Paste a key first.", false);
+        b.disabled = true; say("Checking…", true);
+        try {
+          const t = await post("/api/setup/test", { env: r.dataset.env, value: v });
+          if (!t.ok) throw new Error(t.message || "That key didn't work.");
+          await post("/api/setup", { env: r.dataset.env, value: v });
+          r.querySelector(".line").outerHTML = `<span class="done">✓ Saved</span>`;
+          m.remove(); r.querySelector(".ob-steps")?.remove();
+          setup = null;
+        } catch (e) { say(e.message, false); b.disabled = false; }
+      };
+      inp.onkeydown = (e) => { if (e.key === "Enter") b.click(); };
+    });
+    wire(el);
+  }
+
   function apps() {
     const el = card(`<h2>Connect your apps</h2>
       <p class="lead">Gmail, Slack, Notion, Google Drive and hundreds more connect with a normal sign-in. No keys needed: CantoWork's connection service handles it, and your app logins stay with you.</p>
@@ -182,8 +222,8 @@
         <li><span>Open <b>Plugins</b>, pick an app, and sign in on the app's own page.</span></li>
         <li><span>CantoWork always asks before it sends, posts or deletes anything for you.</span></li>
       </ul>
-      ${foot(true, { skip: "Later", nextLabel: "Open Plugins" })}`, 3);
-    wire(el, { onNext: () => { finish(false); go("#/plugins"); }, onSkip: () => show(4) });
+      ${foot(true, { skip: "Later", nextLabel: "Open Plugins" })}`, 4);
+    wire(el, { onNext: () => { finish(false); go("#/plugins"); }, onSkip: () => show(5) });
   }
 
   function done() {
@@ -192,8 +232,8 @@
         : "CantoWork needs an AI key before it can chat. Add one any time in Settings → Providers & keys, or from the card on the home screen."}</p>
       <div class="ob-foot"><button class="btn btn-ghost" data-back>Back</button><span class="sp"></span>
         <button class="ob-skip" data-close>Start using CantoWork</button>
-        <button class="btn btn-primary" data-tour>Show me around</button></div>`, 4);
-    el.querySelector("[data-back]").onclick = () => show(3);
+        <button class="btn btn-primary" data-tour>Show me around</button></div>`, 5);
+    el.querySelector("[data-back]").onclick = () => show(4);
     el.querySelector("[data-close]").onclick = () => finish(false);
     el.querySelector("[data-tour]").onclick = () => finish(true);
   }

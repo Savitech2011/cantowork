@@ -1013,6 +1013,28 @@ def _refresh_autostart():
         print(f"[HUD] autostart refresh skipped: {e}")
 
 
+def _prepare_environment():
+    """Data folder, working folder and a first .env. (This used to come from importing the old
+    main.py, which was deleted in the 2026-12-19 cleanup; the 1.7.0 Mac launch test caught it.)"""
+    from utils.paths import get_base_dir, get_data_dir, get_env_path, get_user_root, is_installed
+    os.makedirs(get_data_dir(), exist_ok=True)
+    if getattr(sys, "frozen", False) and "--run-python" not in sys.argv[1:2]:
+        try:
+            # Installed: the app folder is replaced on every update, so relative writes go to the
+            # user's data root. A portable build works from the folder the executable is in.
+            os.chdir(get_user_root() if is_installed() else os.path.dirname(sys.executable))
+        except OSError:
+            pass
+    env_path, example = get_env_path(), os.path.join(get_base_dir(), ".env.example")
+    if not os.path.exists(env_path) and os.path.exists(example):
+        try:
+            import shutil
+            os.makedirs(os.path.dirname(env_path) or ".", exist_ok=True)
+            shutil.copy(example, env_path)      # .env.example holds no values (the build refuses otherwise)
+        except OSError as e:
+            print(f"[HUD] couldn't create .env: {e}")
+
+
 def main():
     use_voice = "--voice" in sys.argv
     windowed = "--windowed" in sys.argv
@@ -1059,8 +1081,7 @@ def main():
 
     # 1. Environment bootstrap (frozen-path etc.), no auth yet — the account
     #    picker window owns the whole login story now.
-    from main import check_env  # reuses frozen-path bootstrap on import
-    check_env()
+    _prepare_environment()
 
     global _use_voice
     _use_voice = use_voice

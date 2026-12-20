@@ -5,7 +5,7 @@
 <title>CantoWork — Set up</title>
 <link rel="stylesheet" href="canto-ui.css?v=3">
 <script src="embed.js?v=5"></script>
-<link rel="stylesheet" href="secrets-ui.css?v=3">
+<link rel="stylesheet" href="secrets-ui.css?v=4">
 <link rel="stylesheet" href="canto-glass.css?v=4">
 </head>
 <body class="sub">
@@ -98,10 +98,82 @@ async function load() {
     p.innerHTML = (g.advanced ? `<summary><h3>${esc(g.title)}</h3></summary>` : `<h3>${esc(g.title)}</h3>`)
       + (g.intro ? `<p class="sk-intro">${esc(g.intro)}</p>` : "");
     for (const it of g.items) { p.appendChild(row(it)); total++; if (it.set) set++; }
+    if (g.id === "quality") { const m = document.createElement("div"); m.className = "mq"; p.appendChild(m); mountMedia(m); }
     box.appendChild(p);
   }
   $("status").textContent = `${set} of ${total} set`;
 }
+// ── AI images and video: which provider, model overrides, custom endpoints (core/media_gen.py) ──
+const KIND_LABEL = { image: "Pictures", video: "Video (from text)", i2v: "Video (from a start frame)" };
+async function mountMedia(el) {
+  let st;
+  try { st = await api("/api/media"); } catch (e) { el.innerHTML = `<p class="sk-msg bad">${esc(e.message)}</p>`; return; }
+  const set = st.providers.filter((p) => p.set);
+  const name = (id) => id === "free" ? "the free models" : id.startsWith("custom:")
+    ? (st.custom.find((c) => "custom:" + c.id === id)?.name || id) : (st.providers.find((p) => p.id === id)?.name || id);
+  const opts = (kind) => {
+    const list = [["auto", "Automatic (first one with a key)"], ["free", "Free models only"]];
+    for (const p of set) if (p.kinds.includes(kind)) list.push([p.id, p.name]);
+    for (const c of st.custom) if (st.styles[c.style]?.kind === kind) list.push(["custom:" + c.id, c.name + " (custom)"]);
+    return list.map(([v, t]) => `<option value="${esc(v)}" ${st[kind] === v ? "selected" : ""}>${esc(t)}</option>`).join("");
+  };
+  const models = set.map((p) => `
+    <div class="mq-models"><b>${esc(p.name)}</b>${Object.keys(p.models).map((k) => `
+      <label>${esc(KIND_LABEL[k] || k)}<input data-p="${esc(p.id)}" data-k="${esc(k)}" spellcheck="false"
+        value="${esc(p.models[k])}" placeholder="${esc(p.default_models[k] || "not used")}"></label>`).join("")}</div>`).join("");
+  el.innerHTML = `
+    <div class="mq-pick">
+      <label>Make pictures with <select data-kind="image">${opts("image")}</select></label>
+      <label>Make video with <select data-kind="video">${opts("video")}</select></label>
+      <p class="mq-now">Right now: pictures by <b>${esc(name(st.active.image))}</b>, video by <b>${esc(name(st.active.video))}</b>.</p>
+    </div>
+    ${set.length ? `<details class="mq-box"><summary>Models</summary>
+      <p class="sk-steps">Leave a box as it is to use the default. To use another model, type its ID from the provider's model list.</p>
+      ${models}<button class="sk-btn pri" data-a="models">Save models</button></details>` : ""}
+    <details class="mq-box" ${st.custom.length ? "open" : ""}><summary>Your own endpoint (custom base URL)</summary>
+      <p class="sk-steps">For any service that works like OpenAI's image or video API, or like fal's queue: a self-hosted server, a gateway, or a provider not listed above.</p>
+      <div class="mq-custom">${st.custom.map((c) => `
+        <div class="mq-c"><span class="dot ${c.set ? "on" : ""}"></span><div><b>${esc(c.name)}</b>
+          <small>${esc(st.styles[c.style]?.label || c.style)} · ${esc(c.base_url)}${c.model ? " · " + esc(c.model) : ""}</small></div>
+          <button class="sk-btn ghost" data-del="${esc(c.id)}">Remove</button></div>`).join("")}</div>
+      <div class="mq-form">
+        <input data-f="name" placeholder="Name (e.g. My image server)">
+        <select data-f="style">${Object.entries(st.styles).map(([k, v]) => `<option value="${esc(k)}">${esc(v.label)}</option>`).join("")}</select>
+        <input data-f="base_url" placeholder="Base URL, e.g. https://api.example.com/v1" spellcheck="false">
+        <input data-f="model" placeholder="Model ID (optional)" spellcheck="false">
+        <input data-f="key" type="password" autocomplete="off" placeholder="API key (kept in your Wallet)">
+        <button class="sk-btn pri" data-a="custom">Add endpoint</button>
+      </div>
+      <div class="sk-msg"></div>
+    </details>`;
+  const msg = el.querySelector(".mq-box:last-child .sk-msg");
+  const post = (body) => api("/api/media", { method: "POST", body: JSON.stringify(body) });
+  el.querySelectorAll("select[data-kind]").forEach((sel) => sel.onchange = async () => {
+    try { await post({ choice: { kind: sel.dataset.kind, value: sel.value } }); toast("Saved."); mountMedia(el); }
+    catch (e) { toast(e.message, true); }
+  });
+  const mb = el.querySelector('[data-a="models"]');
+  if (mb) mb.onclick = async () => {
+    try {
+      for (const i of el.querySelectorAll(".mq-models input")) {
+        const p = st.providers.find((x) => x.id === i.dataset.p);
+        if (i.value.trim() !== (p.models[i.dataset.k] || "")) await post({ model: { provider: i.dataset.p, kind: i.dataset.k, model: i.value.trim() } });
+      }
+      toast("Models saved."); mountMedia(el);
+    } catch (e) { toast(e.message, true); }
+  };
+  el.querySelector('[data-a="custom"]').onclick = async () => {
+    const f = {}; el.querySelectorAll("[data-f]").forEach((i) => f[i.dataset.f] = i.value.trim());
+    if (!f.base_url) { msg.textContent = "Enter the base URL."; msg.className = "sk-msg bad"; return; }
+    try { await post({ custom: f }); toast("Endpoint added."); mountMedia(el); }
+    catch (e) { msg.textContent = e.message; msg.className = "sk-msg bad"; }
+  };
+  el.querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => {
+    if (!confirm("Remove this endpoint and its saved key?")) return;
+    try { await post({ delete_custom: b.dataset.del }); mountMedia(el); } catch (e) { toast(e.message, true); }
+  });
+}
+
 load();
 window.CloudRunner?.mountCard($("cloud"));
 window.addEventListener("message", (e) => { if (e.data?.type === "cw:refresh") { load(); window.CloudRunner?.mountCard($("cloud")); } });

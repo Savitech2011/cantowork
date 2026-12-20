@@ -112,7 +112,15 @@ CantoWork $VERSION for Mac (Apple Silicon)
 
 Your data lives in ~/Library/Application Support/CantoWork.
 EOF
-hdiutil create -volname "CantoWork $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG"
+# hdiutil create fails now and then with "Resource busy" on CI Macs: retry a few times.
+make_dmg() {
+  for i in 1 2 3 4 5; do
+    hdiutil create "$@" && return 0
+    echo "hdiutil create failed (try $i), retrying..."; sleep $((i * 10))
+  done
+  return 1
+}
+make_dmg -volname "CantoWork $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG"
 rm -rf "$STAGE"
 
 step "Setup app (the same web-installer flow as Windows)"
@@ -134,7 +142,7 @@ CantoWork Setup for Mac (Apple Silicon)
    (Or in Terminal:  xattr -cr "/Volumes/CantoWork Setup/CantoWork Setup.app"  )
 2. Setup downloads CantoWork, puts it in Applications and opens it.
 EOF
-hdiutil create -volname "CantoWork Setup" -srcfolder "$SSTAGE" -ov -format UDZO "$SETUP_DMG"
+make_dmg -volname "CantoWork Setup" -srcfolder "$SSTAGE" -ov -format UDZO "$SETUP_DMG"
 rm -rf "$SSTAGE"
 
 step "Installer manifest"
